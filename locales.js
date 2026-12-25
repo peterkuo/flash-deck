@@ -669,7 +669,7 @@ const appCopy = {
     "helpModesBody": "Switch freely between 3D Flashcards (SM-2 scheduling: Again / Good / Easy), 4-Choice Quiz (combo & accuracy), and Pair Match (timed elimination). Filter to only New & Relearning cards or tap Swap to reverse front/back. Click Edit to add, edit, remove, or reset cards.",
     "helpDataBody": "All decks and progress stay on your device. Use JSON Backup in the header to save a copy (recommended on iOS Safari), and Share to copy a zero-backend link that classmates can open to import the deck instantly.",
     "helpKeysTitle": "Keyboard shortcuts",
-    "helpKeysBody": "3D Cards: Space flips the card, 1 / 2 / 3 rates recall after flipping, and S reads the term aloud. 4-Choice Quiz: press 1–4 or A–D to answer.",
+    "helpKeysBody": "3D Cards: Space flips the card, 1 / 2 / 3 rates recall after flipping, and S reads the term aloud. 4-Choice Quiz: press 1–4 or A–D to answer. Global: ? opens Help, Esc closes dialogs, Ctrl/⌘+S saves offline HTML.",
     "helpUpdateTitle": "Updates & offline",
     "deckNamePh": "e.g. Business Phrases",
     "bulkPh": "ubiquitous, omnipresent\npragmatic, practical\nresilient, able to recover quickly",
@@ -701,7 +701,14 @@ const appCopy = {
     "distractorFallbackA": "Unrelated concept",
     "distractorFallbackB": "Opposite meaning",
     "distractorFallbackC": "Different context",
-    "promptShareFallback": "Copy this deck share link:"
+    "promptShareFallback": "Copy this deck share link:",
+    "shareText": "{name} — {n} flashcards on FlashDeck",
+    "undoResetBtn": "Undo reset",
+    "toastResetUndone": "Study progress restored",
+    "errorTitle": "Something unexpected went wrong.",
+    "errorResetBtn": "Reset settings",
+    "errorReloadBtn": "Reload",
+    "errorDismissBtn": "Dismiss"
   },
   "zh-TW": {
     "otherAppsLabel": "查看 TaiOne 的其他應用程式（另開分頁）",
@@ -790,7 +797,7 @@ const appCopy = {
     "helpModesBody": "無限制一鍵切換「3D 翻卡」（SM-2 三鍵排程：忘記／模糊／熟練）、「四選一測驗」（即時連擊與正確率）與「配對消消樂」（計時消除）。可篩選只刷「加強／新卡」或開啟「正反互換」練習反查。點「編輯」可直接修改、新增、刪除單張卡片或重設學習進度。",
     "helpDataBody": "所有牌組與進度都只存在這台裝置上。建議定期按頂部「JSON 備份」留存副本（特別是 iOS Safari）；點「分享」會產生免後端的連結，同學點開就能直接匯入整副牌組。",
     "helpKeysTitle": "鍵盤快捷鍵",
-    "helpKeysBody": "3D 翻卡：Space 翻面，翻面後按 1 / 2 / 3 進行 SM-2 評分，S 朗讀發音。四選一測驗：可按 1–4 或 A–D 快速作答。",
+    "helpKeysBody": "3D 翻卡：Space 翻面，翻面後按 1 / 2 / 3 進行 SM-2 評分，S 朗讀發音。四選一測驗：按 1–4 或 A–D 作答。全域：? 開啟說明、Esc 關閉彈窗、Ctrl/⌘+S 下載離線版 HTML。",
     "helpUpdateTitle": "更新與離線使用",
     "deckNamePh": "例如：商務英文常用片語",
     "bulkPh": "ubiquitous, 無所不在的\npragmatic, 務實的\nresilient, 有韌性的",
@@ -822,7 +829,14 @@ const appCopy = {
     "distractorFallbackA": "暫無其他干擾項 A",
     "distractorFallbackB": "暫無其他干擾項 B",
     "distractorFallbackC": "暫無其他干擾項 C",
-    "promptShareFallback": "請複製此牌組分享連結："
+    "promptShareFallback": "請複製此牌組分享連結：",
+    "shareText": "{name} — 共 {n} 張閃卡（FlashDeck）",
+    "undoResetBtn": "復原重設",
+    "toastResetUndone": "已還原此牌組的學習進度",
+    "errorTitle": "發生未預期的錯誤，可嘗試重設或重新載入。",
+    "errorResetBtn": "重設設定",
+    "errorReloadBtn": "重新載入",
+    "errorDismissBtn": "關閉提示"
   },
   "zh-CN": {
     "otherAppsLabel": "查看 TaiOne 的其他应用（新标签页打开）",
@@ -911,7 +925,7 @@ const appCopy = {
     "helpModesBody": "无限制一键切换“3D 翻卡”（SM-2 三键排程：忘记／模糊／熟练）、“四选一测验”（实时连击与正确率）和“配对消消乐”（计时消除）。可筛选只刷“加强／新卡”或开启“正反互换”反向练习。点击“编辑”可直接修改、添加、删除单张卡片或重置进度。",
     "helpDataBody": "所有卡组与进度仅保存在本机。建议定期点击顶部“JSON 备份”留存副本（特别是 iOS Safari）；点击“分享”会生成免后端链接，同学打开即可直接导入整组卡片。",
     "helpKeysTitle": "键盘快捷键",
-    "helpKeysBody": "3D 翻卡：Space 翻面，翻面后按 1 / 2 / 3 进行 SM-2 评分，S 朗读发音。四选一测验：按 1–4 或 A–D 快速作答。",
+    "helpKeysBody": "3D 翻卡：Space 翻面，翻面后按 1 / 2 / 3 进行 SM-2 评分，S 朗读发音。四选一测验：按 1–4 或 A–D 作答。全局：? 打开说明、Esc 关闭弹窗、Ctrl/⌘+S 下载离线版 HTML。",
     "helpUpdateTitle": "更新与离线使用",
     "deckNamePh": "例如：商务英语常用短语",
     "bulkPh": "ubiquitous, 无所不在的\npragmatic, 务实的\nresilient, 有韧性的",
@@ -943,7 +957,14 @@ const appCopy = {
     "distractorFallbackA": "无关概念 A",
     "distractorFallbackB": "相反含义 B",
     "distractorFallbackC": "其他语境 C",
-    "promptShareFallback": "请复制此卡组分享链接："
+    "promptShareFallback": "请复制此卡组分享链接：",
+    "shareText": "{name} — 共 {n} 张闪卡（FlashDeck）",
+    "undoResetBtn": "撤销重置",
+    "toastResetUndone": "已恢复此牌组的学习进度",
+    "errorTitle": "发生意外错误，可尝试重置或重新加载。",
+    "errorResetBtn": "重置设置",
+    "errorReloadBtn": "重新加载",
+    "errorDismissBtn": "关闭提示"
   },
   "ja": {
     "otherAppsLabel": "TaiOne の他のアプリを見る（新しいタブ）",
@@ -1032,7 +1053,7 @@ const appCopy = {
     "helpModesBody": "3D カード（SM-2 評価）、4択クイズ（連続・正答率）、ペアマッチ（タイム計測）を自由に切替可能。「要復習・新規」の絞り込みや「表裏入替」、編集画面での直接編集・追加・削除に対応しています。",
     "helpDataBody": "デッキと進捗は端末内にのみ保存されます。iOS Safari では定期的な JSON バックアップがおすすめです。共有ボタンでサーバー不要のリンクを作成できます。",
     "helpKeysTitle": "キーボード操作",
-    "helpKeysBody": "3D カード：Space で裏返し、1 / 2 / 3 で SM-2 評価、S で読み上げ。4択クイズ：1–4 または A–D で回答。",
+    "helpKeysBody": "3D カード：Space で裏返し、1 / 2 / 3 で SM-2 評価、S で読み上げ。4択クイズ：1–4 または A–D で回答。共通：? でヘルプ、Esc で閉じる、Ctrl/⌘+S でオフライン HTML 保存。",
     "helpUpdateTitle": "更新とオフライン",
     "deckNamePh": "例：ビジネス英語フレーズ",
     "bulkPh": "ubiquitous, どこにでもある\npragmatic, 実用的な\nresilient, 回復力がある",
@@ -1064,7 +1085,14 @@ const appCopy = {
     "distractorFallbackA": "関連のない概念",
     "distractorFallbackB": "反対の意味",
     "distractorFallbackC": "別の文脈",
-    "promptShareFallback": "共有リンクをコピーしてください："
+    "promptShareFallback": "共有リンクをコピーしてください：",
+    "shareText": "{name} — 全 {n} 枚（FlashDeck）",
+    "undoResetBtn": "リセットを元に戻す",
+    "toastResetUndone": "学習進捗を元に戻しました",
+    "errorTitle": "予期しないエラーが発生しました。",
+    "errorResetBtn": "設定をリセット",
+    "errorReloadBtn": "再読み込み",
+    "errorDismissBtn": "閉じる"
   },
   "ko": {
     "otherAppsLabel": "TaiOne의 다른 앱 보기(새 탭)",
@@ -1153,7 +1181,7 @@ const appCopy = {
     "helpModesBody": "3D 카드(SM-2 평가), 4지선다(콤보·정확도), 짝 맞추기를 자유롭게 전환하세요. 재학습·새 카드 필터, 앞뒤 바꾸기, 편집 창에서 카드 직접 수정을 지원합니다.",
     "helpDataBody": "모든 덱과 진도는 기기 안에만 저장됩니다. iOS Safari에서는 주기적인 JSON 백업을 권장하며, 공유 버튼으로 서버 없는 링크를 복사할 수 있습니다.",
     "helpKeysTitle": "키보드 단축키",
-    "helpKeysBody": "3D 카드: Space 뒤집기, 1 / 2 / 3 SM-2 평가, S 발음 듣기. 4지선다: 1–4 또는 A–D로 선택.",
+    "helpKeysBody": "3D 카드: Space 뒤집기, 1 / 2 / 3 SM-2 평가, S 발음 듣기. 4지선다: 1–4 또는 A–D. 공통: ? 도움말, Esc 닫기, Ctrl/⌘+S 오프라인 HTML 저장.",
     "helpUpdateTitle": "업데이트 및 오프라인",
     "deckNamePh": "예: 비즈니스 영어 표현",
     "bulkPh": "ubiquitous, 어디에나 있는\npragmatic, 실용적인\nresilient, 회복력 있는",
@@ -1185,7 +1213,14 @@ const appCopy = {
     "distractorFallbackA": "무관한 개념",
     "distractorFallbackB": "반대 의미",
     "distractorFallbackC": "다른 문맥",
-    "promptShareFallback": "이 덱의 공유 링크를 복사하세요:"
+    "promptShareFallback": "이 덱의 공유 링크를 복사하세요:",
+    "shareText": "{name} — 총 {n}장 (FlashDeck)",
+    "undoResetBtn": "초기화 취소",
+    "toastResetUndone": "학습 진행 상태를 복구했습니다",
+    "errorTitle": "예기치 않은 오류가 발생했습니다.",
+    "errorResetBtn": "설정 초기화",
+    "errorReloadBtn": "새로고침",
+    "errorDismissBtn": "닫기"
   },
   "es": {
     "otherAppsLabel": "Ver más apps de TaiOne (nueva pestaña)",
@@ -1274,7 +1309,7 @@ const appCopy = {
     "helpModesBody": "Cambia entre Tarjetas 3D (SM-2), Test de 4 opciones y Emparejar. Filtra solo tarjetas nuevas o de refuerzo, usa Invertir para practicar al revés y edita cada tarjeta desde Editar.",
     "helpDataBody": "Todo se guarda solo en tu dispositivo. Usa Copia JSON para guardar un respaldo (recomendado en iOS Safari) y Compartir para copiar un enlace sin servidor.",
     "helpKeysTitle": "Atajos de teclado",
-    "helpKeysBody": "Tarjetas 3D: Espacio gira, 1 / 2 / 3 evalúa con SM-2 y S pronuncia. Test: pulsa 1–4 o A–D.",
+    "helpKeysBody": "Tarjetas 3D: Espacio gira, 1 / 2 / 3 evalúa con SM-2 y S pronuncia. Test: 1–4 o A–D. General: ? ayuda, Esc cierra, Ctrl/⌘+S guarda HTML sin conexión.",
     "helpUpdateTitle": "Actualizaciones y sin conexión",
     "deckNamePh": "ej. Frases de negocios",
     "bulkPh": "ubiquitous, omnipresente\npragmatic, pragmático\nresilient, resiliente",
@@ -1306,7 +1341,14 @@ const appCopy = {
     "distractorFallbackA": "Concepto distinto",
     "distractorFallbackB": "Significado opuesto",
     "distractorFallbackC": "Otro contexto",
-    "promptShareFallback": "Copia este enlace de mazo:"
+    "promptShareFallback": "Copia este enlace de mazo:",
+    "shareText": "{name} — {n} tarjetas en FlashDeck",
+    "undoResetBtn": "Deshacer reinicio",
+    "toastResetUndone": "Progreso restaurado",
+    "errorTitle": "Ocurrió un error inesperado.",
+    "errorResetBtn": "Restablecer ajustes",
+    "errorReloadBtn": "Recargar",
+    "errorDismissBtn": "Cerrar"
   },
   "pt": {
     "otherAppsLabel": "Ver mais apps de TaiOne (nova aba)",
@@ -1395,7 +1437,7 @@ const appCopy = {
     "helpModesBody": "Alterne entre Cartões 3D (SM-2), Quiz de 4 opções e Combinar. Filtre apenas cartões novos ou de reforço, use Inverter para trocar frente e verso e edite cartões em Editar.",
     "helpDataBody": "Tudo fica salvo apenas no seu dispositivo. Faça Backup JSON regularmente (recomendado no iOS Safari) e use Compartilhar para gerar um link sem servidor.",
     "helpKeysTitle": "Atalhos",
-    "helpKeysBody": "Cartões 3D: Espaço vira, 1 / 2 / 3 avalia com SM-2 e S lê em voz alta. Quiz: use 1–4 ou A–D.",
+    "helpKeysBody": "Cartões 3D: Espaço vira, 1 / 2 / 3 avalia com SM-2 e S lê em voz alta. Quiz: 1–4 ou A–D. Geral: ? ajuda, Esc fecha, Ctrl/⌘+S baixa HTML offline.",
     "helpUpdateTitle": "Atualizações e offline",
     "deckNamePh": "ex. Frases de negócios",
     "bulkPh": "ubiquitous, onipresente\npragmatic, pragmático\nresilient, resiliente",
@@ -1427,7 +1469,14 @@ const appCopy = {
     "distractorFallbackA": "Conceito não relacionado",
     "distractorFallbackB": "Sentido oposto",
     "distractorFallbackC": "Outro contexto",
-    "promptShareFallback": "Copie este link do baralho:"
+    "promptShareFallback": "Copie este link do baralho:",
+    "shareText": "{name} — {n} cartões no FlashDeck",
+    "undoResetBtn": "Desfazer redefinição",
+    "toastResetUndone": "Progresso restaurado",
+    "errorTitle": "Ocorreu um erro inesperado.",
+    "errorResetBtn": "Redefinir ajustes",
+    "errorReloadBtn": "Recarregar",
+    "errorDismissBtn": "Fechar"
   },
   "fr": {
     "otherAppsLabel": "Voir d’autres applis de TaiOne (nouvel onglet)",
@@ -1516,7 +1565,7 @@ const appCopy = {
     "helpModesBody": "Passez librement entre Cartes 3D (SM-2), Quiz 4 choix et Associations. Filtrez les cartes nouvelles ou à revoir, utilisez Inverser et modifiez les cartes depuis Modifier.",
     "helpDataBody": "Toutes vos données restent sur votre appareil. Utilisez Sauvegarde JSON (recommandé sur iOS Safari) et Partager pour copier un lien sans serveur.",
     "helpKeysTitle": "Raccourcis clavier",
-    "helpKeysBody": "Cartes 3D : Espace retourne, 1 / 2 / 3 note avec SM-2 et S prononce. Quiz : touches 1–4 ou A–D.",
+    "helpKeysBody": "Cartes 3D : Espace retourne, 1 / 2 / 3 note avec SM-2 et S prononce. Quiz : 1–4 ou A–D. Global : ? aide, Échap ferme, Ctrl/⌘+S enregistre le HTML hors ligne.",
     "helpUpdateTitle": "Mises à jour et hors ligne",
     "deckNamePh": "ex. Expressions pro",
     "bulkPh": "ubiquitous, omniprésent\npragmatic, pragmatique\nresilient, résilient",
@@ -1548,7 +1597,14 @@ const appCopy = {
     "distractorFallbackA": "Concept différent",
     "distractorFallbackB": "Sens opposé",
     "distractorFallbackC": "Autre contexte",
-    "promptShareFallback": "Copiez ce lien de partage :"
+    "promptShareFallback": "Copiez ce lien de partage :",
+    "shareText": "{name} — {n} fiches sur FlashDeck",
+    "undoResetBtn": "Annuler la réinit.",
+    "toastResetUndone": "Progression restaurée",
+    "errorTitle": "Une erreur inattendue est survenue.",
+    "errorResetBtn": "Réinitialiser",
+    "errorReloadBtn": "Recharger",
+    "errorDismissBtn": "Fermer"
   },
   "de": {
     "otherAppsLabel": "Weitere Apps von TaiOne ansehen (neuer Tab)",
@@ -1637,7 +1693,7 @@ const appCopy = {
     "helpModesBody": "Wechsle zwischen 3D-Karten (SM-2), 4-Auswahl-Quiz und Paare finden. Filtere neue/zu wiederholende Karten, tausche Vorder- und Rückseite und bearbeite Karten direkt unter Bearbeiten.",
     "helpDataBody": "Alle Daten bleiben lokal auf deinem Gerät. Nutze JSON-Backup zur Sicherung (empfohlen unter iOS Safari) und Teilen für einen serverlosen Link.",
     "helpKeysTitle": "Tastaturkürzel",
-    "helpKeysBody": "3D-Karten: Leertaste dreht um, 1 / 2 / 3 bewertet mit SM-2, S liest vor. Quiz: Tasten 1–4 oder A–D.",
+    "helpKeysBody": "3D-Karten: Leertaste dreht um, 1 / 2 / 3 bewertet mit SM-2, S liest vor. Quiz: 1–4 oder A–D. Allgemein: ? Hilfe, Esc schließt, Ctrl/⌘+S speichert Offline-HTML.",
     "helpUpdateTitle": "Updates & Offline",
     "deckNamePh": "z. B. Business-Vokabeln",
     "bulkPh": "ubiquitous, allgegenwärtig\npragmatic, pragmatisch\nresilient, widerstandsfähig",
@@ -1669,7 +1725,14 @@ const appCopy = {
     "distractorFallbackA": "Anderer Begriff",
     "distractorFallbackB": "Gegenteil",
     "distractorFallbackC": "Anderer Kontext",
-    "promptShareFallback": "Teilen-Link kopieren:"
+    "promptShareFallback": "Teilen-Link kopieren:",
+    "shareText": "{name} — {n} Karten in FlashDeck",
+    "undoResetBtn": "Zurücksetzen rückgängig",
+    "toastResetUndone": "Lernfortschritt wiederhergestellt",
+    "errorTitle": "Ein unerwarteter Fehler ist aufgetreten.",
+    "errorResetBtn": "Einstellungen zurücksetzen",
+    "errorReloadBtn": "Neu laden",
+    "errorDismissBtn": "Schließen"
   },
   "it": {
     "otherAppsLabel": "Scopri altre app di TaiOne (nuova scheda)",
@@ -1758,7 +1821,7 @@ const appCopy = {
     "helpModesBody": "Passa tra Schede 3D (SM-2), Quiz a 4 scelte e Abbinamenti. Filtra schede nuove o da ripassare, inverti fronte e retro e modifica le singole schede da Modifica.",
     "helpDataBody": "Tutti i dati restano sul dispositivo. Usa Backup JSON (consigliato su iOS Safari) e Condividi per copiare un link senza server.",
     "helpKeysTitle": "Scorciatoie",
-    "helpKeysBody": "Schede 3D: Spazio gira, 1 / 2 / 3 valuta con SM-2 e S legge. Quiz: premi 1–4 o A–D.",
+    "helpKeysBody": "Schede 3D: Spazio gira, 1 / 2 / 3 valuta con SM-2 e S legge. Quiz: 1–4 o A–D. Globale: ? guida, Esc chiude, Ctrl/⌘+S salva HTML offline.",
     "helpUpdateTitle": "Aggiornamenti e offline",
     "deckNamePh": "es. Frasi di lavoro",
     "bulkPh": "ubiquitous, onnipresente\npragmatic, pragmatico\nresilient, resiliente",
@@ -1790,7 +1853,14 @@ const appCopy = {
     "distractorFallbackA": "Concetto diverso",
     "distractorFallbackB": "Significato opposto",
     "distractorFallbackC": "Altro contesto",
-    "promptShareFallback": "Copia questo link:"
+    "promptShareFallback": "Copia questo link:",
+    "shareText": "{name} — {n} schede su FlashDeck",
+    "undoResetBtn": "Annulla azzeramento",
+    "toastResetUndone": "Progressi ripristinati",
+    "errorTitle": "Si è verificato un errore imprevisto.",
+    "errorResetBtn": "Ripristina impostazioni",
+    "errorReloadBtn": "Ricarica",
+    "errorDismissBtn": "Chiudi"
   },
   "ru": {
     "otherAppsLabel": "Другие приложения TaiOne (новая вкладка)",
@@ -1879,7 +1949,7 @@ const appCopy = {
     "helpModesBody": "Переключайте 3D-карточки (SM-2), тест 1 из 4 и пары. Доступны фильтр новых и сложных карточек, смена сторон и правка карточек.",
     "helpDataBody": "Все данные хранятся только на устройстве. Сохраняйте JSON-копию (особенно в iOS Safari) и делитесь колодами через ссылку без сервера.",
     "helpKeysTitle": "Горячие клавиши",
-    "helpKeysBody": "Карточки: Пробел — переворот, 1 / 2 / 3 — оценка SM-2, S — озвучка. Тест: 1–4 или A–D.",
+    "helpKeysBody": "Карточки: Пробел — переворот, 1 / 2 / 3 — оценка SM-2, S — озвучка. Тест: 1–4 или A–D. Общие: ? — справка, Esc — закрыть, Ctrl/⌘+S — офлайн HTML.",
     "helpUpdateTitle": "Обновления и офлайн",
     "deckNamePh": "напр. Деловые фразы",
     "bulkPh": "ubiquitous, вездесущий\npragmatic, прагматичный\nresilient, устойчивый",
@@ -1911,7 +1981,14 @@ const appCopy = {
     "distractorFallbackA": "Другое понятие",
     "distractorFallbackB": "Обратный смысл",
     "distractorFallbackC": "Другой контекст",
-    "promptShareFallback": "Скопируйте ссылку на колоду:"
+    "promptShareFallback": "Скопируйте ссылку на колоду:",
+    "shareText": "{name} — {n} карточек в FlashDeck",
+    "undoResetBtn": "Отменить сброс",
+    "toastResetUndone": "Прогресс восстановлен",
+    "errorTitle": "Произошла непредвиденная ошибка.",
+    "errorResetBtn": "Сбросить настройки",
+    "errorReloadBtn": "Перезагрузить",
+    "errorDismissBtn": "Закрыть"
   },
   "tr": {
     "otherAppsLabel": "TaiOne’ın diğer uygulamaları (yeni sekme)",
@@ -2000,7 +2077,7 @@ const appCopy = {
     "helpModesBody": "3B Kartlar (SM-2), 4 Seçenek ve Eşleştirme arasında geçin. Yeni/tekrar filtreleyin, ön-arkayı değiştirin ve kartları Düzenle içinde güncelleyin.",
     "helpDataBody": "Tüm veriler yalnızca cihazınızda kalır. JSON Yedek ile kopya alın (iOS Safari için önerilir) ve Paylaş ile sunucusuz bağlantı kopyalayın.",
     "helpKeysTitle": "Klavye kısayolları",
-    "helpKeysBody": "3B Kartlar: Boşluk çevirir, 1 / 2 / 3 SM-2 puanı verir, S okur. Test: 1–4 veya A–D.",
+    "helpKeysBody": "3B Kartlar: Boşluk çevirir, 1 / 2 / 3 SM-2 puanı verir, S okur. Test: 1–4 veya A–D. Genel: ? yardım, Esc kapatır, Ctrl/⌘+S çevrimdışı HTML kaydeder.",
     "helpUpdateTitle": "Güncellemeler ve çevrimdışı",
     "deckNamePh": "ör. İş ifadeleri",
     "bulkPh": "ubiquitous, her yerde bulunan\npragmatic, pragmatik\nresilient, dayanıklı",
@@ -2032,7 +2109,14 @@ const appCopy = {
     "distractorFallbackA": "İlgisiz kavram",
     "distractorFallbackB": "Zıt anlam",
     "distractorFallbackC": "Farklı bağlam",
-    "promptShareFallback": "Bağlantıyı kopyalayın:"
+    "promptShareFallback": "Bağlantıyı kopyalayın:",
+    "shareText": "{name} — FlashDeck’te {n} kart",
+    "undoResetBtn": "Sıfırlamayı geri al",
+    "toastResetUndone": "Çalışma ilerlemesi geri yüklendi",
+    "errorTitle": "Beklenmeyen bir hata oluştu.",
+    "errorResetBtn": "Ayarları sıfırla",
+    "errorReloadBtn": "Yeniden yükle",
+    "errorDismissBtn": "Kapat"
   },
   "ar": {
     "otherAppsLabel": "استكشف تطبيقات TaiOne الأخرى (تبويب جديد)",
@@ -2121,7 +2205,7 @@ const appCopy = {
     "helpModesBody": "تنقّل بين البطاقات ثلاثية الأبعاد (SM-2) والاختبار ومطابقة الأزواج. صفّ البطاقات الجديدة أو للمراجعة، اعكس الوجهين، وعدّل البطاقات من زر تعديل.",
     "helpDataBody": "تبقى جميع البيانات على جهازك فقط. استخدم نسخة JSON للحفظ (موصى به في iOS Safari) ومشاركة لنسخ رابط دون خادم.",
     "helpKeysTitle": "اختصارات لوحة المفاتيح",
-    "helpKeysBody": "البطاقات: المسافة للقلب، 1 / 2 / 3 للتقييم، S للنطق. الاختبار: 1–4 أو A–D.",
+    "helpKeysBody": "البطاقات: المسافة للقلب، 1 / 2 / 3 للتقييم، S للنطق. الاختبار: 1–4 أو A–D. عام: ? للمساعدة، Esc للإغلاق، Ctrl/⌘+S لحفظ HTML دون اتصال.",
     "helpUpdateTitle": "التحديثات والعمل دون اتصال",
     "deckNamePh": "مثال: عبارات العمل",
     "bulkPh": "ubiquitous, منتشر في كل مكان\npragmatic, عملي\nresilient, مرن",
@@ -2153,7 +2237,14 @@ const appCopy = {
     "distractorFallbackA": "مفهوم غير مرتبط",
     "distractorFallbackB": "معنى معاكس",
     "distractorFallbackC": "سياق مختلف",
-    "promptShareFallback": "انسخ رابط المشاركة:"
+    "promptShareFallback": "انسخ رابط المشاركة:",
+    "shareText": "{name} — {n} بطاقة على FlashDeck",
+    "undoResetBtn": "تراجع عن إعادة التعيين",
+    "toastResetUndone": "تمت استعادة تقدم الدراسة",
+    "errorTitle": "حدث خطأ غير متوقع.",
+    "errorResetBtn": "إعادة ضبط الإعدادات",
+    "errorReloadBtn": "إعادة تحميل",
+    "errorDismissBtn": "إغلاق"
   },
   "hi": {
     "otherAppsLabel": "TaiOne के अन्य ऐप देखें (नया टैब)",
@@ -2242,7 +2333,7 @@ const appCopy = {
     "helpModesBody": "3D कार्ड (SM-2), 4-विकल्प क्विज़ और जोड़ी मिलान के बीच बदलें। नए/दोहराने वाले कार्ड फ़िल्टर करें, आगे-पीछे पलटें और संपादित करें में कार्ड सुधारें।",
     "helpDataBody": "सारा डेटा केवल आपके डिवाइस पर रहता है। JSON बैकअप लें (iOS Safari पर ज़रूरी) और बिना सर्वर लिंक साझा करें।",
     "helpKeysTitle": "कीबोर्ड शॉर्टकट",
-    "helpKeysBody": "3D कार्ड: Space पलटें, 1 / 2 / 3 SM-2 रेटिंग, S उच्चारण। क्विज़: 1–4 या A–D।",
+    "helpKeysBody": "3D कार्ड: Space पलटें, 1 / 2 / 3 SM-2 रेटिंग, S उच्चारण। क्विज़: 1–4 या A–D। सामान्य: ? सहायता, Esc बंद करें, Ctrl/⌘+S ऑफ़लाइन HTML सहेजें।",
     "helpUpdateTitle": "अपडेट और ऑफ़लाइन",
     "deckNamePh": "उदा. बिज़नेस शब्द",
     "bulkPh": "ubiquitous, सर्वव्यापी\npragmatic, व्यावहारिक\nresilient, लचीला",
@@ -2274,7 +2365,14 @@ const appCopy = {
     "distractorFallbackA": "अन्य विचार",
     "distractorFallbackB": "विपरीत अर्थ",
     "distractorFallbackC": "अलग संदर्भ",
-    "promptShareFallback": "यह शेयर लिंक कॉपी करें:"
+    "promptShareFallback": "यह शेयर लिंक कॉपी करें:",
+    "shareText": "{name} — FlashDeck पर {n} कार्ड",
+    "undoResetBtn": "रीसेट वापस करें",
+    "toastResetUndone": "अध्ययन प्रगति पुनर्स्थापित हुई",
+    "errorTitle": "एक अप्रत्याशित त्रुटि हुई।",
+    "errorResetBtn": "सेटिंग्स रीसेट करें",
+    "errorReloadBtn": "पुनः लोड करें",
+    "errorDismissBtn": "बंद करें"
   },
   "bn": {
     "otherAppsLabel": "TaiOne-এর অন্যান্য অ্যাপ দেখুন (নতুন ট্যাব)",
@@ -2363,7 +2461,7 @@ const appCopy = {
     "helpModesBody": "3D কার্ড (SM-2), ৪-পছন্দ কুইজ ও জোড়া মেলানো ব্যবহার করুন। নতুন/ঝালাই ফিল্টার, সামনে-পেছন বদল ও সরাসরি কার্ড সম্পাদনা সুবিধা আছে।",
     "helpDataBody": "সব তথ্য শুধু আপনার ডিভাইসে থাকে। JSON ব্যাকআপ রাখুন (iOS Safari-তে জরুরি) এবং শেয়ার দিয়ে লিংক কপি করুন।",
     "helpKeysTitle": "কীবোর্ড শর্টকাট",
-    "helpKeysBody": "3D কার্ড: Space উল্টায়, 1 / 2 / 3 রেটিং দেয়, S উচ্চারণ করে। কুইজ: 1–4 বা A–D।",
+    "helpKeysBody": "3D কার্ড: Space উল্টায়, 1 / 2 / 3 রেটিং দেয়, S উচ্চারণ করে। কুইজ: 1–4 বা A–D। সাধারণ: ? সহায়তা, Esc বন্ধ করে, Ctrl/⌘+S অফলাইন HTML সংরক্ষণ।",
     "helpUpdateTitle": "আপডেট ও অফলাইন",
     "deckNamePh": "যেমন: ব্যবসায়িক বাক্য",
     "bulkPh": "ubiquitous, সর্বব্যাপী\npragmatic, বাস্তববাদী\nresilient, স্থিতিস্থাপক",
@@ -2395,7 +2493,14 @@ const appCopy = {
     "distractorFallbackA": "ভিন্ন ধারণা",
     "distractorFallbackB": "বিপরীত অর্থ",
     "distractorFallbackC": "অন্য প্রসঙ্গ",
-    "promptShareFallback": "শেয়ার লিংক কপি করুন:"
+    "promptShareFallback": "শেয়ার লিংক কপি করুন:",
+    "shareText": "{name} — FlashDeck-এ {n}টি কার্ড",
+    "undoResetBtn": "রিসেট পূর্বাবস্থায় ফেরান",
+    "toastResetUndone": "পড়ার অগ্রগতি ফিরিয়ে আনা হয়েছে",
+    "errorTitle": "একটি অপ্রত্যাশিত ত্রুটি ঘটেছে।",
+    "errorResetBtn": "সেটিংস রিসেট করুন",
+    "errorReloadBtn": "পুনরায় লোড করুন",
+    "errorDismissBtn": "বন্ধ করুন"
   },
   "id": {
     "otherAppsLabel": "Lihat aplikasi TaiOne lainnya (tab baru)",
@@ -2484,7 +2589,7 @@ const appCopy = {
     "helpModesBody": "Pilih Kartu 3D (SM-2), Kuis 4 Pilihan, atau Cocokkan. Saring kartu baru/ulangan, tukar sisi depan-belakang, dan edit kartu di menu Edit.",
     "helpDataBody": "Semua data hanya tersimpan di perangkat Anda. Gunakan Cadangan JSON (disarankan di iOS Safari) dan Bagikan untuk tautan tanpa server.",
     "helpKeysTitle": "Pintasan keyboard",
-    "helpKeysBody": "Kartu 3D: Spasi membalik, 1 / 2 / 3 memberi nilai SM-2, S mengucapkan. Kuis: tekan 1–4 atau A–D.",
+    "helpKeysBody": "Kartu 3D: Spasi membalik, 1 / 2 / 3 nilai SM-2, S mengucapkan. Kuis: 1–4 atau A–D. Umum: ? bantuan, Esc tutup, Ctrl/⌘+S simpan HTML luring.",
     "helpUpdateTitle": "Pembaruan & luring",
     "deckNamePh": "mis. Frasa bisnis",
     "bulkPh": "ubiquitous, ada di mana-mana\npragmatic, pragmatis\nresilient, tangguh",
@@ -2516,7 +2621,14 @@ const appCopy = {
     "distractorFallbackA": "Konsep berbeda",
     "distractorFallbackB": "Arti berlawanan",
     "distractorFallbackC": "Konteks lain",
-    "promptShareFallback": "Salin tautan berbagi ini:"
+    "promptShareFallback": "Salin tautan berbagi ini:",
+    "shareText": "{name} — {n} kartu di FlashDeck",
+    "undoResetBtn": "Urungkan reset",
+    "toastResetUndone": "Progres belajar dipulihkan",
+    "errorTitle": "Terjadi kesalahan tak terduga.",
+    "errorResetBtn": "Reset pengaturan",
+    "errorReloadBtn": "Muat ulang",
+    "errorDismissBtn": "Tutup"
   },
   "vi": {
     "otherAppsLabel": "Xem thêm ứng dụng của TaiOne (thẻ mới)",
@@ -2605,7 +2717,7 @@ const appCopy = {
     "helpModesBody": "Chuyển đổi Thẻ 3D (SM-2), Trắc nghiệm 4 lựa chọn và Ghép cặp. Lọc thẻ mới/cần ôn, đảo mặt trước-sau và sửa thẻ trực tiếp trong mục Sửa.",
     "helpDataBody": "Mọi dữ liệu chỉ lưu trên thiết bị. Hãy Sao lưu JSON định kỳ (nhất là trên iOS Safari) và dùng Chia sẻ để tạo liên kết không cần máy chủ.",
     "helpKeysTitle": "Phím tắt",
-    "helpKeysBody": "Thẻ 3D: Space lật, 1 / 2 / 3 chấm SM-2, S đọc. Trắc nghiệm: 1–4 hoặc A–D.",
+    "helpKeysBody": "Thẻ 3D: Space lật, 1 / 2 / 3 chấm SM-2, S đọc. Trắc nghiệm: 1–4 hoặc A–D. Chung: ? trợ giúp, Esc đóng, Ctrl/⌘+S lưu HTML ngoại tuyến.",
     "helpUpdateTitle": "Cập nhật & ngoại tuyến",
     "deckNamePh": "vd. Cụm từ công sở",
     "bulkPh": "ubiquitous, phổ biến khắp nơi\npragmatic, thực tế\nresilient, bền bỉ",
@@ -2637,7 +2749,14 @@ const appCopy = {
     "distractorFallbackA": "Khái niệm khác",
     "distractorFallbackB": "Nghĩa trái ngược",
     "distractorFallbackC": "Ngữ cảnh khác",
-    "promptShareFallback": "Sao chép liên kết này:"
+    "promptShareFallback": "Sao chép liên kết này:",
+    "shareText": "{name} — {n} thẻ trên FlashDeck",
+    "undoResetBtn": "Hoàn tác đặt lại",
+    "toastResetUndone": "Đã khôi phục tiến độ học",
+    "errorTitle": "Đã xảy ra lỗi không mong muốn.",
+    "errorResetBtn": "Đặt lại cài đặt",
+    "errorReloadBtn": "Tải lại",
+    "errorDismissBtn": "Đóng"
   },
   "th": {
     "otherAppsLabel": "ดูแอปอื่น ๆ ของ TaiOne (แท็บใหม่)",
@@ -2726,7 +2845,7 @@ const appCopy = {
     "helpModesBody": "สลับระหว่างการ์ด 3D (SM-2), ควิซ 4 ตัวเลือก และจับคู่ กรองเฉพาะการ์ดใหม่/ทบทวน สลับด้านหน้า-หลัง และแก้การ์ดได้จากปุ่มแก้ไข",
     "helpDataBody": "ข้อมูลทั้งหมดเก็บอยู่ในอุปกรณ์นี้เท่านั้น แนะนำสำรอง JSON เป็นระยะ (โดยเฉพาะบน iOS Safari) และกดแชร์เพื่อคัดลอกลิงก์แบบไม่ใช้เซิร์ฟเวอร์",
     "helpKeysTitle": "คีย์ลัด",
-    "helpKeysBody": "การ์ด 3D: Space พลิก, 1 / 2 / 3 ประเมิน SM-2, S ออกเสียง ควิซ: 1–4 หรือ A–D",
+    "helpKeysBody": "การ์ด 3D: Space พลิก, 1 / 2 / 3 ประเมิน SM-2, S ออกเสียง ควิซ: 1–4 หรือ A–D ทั่วไป: ? ช่วยเหลือ, Esc ปิด, Ctrl/⌘+S บันทึก HTML ออฟไลน์",
     "helpUpdateTitle": "อัปเดตและออฟไลน์",
     "deckNamePh": "เช่น วลีธุรกิจ",
     "bulkPh": "ubiquitous, พบได้ทุกที่\npragmatic, เน้นปฏิบัติ\nresilient, ยืดหยุ่นฟื้นตัวไว",
@@ -2758,7 +2877,14 @@ const appCopy = {
     "distractorFallbackA": "แนวคิดอื่น",
     "distractorFallbackB": "ความหมายตรงข้าม",
     "distractorFallbackC": "บริบทต่างกัน",
-    "promptShareFallback": "คัดลอกลิงก์แชร์นี้:"
+    "promptShareFallback": "คัดลอกลิงก์แชร์นี้:",
+    "shareText": "{name} — {n} การ์ดบน FlashDeck",
+    "undoResetBtn": "เลิกทำรีเซ็ต",
+    "toastResetUndone": "กู้คืนความคืบหน้าการเรียนแล้ว",
+    "errorTitle": "เกิดข้อผิดพลาดที่ไม่คาดคิด",
+    "errorResetBtn": "รีเซ็ตการตั้งค่า",
+    "errorReloadBtn": "โหลดใหม่",
+    "errorDismissBtn": "ปิด"
   }
 };
 

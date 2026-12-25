@@ -6,6 +6,10 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#FBFBF9">
   <meta name="description" content="FlashDeck — a minimalist, ad-free, paywall-free flashcard box with 3D flips, SM-2 scheduling, 4-choice quizzes, pair matching, speech synthesis, and zero-backend sharing.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="FlashDeck">
+  <meta property="og:description" content="FlashDeck — a minimalist, ad-free, paywall-free flashcard box with 3D flips, SM-2 scheduling, 4-choice quizzes, pair matching, speech synthesis, and zero-backend sharing.">
+  <meta property="og:image" content="https://peterkuo.github.io/flash-deck/icons/app-512.png">
   <meta name="apple-mobile-web-app-title" content="FlashDeck">
   <title>FlashDeck</title>
   <!-- web:head -->
@@ -33,7 +37,7 @@
         </div>
         <div class="brand-text">
           <strong class="brand-title" data-text="appName">FlashDeck</strong>
-          <span class="meta-inline" dir="ltr"><span id="version">v002</span><span class="beta-tag"> · Beta</span> <span class="author-tag">by TaiOne</span></span>
+          <span class="meta-inline" dir="ltr"><span id="version">v003</span><span class="beta-tag"> · Beta</span> <span class="author-tag">by TaiOne</span></span>
         </div>
       </div>
 
@@ -360,6 +364,15 @@
       <a class="other-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" id="otherAppsLink" data-text="otherApps">Explore more apps by TaiOne ↗</a>
     </footer>
   </dialog>
+
+  <div class="error-banner" id="errorBanner" role="alert" aria-live="assertive" hidden>
+    <span class="error-banner-msg" id="errorBannerMsg" data-text="errorTitle">Something unexpected went wrong.</span>
+    <div class="error-banner-actions">
+      <button type="button" class="btn-outline btn-xs" id="btnErrorReset" data-text="errorResetBtn">Reset settings</button>
+      <button type="button" class="btn-primary-xs btn-xs" id="btnErrorReload" data-text="errorReloadBtn">Reload</button>
+      <button type="button" class="error-dismiss-btn" id="btnErrorDismiss" aria-label="Dismiss">×</button>
+    </div>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>

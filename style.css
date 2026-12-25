@@ -4,21 +4,23 @@
   --surface: #FFFFFF;
   --surface-subtle: #F3F2EE;
   --border: #E6E4DD;
+  --line: var(--border);
   --border-strong: #D4D1C7;
   --ink: #1E293B;
   --ink-secondary: #475569;
-  --ink-muted: #64748B;
+  --ink-muted: #526074;
   --primary: #4F46E5;
+  --accent: var(--primary);
   --primary-hover: #4338CA;
   --primary-soft: #EEF2FF;
   --primary-border: #C7D2FE;
-  --again: #E11D48;
+  --again: #BE123C;
   --again-soft: #FFF1F2;
   --again-border: #FECDD3;
-  --good: #D97706;
+  --good: #A14708;
   --good-soft: #FFFBEB;
   --good-border: #FDE68A;
-  --easy: #059669;
+  --easy: #047857;
   --easy-soft: #ECFDF5;
   --easy-border: #A7F3D0;
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
@@ -26,8 +28,10 @@
   --shadow-card: 0 18px 40px -14px rgba(30, 41, 59, 0.12), 0 4px 12px -4px rgba(30, 41, 59, 0.05);
   --radius-lg: 20px;
   --radius-md: 14px;
+  --radius: var(--radius-md);
   --radius-sm: 10px;
   --radius-pill: 999px;
+  --tap-min: 44px;
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
 }
 
@@ -85,9 +89,14 @@ button:active {
   transform: scale(0.98);
 }
 
-button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible {
-  outline: 2.5px solid var(--primary);
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible, .flashcard:focus-visible {
+  outline: 2.5px solid var(--accent);
   outline-offset: 2px;
+}
+
+.flashcard:focus-visible {
+  border-radius: var(--radius-lg);
+  outline-offset: 4px;
 }
 
 /* Sticky Top Header with Safe Area Top Gap */
@@ -166,7 +175,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 
 .author-tag {
-  color: #828FA3;
+  color: var(--ink-muted);
 }
 
 .topbar-actions {
@@ -271,7 +280,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 42px;
+  min-height: var(--tap-min);
   padding: 6px 14px;
   border-radius: var(--radius-pill);
   background: var(--surface);
@@ -323,7 +332,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-height: 42px;
+  min-height: var(--tap-min);
   padding: 0 14px;
   border-radius: var(--radius-pill);
   background: var(--primary-soft);
@@ -346,8 +355,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: 42px;
-  min-height: 42px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   padding: 0 12px;
   border-radius: var(--radius-pill);
   background: var(--surface);
@@ -384,7 +393,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 
 .mode-tab {
-  min-height: 38px;
+  min-height: var(--tap-min);
   padding: 6px 14px;
   border-radius: 10px;
   font-size: 13px;
@@ -433,7 +442,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .stat-pill.combo {
   background: #FFF7ED;
   border-color: #FED7AA;
-  color: #C2410C;
+  color: #B43A0A;
 }
 
 .stat-pill.mastered {
@@ -464,8 +473,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 0 12px;
+  min-height: var(--tap-min);
+  padding: 0 14px;
   border-radius: var(--radius-pill);
   background: var(--surface);
   border: 1px solid var(--border);
@@ -589,6 +598,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   transform: rotateY(180deg);
 }
 
+.flashcard.no-transition {
+  transition: none !important;
+}
+
+.flashcard:not(.flipped):hover .card-face.front {
+  border-color: var(--primary-border);
+  box-shadow: 0 22px 44px -16px rgba(30, 41, 59, 0.16), 0 6px 14px -4px rgba(79, 70, 229, 0.08);
+}
+
 .card-face {
   position: absolute;
   inset: 0;
@@ -602,6 +620,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  overflow-y: auto;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .card-face.back {
@@ -645,9 +665,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .speak-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 5px 12px;
+  min-height: var(--tap-min);
+  padding: 6px 14px;
   border-radius: var(--radius-pill);
   background: var(--primary-soft);
   color: var(--primary);
@@ -839,7 +860,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .sm2-sub {
   font-size: 12px;
   font-weight: 500;
-  opacity: 0.88;
+  opacity: 0.9;
+  font-variant-numeric: tabular-nums;
 }
 
 .sm2-btn.again {
@@ -1181,8 +1203,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 
 .modal-close {
-  min-width: 40px;
-  min-height: 40px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   border-radius: 10px;
   color: var(--ink-muted);
   font-size: 22px;
@@ -1244,10 +1266,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   font-size: 12px;
   font-weight: 600;
   color: var(--primary);
-  padding: 4px 10px;
+  padding: 0 12px;
   border-radius: var(--radius-pill);
   background: var(--primary-soft);
-  min-height: 30px;
+  min-height: var(--tap-min);
+  display: inline-flex;
+  align-items: center;
 }
 
 .sample-fill-btn:hover {
@@ -1266,6 +1290,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   padding: 8px 12px;
   border-radius: var(--radius-sm);
   flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .modal-footer {
@@ -1289,6 +1314,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   color: var(--primary);
   text-decoration: underline;
   cursor: pointer;
+  min-height: var(--tap-min);
+  display: inline-flex;
+  align-items: center;
 }
 
 .quick-add-box {
@@ -1317,12 +1345,28 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   font-size: 12px;
   font-weight: 600;
   color: var(--primary);
-  padding: 2px 6px;
-  border-radius: 6px;
+  min-height: var(--tap-min);
+  padding: 0 10px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
 }
 
 .text-link-btn:hover {
   background: var(--primary-soft);
+}
+
+.text-link-btn.undo-active {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+.text-link-btn.undo-active:hover {
+  background: var(--primary-hover);
+}
+
+#manageCardsCount {
+  font-variant-numeric: tabular-nums;
 }
 
 .manage-card-list {
@@ -1390,8 +1434,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 
 .manage-edit-btn {
-  min-width: 36px;
-  min-height: 36px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   border-radius: 8px;
   color: var(--ink-muted);
   display: grid;
@@ -1417,11 +1461,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 
 .btn-xs {
-  min-height: 34px;
-  padding: 0 12px;
+  min-height: var(--tap-min);
+  padding: 0 16px;
   border-radius: 8px;
   font-size: 13px;
   font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .btn-primary-xs {
@@ -1445,8 +1492,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 
 .manage-del-btn {
-  min-width: 36px;
-  min-height: 36px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   border-radius: 8px;
   color: var(--ink-muted);
   font-size: 18px;
@@ -1683,7 +1730,7 @@ dialog footer a {
   color: var(--primary);
   text-decoration: none;
   font-weight: 600;
-  min-height: 40px;
+  min-height: var(--tap-min);
   display: inline-flex;
   align-items: center;
 }
@@ -1706,6 +1753,57 @@ dialog pre {
   padding: 10px;
   border-radius: 8px;
   border: 1px solid var(--border);
+}
+
+/* Global Error Escape Hatch */
+.error-banner {
+  position: fixed;
+  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94vw, 560px);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--again-border);
+  border-inline-start: 5px solid var(--again);
+  border-radius: var(--radius-md);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.22);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  z-index: 90;
+}
+
+.error-banner-msg {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--again);
+  flex: 1 1 180px;
+}
+
+.error-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.error-dismiss-btn {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border-radius: 8px;
+  color: var(--ink-muted);
+  font-size: 20px;
+  display: grid;
+  place-items: center;
+}
+
+.error-dismiss-btn:hover {
+  background: var(--surface-subtle);
+  color: var(--ink);
 }
 
 /* Toast */
@@ -1746,6 +1844,7 @@ dialog pre {
   .container { padding: 14px 14px 36px; }
   .card-face { padding: 18px 16px; }
   .flashcard { min-height: 290px; }
+  .mode-tab { padding: 6px 11px; }
   .sm2-grid { gap: 8px; }
   .sm2-btn { padding: 10px 6px; }
   .sm2-title { font-size: 14px; }
@@ -1760,6 +1859,16 @@ dialog pre {
 
 @media (max-width: 420px) {
   .hide-xs { display: none; }
+  #language { min-width: 78px; max-width: 96px; }
   .deck-tools { width: 100%; justify-content: flex-start; }
   .btn-create { flex: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

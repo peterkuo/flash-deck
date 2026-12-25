@@ -2,7 +2,7 @@
 
 [Open FlashDeck](https://peterkuo.github.io/flash-deck/) · [More apps by TaiOne](https://peterkuo.github.io/webApps/)
 
-A minimalist, ad-free, paywall-free flashcard box for phones, tablets, and desktops — **currently released as `v002 · Beta`**. Open and start studying immediately with two preloaded decks, or paste any list of terms to create your own deck in seconds.
+A minimalist, ad-free, paywall-free flashcard box for phones, tablets, and desktops — **currently released as `v003 · Beta`**. Open and start studying immediately with two preloaded decks, or paste any list of terms to create your own deck in seconds.
 
 ## Features
 
@@ -11,7 +11,8 @@ A minimalist, ad-free, paywall-free flashcard box for phones, tablets, and deskt
 - **Pair Match**: Timed elimination board (3 columns on desktop, 2 columns on mobile) with mistake counting.
 - **Paste to Create & Manage Decks**: Paste multi-line text separated by comma, full-width comma, Tab, or colon (optional 3rd column for an example). Click **Edit** to rename a deck, change speech language, add, **inline-edit**, or remove individual cards (preserving SM-2 intervals), reset progress, restore preloaded sample decks, or delete a deck.
 - **Native Pronunciation**: Uses the browser's built-in Web Speech API (`S` shortcut on desktop), with graceful fallback toast when unavailable.
-- **Zero-Backend Sharing & Backup**: Click **Share** to copy a UTF-8 Base64 `#deck=` link — recipients import the deck automatically and the hash clears cleanly. Export/restore everything anytime via **JSON Backup** (recommended on iOS Safari).
+- **Zero-Backend Sharing & Backup**: Click **Share** to open the native share sheet (`navigator.share`) or copy a clean UTF-8 Base64 `#deck=` link (1.8s toast, no tracking params or local paths) — recipients import the deck automatically and the hash clears cleanly. Export/restore everything anytime via **JSON Backup** (recommended on iOS Safari).
+- **Resilient & Accessible Baseline**: Versioned `localStorage` (`schemaVersion: 1`) with corrupt-JSON recovery, global `error`/`unhandledrejection` escape hatch, WCAG AA contrast, ≥ 44×44px touch targets, `prefers-reduced-motion` support, one-tap Undo for progress resets, and keyboard shortcuts (`?` Help, `Esc` close, `Ctrl/⌘+S` offline HTML).
 
 ## Privacy & Page Views
 

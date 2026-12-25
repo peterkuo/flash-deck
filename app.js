@@ -3,6 +3,7 @@
 (() => {
   const LANG_KEY = 'flash-deck.language';
   const STATE_KEY = 'flash-deck.state';
+  const SCHEMA_VERSION = 1;
   const MAX_IMPORT_CARDS = 200;
   const MAX_DECKS = 50;
 
@@ -76,10 +77,31 @@
   };
 
   let editingCardId = null;
+  let resetUndoSnapshot = null;
+  let errorShown = false;
   let flashSession = { queue: [], totalInitial: 0, reviewedCount: 0, easyCount: 0, isFlipped: false };
   let quizSession = { questions: [], index: 0, score: 0, combo: 0, maxCombo: 0, answered: false, nextTimer: null };
   let matchSession = { tiles: [], totalPairs: 0, selected: null, matchedIds: new Set(), mistakes: 0, startTime: 0, elapsedSec: 0, locked: false, timerId: null };
   let toastTimer = null;
+
+  // --- Global error escape hatch (friendly self-rescue without blank screen) ---
+  function showErrorBanner() {
+    if (errorShown) return;
+    const banner = el('errorBanner');
+    if (!banner) return;
+    errorShown = true;
+    banner.hidden = false;
+  }
+
+  window.addEventListener('error', ev => {
+    const msg = String(ev?.message || '');
+    if (/ResizeObserver loop/i.test(msg)) return;
+    showErrorBanner();
+  });
+
+  window.addEventListener('unhandledrejection', () => {
+    showErrorBanner();
+  });
 
   // Exposed for site.js manual update guard
   window.flashDeckIsBusy = () => {
@@ -91,12 +113,13 @@
   };
 
   // --- Helpers ---
-  function showToast(msg) {
+  function showToast(msg, durationMs = 1800) {
     const node = el('toast');
+    if (!node) return;
     node.textContent = msg;
     node.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => node.classList.remove('show'), 2900);
+    toastTimer = setTimeout(() => node.classList.remove('show'), durationMs);
   }
 
   function sanitizeText(val, maxLen) {
@@ -143,6 +166,7 @@
   function saveState() {
     try {
       localStorage.setItem(STATE_KEY, JSON.stringify({
+        schemaVersion: SCHEMA_VERSION,
         activeDeckId: state.activeDeckId,
         studyFilter: state.studyFilter,
         swapSides: state.swapSides,
@@ -156,11 +180,15 @@
       const raw = localStorage.getItem(STATE_KEY);
       if (!raw) return;
       const parsed = JSON.parse(raw);
-      if (!parsed || !Array.isArray(parsed.decks)) return;
+      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.decks)) return;
+      // Seamless migration from legacy payloads lacking schemaVersion (v0 -> v1).
       const cleanDecks = parsed.decks.slice(0, MAX_DECKS).map((d, i) => sanitizeDeck(d, 'saved-' + i)).filter(Boolean);
       if (cleanDecks.length > 0) {
         state.decks = cleanDecks;
         state.activeDeckId = cleanDecks.some(d => d.id === parsed.activeDeckId) ? parsed.activeDeckId : cleanDecks[0].id;
+      } else {
+        state.decks = getDefaultDecks();
+        state.activeDeckId = state.decks[0].id;
       }
       if (parsed.studyFilter === 'all' || parsed.studyFilter === 'focus') {
         state.studyFilter = parsed.studyFilter;
@@ -168,7 +196,10 @@
       if (typeof parsed.swapSides === 'boolean') {
         state.swapSides = parsed.swapSides;
       }
-    } catch {}
+    } catch {
+      state.decks = getDefaultDecks();
+      state.activeDeckId = state.decks[0].id;
+    }
   }
 
   function getFocusCards(deck) {
@@ -354,6 +385,8 @@
     el('filterGroup').setAttribute('aria-label', t('filterFocusAria'));
     const otherLink = el('otherAppsLink');
     if (otherLink) otherLink.setAttribute('aria-label', t('otherAppsLabel'));
+    const errDismiss = el('btnErrorDismiss');
+    if (errDismiss) errDismiss.setAttribute('aria-label', t('errorDismissBtn'));
 
     el('inputDeckName').placeholder = t('deckNamePh');
     el('inputBulkText').placeholder = t('bulkPh');
@@ -531,8 +564,16 @@
     el('flashcardComplete').hidden = true;
 
     const card = deck.cards.find(c => c.id === flashSession.queue[0]) || deck.cards[0];
+    const fc = el('flashcard');
+    const wasFlipped = fc.classList.contains('flipped');
     flashSession.isFlipped = false;
-    el('flashcard').classList.remove('flipped');
+    if (wasFlipped) {
+      fc.classList.add('no-transition');
+      fc.classList.remove('flipped');
+      void fc.offsetWidth;
+    } else {
+      fc.classList.remove('flipped');
+    }
     el('flipCtaWrap').hidden = false;
     el('sm2Grid').hidden = true;
 
@@ -572,6 +613,9 @@
     el('sm2AgainHint').textContent = t('intAgain');
     el('sm2GoodHint').textContent = nextGood.interval === 1 ? t('intGood') : nextGood.interval + ' ' + t('intDays');
     el('sm2EasyHint').textContent = nextEasy.interval === 4 ? t('intEasy') : nextEasy.interval + ' ' + t('intDays');
+    if (wasFlipped) {
+      requestAnimationFrame(() => fc.classList.remove('no-transition'));
+    }
   }
 
   function flipFlashcard() {
@@ -877,6 +921,7 @@
       btn.type = 'button';
       btn.dir = 'auto';
       btn.dataset.uid = tile.uid;
+      btn.setAttribute('aria-pressed', String(Boolean(selected)));
       btn.disabled = matched;
       btn.addEventListener('click', () => handleMatchTap(tile.uid, btn));
       grid.appendChild(btn);
@@ -892,11 +937,13 @@
     if (!matchSession.selected) {
       matchSession.selected = tile;
       btnEl.classList.add('selected');
+      btnEl.setAttribute('aria-pressed', 'true');
       return;
     }
     if (matchSession.selected.uid === tile.uid) {
       matchSession.selected = null;
       btnEl.classList.remove('selected');
+      btnEl.setAttribute('aria-pressed', 'false');
       return;
     }
 
@@ -912,6 +959,7 @@
       btnEl.classList.add('wrong');
       if (firstBtn) {
         firstBtn.classList.remove('selected');
+        firstBtn.setAttribute('aria-pressed', 'false');
         firstBtn.classList.add('wrong');
       }
       setTimeout(() => {
@@ -1004,6 +1052,17 @@
 
   function closeCreateModal() {
     el('createModal').hidden = true;
+    el('btnOpenCreate')?.focus();
+  }
+
+  function clearResetUndo() {
+    if (resetUndoSnapshot?.timerId) clearTimeout(resetUndoSnapshot.timerId);
+    resetUndoSnapshot = null;
+    const btn = el('btnResetProgress');
+    if (btn) {
+      btn.classList.remove('undo-active');
+      btn.textContent = t('resetProgressBtn');
+    }
   }
 
   // --- Manage / Edit Deck Modal ---
@@ -1163,8 +1222,10 @@
   }
 
   function closeManageModal() {
+    clearResetUndo();
     editingCardId = null;
     el('manageModal').hidden = true;
+    el('btnManageDeck')?.focus();
   }
 
   // --- JSON Backup & Restore ---
@@ -1265,7 +1326,23 @@
 
     el('btnShareDeck').addEventListener('click', async () => {
       const deck = getActiveDeck();
-      const shareUrl = location.href.split('#')[0] + encodeDeckToHash(deck);
+      const shareBase = /^https?:$/.test(location.protocol)
+        ? (location.origin + location.pathname)
+        : 'https://peterkuo.github.io/flash-deck/';
+      const shareUrl = shareBase + encodeDeckToHash(deck);
+      const deckTitle = getDeckDisplayName(deck);
+      if (typeof navigator.share === 'function') {
+        try {
+          await navigator.share({
+            title: t('appName') + ' — ' + deckTitle,
+            text: t('shareText', { name: deckTitle, n: deck.cards.length }),
+            url: shareUrl
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
       try {
         if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
           await navigator.clipboard.writeText(shareUrl);
@@ -1383,6 +1460,25 @@
     });
     el('btnResetProgress').addEventListener('click', () => {
       const deck = getActiveDeck();
+      if (resetUndoSnapshot && resetUndoSnapshot.deckId === deck.id) {
+        const snapMap = new Map(resetUndoSnapshot.cards.map(s => [s.id, s]));
+        for (const c of deck.cards) {
+          const prev = snapMap.get(c.id);
+          if (prev) {
+            c.ef = prev.ef;
+            c.interval = prev.interval;
+            c.reps = prev.reps;
+            c.status = prev.status;
+          }
+        }
+        clearResetUndo();
+        saveState();
+        initActiveMode();
+        showToast(t('toastResetUndone'));
+        return;
+      }
+      clearResetUndo();
+      const snapshotCards = deck.cards.map(c => ({ id: c.id, ef: c.ef, interval: c.interval, reps: c.reps, status: c.status }));
       for (const c of deck.cards) {
         c.ef = 2.5;
         c.interval = 0;
@@ -1391,6 +1487,11 @@
       }
       saveState();
       initActiveMode();
+      const btn = el('btnResetProgress');
+      btn.classList.add('undo-active');
+      btn.textContent = t('undoResetBtn');
+      const timerId = setTimeout(clearResetUndo, 8000);
+      resetUndoSnapshot = { deckId: deck.id, cards: snapshotCards, timerId };
       showToast(t('toastProgressReset'));
     });
     el('btnRestoreSamples').addEventListener('click', () => {
@@ -1419,6 +1520,33 @@
       showToast(t('toastDeckDeleted'));
     });
 
+    el('btnErrorReset')?.addEventListener('click', () => {
+      try {
+        localStorage.removeItem(STATE_KEY);
+        localStorage.removeItem(LANG_KEY);
+      } catch {}
+      clearResetUndo();
+      state.decks = getDefaultDecks();
+      state.activeDeckId = state.decks[0].id;
+      state.studyFilter = 'all';
+      state.swapSides = false;
+      langChoice = null;
+      errorShown = false;
+      el('errorBanner').hidden = true;
+      el('createModal').hidden = true;
+      el('manageModal').hidden = true;
+      if (helpDialog.open) helpDialog.close();
+      translate();
+      initActiveMode();
+    });
+    el('btnErrorReload')?.addEventListener('click', () => {
+      history.go(0);
+    });
+    el('btnErrorDismiss')?.addEventListener('click', () => {
+      errorShown = false;
+      el('errorBanner').hidden = true;
+    });
+
     // Keyboard shortcuts
     document.addEventListener('keydown', e => {
       if (!el('createModal').hidden) {
@@ -1439,6 +1567,12 @@
       if (helpDialog.open) return;
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        helpDialog.showModal();
+        return;
+      }
 
       if (state.mode === 'flashcard' && flashSession.queue.length > 0) {
         if (e.code === 'Space') {

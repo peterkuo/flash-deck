@@ -331,3 +331,23 @@ test('qr.js helper must be called directly instead of QrEncode.encodeQR', () => 
     assert.doesNotMatch(read(file), /\bQrEncode\.encodeQR\b/, file + ' must call QrEncode(url, ...) directly');
   }
 });
+
+test('R2 baseline: OG tags, design tokens, reduced-motion, schemaVersion, error escape hatch, R053 share & ? shortcut', () => {
+  const html = read('index.html');
+  assert.match(html, /property="og:type" content="website"/);
+  assert.match(html, /property="og:title"/);
+  assert.match(html, /property="og:description"/);
+  assert.match(html, /id="errorBanner"/);
+  const css = read('style.css');
+  for (const tok of ['--bg:', '--surface:', '--ink:', '--accent:', '--line:', '--radius:', '--tap-min:']) {
+    assert.ok(css.includes(tok), 'missing CSS token ' + tok);
+  }
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  const app = read('app.js');
+  assert.match(app, /schemaVersion:\s*SCHEMA_VERSION/);
+  assert.match(app, /unhandledrejection/);
+  assert.match(app, /navigator\.share/);
+  assert.match(app, /e\.key === '\?'/);
+  assert.ok(existsSync('.github/workflows/verify.yml'), 'missing GitHub Actions verify workflow');
+  assert.ok(existsSync('tools/smoke.mjs'), 'missing smoke.mjs');
+});
