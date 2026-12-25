@@ -26,7 +26,9 @@
 - 查核日期：2026-12-25。依最新 `webapp-kit`（`AGENTS.md`、`design.md`、`languages.md`、`legal.md`、`publishing.md`）與 `docs/WEBAPP-RULES.md` 快照建立 `.webapp-kit` 基準，已套用 R042、R053、R034、Beta 標記、安全區頂部留白 `--top-gap`、GoatCounter `/flash-deck/` 與 18 語系 `tools/directory-names.json`。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- 待發布步驟完成後回填實際狀態與提交雜湊。
+- **Local 測試清單（`webapp-kit/catalog.local` / `webApps.html`）**：已登記 `flash-deck` → `FlashDeck 記憶閃卡盒`（本機區網 `http://192.168.1.25:4417/flash-deck/`），將於收尾時再刷新一次確認與 `webApps v115` 同步。
+- **GitHub 公開清單（`peterkuo/webApps`）**：已收錄為第 **50** 款工具（`app49` / `summary49`，`writingTools` 分類，`data-version-file data-beta`，`v001`），附 18 語系名稱與簡介、SEO 介紹頁（`about/flash-deck/`、`about/zh-tw/flash-deck/`、`about/cards/flash-deck.svg`）、搜尋關鍵字與 `sitemap.xml`；提交 `67b9e59` + 發布提交 `e2b4125`（`v115`，36/36 `verify.mjs` PASS），已推送至 `origin/main`。
+- **R044 主站 Sitemap 同步**：`sitemap-sync.mjs` 因本機 DNS/連線 `*.github.io:443` 逾時，記錄為 `pending`（清單已成功推送，不影響工具與目錄運作；待外網環境恢復重跑即可補齊）。
 
 ## 本機預覽、測試、建置及發布指令
 ```sh
@@ -43,8 +45,9 @@ node tools/publish.mjs
 - 正式網址：`https://peterkuo.github.io/flash-deck/`
 
 ## 如何查核線上版本與本機待發布內容
-- 比較 `git rev-parse HEAD` 與 `git ls-remote origin refs/heads/main`。
+- 比較 `git rev-parse HEAD` 與 `git ls-remote origin refs/heads/main`（首發交付提交：`e3dda5f2aebe4440e75e2318e788b11d647110b6`）。
 - 核對 `https://peterkuo.github.io/flash-deck/version.js` 與首頁版號是否均為 `v001`（畫面顯示 `v001 · Beta by TaiOne`）。
+- **正式站實測紀錄（2026-12-25）**：GitHub Pages API `deployment 8833755314` `state=success`、`pages/builds/1501827687` `status=built`（`https_enforced: true`）。因本機預設連線 `peterkuo.github.io:443` 逾時，改以 `--resolve peterkuo.github.io:443:185.199.108.153` 實抓驗證：`index.html` HTTP 200（17,584 bytes）、`version.js` = `const RELEASE = 'v001';`、`offline.html` HTTP 200（151,779 bytes）、`history/index.json` = `[]`。
 
 ## 統計、搜尋驗證及索引狀態
 - GoatCounter：`https://taione.goatcounter.com/count`，固定路徑 `/flash-deck/`，僅正式站線上瀏覽觸發一次。
