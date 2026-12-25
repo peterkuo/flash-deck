@@ -21,10 +21,12 @@ test('manual update instructions require a visible update control', () => {
 
 test('18 languages, complete labels and primary language fallback', () => {
   assert.equal(Object.keys(messages).length,18);
+  assert.deepEqual(Object.keys(appCopy).sort(), Object.keys(messages).sort());
   for (const [lang, t] of Object.entries(messages)) {
     assert.equal(detectLanguage([lang]),lang);
     for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field] || appCopy.en[field],field);
+    for (const field of Object.keys(appCopy.en)) assert.ok(appCopy[lang]?.[field]?.trim(), 'appCopy '+lang+' '+field);
+    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field] || appCopy[lang][field],lang+' '+field);
   }
   assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
   assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');

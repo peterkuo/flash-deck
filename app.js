@@ -70,9 +70,12 @@
   const state = {
     activeDeckId: 'deck-toeic',
     mode: 'flashcard',
+    studyFilter: 'all',
+    swapSides: false,
     decks: getDefaultDecks()
   };
 
+  let editingCardId = null;
   let flashSession = { queue: [], totalInitial: 0, reviewedCount: 0, easyCount: 0, isFlipped: false };
   let quizSession = { questions: [], index: 0, score: 0, combo: 0, maxCombo: 0, answered: false, nextTimer: null };
   let matchSession = { tiles: [], totalPairs: 0, selected: null, matchedIds: new Set(), mistakes: 0, startTime: 0, elapsedSec: 0, locked: false, timerId: null };
@@ -141,6 +144,8 @@
     try {
       localStorage.setItem(STATE_KEY, JSON.stringify({
         activeDeckId: state.activeDeckId,
+        studyFilter: state.studyFilter,
+        swapSides: state.swapSides,
         decks: state.decks
       }));
     } catch {}
@@ -157,7 +162,55 @@
         state.decks = cleanDecks;
         state.activeDeckId = cleanDecks.some(d => d.id === parsed.activeDeckId) ? parsed.activeDeckId : cleanDecks[0].id;
       }
+      if (parsed.studyFilter === 'all' || parsed.studyFilter === 'focus') {
+        state.studyFilter = parsed.studyFilter;
+      }
+      if (typeof parsed.swapSides === 'boolean') {
+        state.swapSides = parsed.swapSides;
+      }
     } catch {}
+  }
+
+  function getFocusCards(deck) {
+    return deck.cards.filter(c => c.status === 'new' || c.status === 'again');
+  }
+
+  function getFilteredCards(deck) {
+    return state.studyFilter === 'focus' ? getFocusCards(deck) : deck.cards;
+  }
+
+  function getPromptText(card) {
+    return state.swapSides ? getCardMeaning(card) : card.term;
+  }
+
+  function getAnswerText(card) {
+    return state.swapSides ? card.term : getCardMeaning(card);
+  }
+
+  function updateStudyOptionsUI() {
+    const optionsRow = el('studyOptions');
+    if (optionsRow) optionsRow.hidden = state.mode === 'match';
+    const deck = getActiveDeck();
+    const focusCount = getFocusCards(deck).length;
+    const badge = el('focusCountBadge');
+    if (badge) badge.textContent = String(focusCount);
+    const btnAll = el('btnFilterAll');
+    const btnFocus = el('btnFilterFocus');
+    const btnSwap = el('btnSwapSides');
+    if (btnAll) {
+      const on = state.studyFilter === 'all';
+      btnAll.classList.toggle('active', on);
+      btnAll.setAttribute('aria-pressed', String(on));
+    }
+    if (btnFocus) {
+      const on = state.studyFilter === 'focus';
+      btnFocus.classList.toggle('active', on);
+      btnFocus.setAttribute('aria-pressed', String(on));
+    }
+    if (btnSwap) {
+      btnSwap.classList.toggle('active', state.swapSides);
+      btnSwap.setAttribute('aria-pressed', String(state.swapSides));
+    }
   }
 
   function getActiveDeck() {
@@ -294,6 +347,11 @@
     el('btnShareDeck').title = t('shareBtn');
     el('btnSpeakFront').setAttribute('aria-label', t('speakBtn'));
     el('btnSpeakBack').setAttribute('aria-label', t('speakBtn'));
+    el('btnFilterFocus').setAttribute('aria-label', t('filterFocusAria'));
+    el('btnFilterFocus').title = t('filterFocusAria');
+    el('btnSwapSides').setAttribute('aria-label', t('swapSidesAria'));
+    el('btnSwapSides').title = t('swapSidesAria');
+    el('filterGroup').setAttribute('aria-label', t('filterFocusAria'));
     const otherLink = el('otherAppsLink');
     if (otherLink) otherLink.setAttribute('aria-label', t('otherAppsLabel'));
 
@@ -313,6 +371,7 @@
     }
 
     renderDeckList();
+    updateStudyOptionsUI();
     renderCurrentMode();
     if (!el('createModal').hidden) updateParsePreview();
     if (!el('manageModal').hidden) renderManageModalList();
@@ -372,13 +431,15 @@
 
   function initFlashcardSession() {
     const deck = getActiveDeck();
+    const pool = getFilteredCards(deck);
     flashSession = {
-      queue: deck.cards.map(c => c.id),
-      totalInitial: deck.cards.length,
+      queue: pool.map(c => c.id),
+      totalInitial: pool.length,
       reviewedCount: 0,
       easyCount: 0,
       isFlipped: false
     };
+    updateStudyOptionsUI();
     renderFlashcard();
   }
 
@@ -409,6 +470,7 @@
   }
 
   function renderFlashcard() {
+    updateStudyOptionsUI();
     const deck = getActiveDeck();
     const masteredCount = deck.cards.filter(c => c.status === 'mastered').length;
     const remaining = flashSession.queue.length;
@@ -420,6 +482,27 @@
       { text: t('remainingStat') + ' ' + remaining + ' / ' + flashSession.totalInitial },
       { cls: 'mastered', text: '✓ ' + t('masteredStat') + ' ' + masteredCount + '/' + deck.cards.length }
     ]);
+
+    if (flashSession.totalInitial === 0 && state.studyFilter === 'focus') {
+      el('flashcardWorkspace').hidden = true;
+      const doneWrap = el('flashcardComplete');
+      doneWrap.hidden = false;
+      renderCompleteCard(
+        doneWrap,
+        '✓',
+        t('filterEmptyTitle'),
+        t('filterEmptySub'),
+        [
+          { val: '0', lbl: t('statusAgain') },
+          { val: '0', lbl: t('statusNew') },
+          { val: Math.round((masteredCount / Math.max(1, deck.cards.length)) * 100) + '%', lbl: t('masteryLbl') }
+        ],
+        [
+          { cls: 'btn-primary-sm', id: 'btnShowAllFromEmpty', label: t('showAllCardsBtn'), onClick: () => setStudyFilter('all') }
+        ]
+      );
+      return;
+    }
 
     if (remaining === 0) {
       el('flashcardWorkspace').hidden = true;
@@ -468,13 +551,21 @@
       tag.textContent = t('statusNew');
     }
 
-    el('cardTerm').textContent = card.term;
-    el('cardPhonetic').textContent = card.phonetic || '';
-    el('cardPhonetic').hidden = !card.phonetic;
-    el('cardBackTerm').textContent = card.term;
-    el('cardMeaning').textContent = getCardMeaning(card);
-    el('cardExample').textContent = card.example || '';
-    el('cardExample').hidden = !card.example;
+    const frontText = getPromptText(card);
+    const backText = getAnswerText(card);
+    el('cardTerm').textContent = frontText;
+    // Hide phonetic on the front in swapped mode to avoid revealing the foreign term.
+    const showPhoneticOnFront = !state.swapSides && Boolean(card.phonetic);
+    el('cardPhonetic').textContent = showPhoneticOnFront ? card.phonetic : '';
+    el('cardPhonetic').hidden = !showPhoneticOnFront;
+    el('btnSpeakFront').hidden = state.swapSides;
+    el('cardBackTerm').textContent = frontText;
+    el('cardMeaning').textContent = backText;
+    const backNote = state.swapSides
+      ? [card.phonetic, card.example].filter(Boolean).join(' · ')
+      : (card.example || '');
+    el('cardExample').textContent = backNote;
+    el('cardExample').hidden = !backNote;
 
     const nextGood = computeNextInterval(card, 'good');
     const nextEasy = computeNextInterval(card, 'easy');
@@ -530,37 +621,39 @@
   function initQuizSession() {
     clearQuizTimer();
     const deck = getActiveDeck();
+    const pool = getFilteredCards(deck);
     const otherPool = [];
     for (const d of state.decks) {
       if (d.id === deck.id) continue;
-      for (const c of d.cards) otherPool.push({ id: 'other-' + c.id, meaning: getCardMeaning(c) });
+      for (const c of d.cards) otherPool.push({ id: 'other-' + c.id, label: getAnswerText(c) });
     }
-    const cards = shuffle(deck.cards);
+    const cards = shuffle(pool);
     const questions = cards.map(card => {
-      const targetMeaning = getCardMeaning(card);
-      const seen = new Set([targetMeaning]);
+      const targetLabel = getAnswerText(card);
+      const seen = new Set([targetLabel]);
       const distractors = [];
-      const localCandidates = shuffle(deck.cards.filter(c => c.id !== card.id)).map(c => ({ id: c.id, meaning: getCardMeaning(c) }));
+      const localCandidates = shuffle(deck.cards.filter(c => c.id !== card.id)).map(c => ({ id: c.id, label: getAnswerText(c) }));
       for (const cand of [...localCandidates, ...shuffle(otherPool)]) {
         if (distractors.length >= 3) break;
-        if (!seen.has(cand.meaning)) {
-          seen.add(cand.meaning);
+        if (!seen.has(cand.label)) {
+          seen.add(cand.label);
           distractors.push(cand);
         }
       }
       const fallbacks = [t('distractorFallbackA'), t('distractorFallbackB'), t('distractorFallbackC')];
       let fi = 0;
       while (distractors.length < 3 && fi < fallbacks.length) {
-        distractors.push({ id: 'fb-' + fi, meaning: fallbacks[fi] });
+        distractors.push({ id: 'fb-' + fi, label: fallbacks[fi] });
         fi++;
       }
       return {
         card,
-        options: shuffle([{ id: card.id, meaning: targetMeaning }, ...distractors])
+        options: shuffle([{ id: card.id, label: targetLabel }, ...distractors])
       };
     });
 
     quizSession = { questions, index: 0, score: 0, combo: 0, maxCombo: 0, answered: false, nextTimer: null };
+    updateStudyOptionsUI();
     renderQuiz();
   }
 
@@ -579,10 +672,33 @@
   }
 
   function renderQuiz() {
+    updateStudyOptionsUI();
     const deck = getActiveDeck();
     const total = quizSession.questions.length;
     const ws = el('quizWorkspace');
     ws.replaceChildren();
+
+    if (total === 0 && state.studyFilter === 'focus') {
+      const masteredCount = deck.cards.filter(c => c.status === 'mastered').length;
+      el('progressFill').style.width = '100%';
+      clearStatsAndAppend([{ text: '0 / 0' }]);
+      renderCompleteCard(
+        ws,
+        '✓',
+        t('filterEmptyTitle'),
+        t('filterEmptySub'),
+        [
+          { val: '0', lbl: t('statusAgain') },
+          { val: '0', lbl: t('statusNew') },
+          { val: Math.round((masteredCount / Math.max(1, deck.cards.length)) * 100) + '%', lbl: t('masteryLbl') }
+        ],
+        [
+          { cls: 'btn-primary-sm', id: 'btnShowAllFromQuizEmpty', label: t('showAllCardsBtn'), onClick: () => setStudyFilter('all') }
+        ]
+      );
+      return;
+    }
+
     updateQuizStats();
 
     if (quizSession.index >= total) {
@@ -608,16 +724,18 @@
     const q = quizSession.questions[quizSession.index];
     const prompt = makeNode('div', 'quiz-prompt');
     const head = makeNode('div', 'quiz-prompt-head');
-    head.appendChild(makeNode('span', 'card-tag', t('quizPromptHint')));
-    const speakBtn = makeNode('button', 'speak-btn', t('speakBtn'));
-    speakBtn.type = 'button';
-    speakBtn.addEventListener('click', () => speakText(q.card.term, deck.lang, speakBtn));
-    head.appendChild(speakBtn);
+    head.appendChild(makeNode('span', 'card-tag', t(state.swapSides ? 'quizPromptMeaningHint' : 'quizPromptHint')));
+    if (!state.swapSides) {
+      const speakBtn = makeNode('button', 'speak-btn', t('speakBtn'));
+      speakBtn.type = 'button';
+      speakBtn.addEventListener('click', () => speakText(q.card.term, deck.lang, speakBtn));
+      head.appendChild(speakBtn);
+    }
     prompt.appendChild(head);
-    const term = makeNode('div', 'card-term', q.card.term);
+    const term = makeNode('div', 'card-term', getPromptText(q.card));
     term.dir = 'auto';
     prompt.appendChild(term);
-    if (q.card.phonetic) {
+    if (!state.swapSides && q.card.phonetic) {
       const ph = makeNode('div', 'card-phonetic', q.card.phonetic);
       ph.dir = 'auto';
       prompt.appendChild(ph);
@@ -632,7 +750,7 @@
       btn.type = 'button';
       btn.dataset.optIdx = String(i);
       btn.appendChild(makeNode('span', 'opt-key', letters[i]));
-      const textSpan = makeNode('span', '', opt.meaning);
+      const textSpan = makeNode('span', '', opt.label);
       textSpan.dir = 'auto';
       btn.appendChild(textSpan);
       btn.addEventListener('click', () => handleQuizAnswer(i));
@@ -805,6 +923,22 @@
     }
   }
 
+  function setStudyFilter(filter) {
+    if (state.studyFilter === filter) return;
+    state.studyFilter = filter;
+    saveState();
+    updateStudyOptionsUI();
+    initActiveMode();
+  }
+
+  function toggleSwapSides() {
+    state.swapSides = !state.swapSides;
+    saveState();
+    updateStudyOptionsUI();
+    if (state.mode === 'flashcard') renderFlashcard();
+    else if (state.mode === 'quiz') initQuizSession();
+  }
+
   // --- Mode switching ---
   function switchMode(mode) {
     stopMatchTimer();
@@ -818,6 +952,7 @@
     el('panelFlashcard').classList.toggle('active', mode === 'flashcard');
     el('panelQuiz').classList.toggle('active', mode === 'quiz');
     el('panelMatch').classList.toggle('active', mode === 'match');
+    updateStudyOptionsUI();
     initActiveMode();
   }
 
@@ -882,6 +1017,82 @@
     const list = el('manageCardList');
     list.replaceChildren();
     deck.cards.forEach(card => {
+      if (editingCardId === card.id) {
+        const li = makeNode('li', 'manage-card-item editing');
+        const grid = makeNode('div', 'manage-edit-grid');
+        const termInput = makeNode('input', 'text-input');
+        termInput.type = 'text';
+        termInput.maxLength = 140;
+        termInput.value = card.term;
+        termInput.placeholder = t('addTermPh');
+        termInput.setAttribute('aria-label', t('addTermPh'));
+
+        const meaningInput = makeNode('input', 'text-input');
+        meaningInput.type = 'text';
+        meaningInput.maxLength = 200;
+        meaningInput.value = card.meaning;
+        meaningInput.placeholder = t('addMeaningPh');
+        meaningInput.setAttribute('aria-label', t('addMeaningPh'));
+        grid.append(termInput, meaningInput);
+
+        const exInput = makeNode('input', 'text-input');
+        exInput.type = 'text';
+        exInput.maxLength = 260;
+        exInput.value = card.example || '';
+        exInput.placeholder = t('addExamplePh');
+        exInput.setAttribute('aria-label', t('addExamplePh'));
+
+        const foot = makeNode('div', 'manage-edit-footer');
+        const cancelBtn = makeNode('button', 'btn-xs btn-outline-xs', t('cancelBtn'));
+        cancelBtn.type = 'button';
+        cancelBtn.addEventListener('click', () => {
+          editingCardId = null;
+          renderManageModalList();
+        });
+
+        const saveBtn = makeNode('button', 'btn-xs btn-primary-xs', t('saveCardBtn'));
+        saveBtn.type = 'button';
+        const commitEdit = () => {
+          const nextTerm = sanitizeText(termInput.value, 140);
+          const nextMeaning = sanitizeText(meaningInput.value, 200);
+          const nextExample = sanitizeText(exInput.value, 260);
+          if (!nextTerm || !nextMeaning) {
+            showToast(t('toastCardFields'));
+            return;
+          }
+          if (nextTerm !== card.term) card.phonetic = '';
+          if (nextMeaning !== card.meaning) card.meaningEn = '';
+          card.term = nextTerm;
+          card.meaning = nextMeaning;
+          card.example = nextExample;
+          editingCardId = null;
+          saveState();
+          renderDeckList();
+          renderManageModalList();
+          if (state.mode === 'flashcard') renderFlashcard();
+          else initActiveMode();
+          showToast(t('toastCardUpdated'));
+        };
+        saveBtn.addEventListener('click', commitEdit);
+        [termInput, meaningInput, exInput].forEach(inp => {
+          inp.addEventListener('keydown', ev => {
+            if (ev.key === 'Enter') {
+              ev.preventDefault();
+              commitEdit();
+            }
+          });
+        });
+
+        foot.append(cancelBtn, saveBtn);
+        li.append(grid, exInput, foot);
+        list.appendChild(li);
+        setTimeout(() => {
+          li.scrollIntoView({ block: 'nearest' });
+          termInput.focus();
+        }, 20);
+        return;
+      }
+
       const li = makeNode('li', 'manage-card-item');
       const wrap = makeNode('div', 'manage-card-text');
       const term = makeNode('div', 'manage-card-term', card.term);
@@ -889,6 +1100,38 @@
       const meaning = makeNode('div', 'manage-card-meaning', card.meaning);
       meaning.dir = 'auto';
       wrap.append(term, meaning);
+      if (card.example) {
+        const ex = makeNode('div', 'manage-card-example', card.example);
+        ex.dir = 'auto';
+        wrap.appendChild(ex);
+      }
+
+      const actions = makeNode('div', 'manage-item-actions');
+      const editBtn = makeNode('button', 'manage-edit-btn');
+      editBtn.type = 'button';
+      editBtn.setAttribute('aria-label', t('editCardBtn') + ' ' + card.term);
+      editBtn.title = t('editCardBtn');
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const icon = document.createElementNS(svgNS, 'svg');
+      icon.setAttribute('width', '15');
+      icon.setAttribute('height', '15');
+      icon.setAttribute('viewBox', '0 0 24 24');
+      icon.setAttribute('fill', 'none');
+      icon.setAttribute('stroke', 'currentColor');
+      icon.setAttribute('stroke-width', '2');
+      icon.setAttribute('stroke-linecap', 'round');
+      icon.setAttribute('stroke-linejoin', 'round');
+      icon.setAttribute('aria-hidden', 'true');
+      const p1 = document.createElementNS(svgNS, 'path');
+      p1.setAttribute('d', 'M12 20h9');
+      const p2 = document.createElementNS(svgNS, 'path');
+      p2.setAttribute('d', 'M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z');
+      icon.append(p1, p2);
+      editBtn.appendChild(icon);
+      editBtn.addEventListener('click', () => {
+        editingCardId = card.id;
+        renderManageModalList();
+      });
 
       const del = makeNode('button', 'manage-del-btn', '×');
       del.type = 'button';
@@ -899,24 +1142,28 @@
           return;
         }
         deck.cards = deck.cards.filter(c => c.id !== card.id);
+        if (editingCardId === card.id) editingCardId = null;
         saveState();
         renderDeckList();
         renderManageModalList();
         initActiveMode();
       });
 
-      li.append(wrap, del);
+      actions.append(editBtn, del);
+      li.append(wrap, actions);
       list.appendChild(li);
     });
   }
 
   function openManageModal() {
+    editingCardId = null;
     el('manageModal').hidden = false;
     renderManageModalList();
     setTimeout(() => el('manageDeckName').focus(), 40);
   }
 
   function closeManageModal() {
+    editingCardId = null;
     el('manageModal').hidden = true;
   }
 
@@ -995,6 +1242,10 @@
     document.querySelectorAll('.mode-tab').forEach(tab => {
       tab.addEventListener('click', () => switchMode(tab.dataset.mode));
     });
+
+    el('btnFilterAll').addEventListener('click', () => setStudyFilter('all'));
+    el('btnFilterFocus').addEventListener('click', () => setStudyFilter('focus'));
+    el('btnSwapSides').addEventListener('click', toggleSwapSides);
 
     el('flashcard').addEventListener('click', flipFlashcard);
     el('btnFlipCard').addEventListener('click', flipFlashcard);
@@ -1175,7 +1426,14 @@
         return;
       }
       if (!el('manageModal').hidden) {
-        if (e.key === 'Escape') closeManageModal();
+        if (e.key === 'Escape') {
+          if (editingCardId) {
+            editingCardId = null;
+            renderManageModalList();
+          } else {
+            closeManageModal();
+          }
+        }
         return;
       }
       if (helpDialog.open) return;
@@ -1192,10 +1450,14 @@
           gradeCurrentCard('good');
         } else if (flashSession.isFlipped && e.key === '3') {
           gradeCurrentCard('easy');
-        } else if (e.key.toLowerCase() === 's') {
+        } else if (!state.swapSides && e.key.toLowerCase() === 's') {
           const deck = getActiveDeck();
           const card = deck.cards.find(c => c.id === flashSession.queue[0]);
           if (card) speakText(card.term, deck.lang, el(flashSession.isFlipped ? 'btnSpeakBack' : 'btnSpeakFront'));
+        } else if (state.swapSides && flashSession.isFlipped && e.key.toLowerCase() === 's') {
+          const deck = getActiveDeck();
+          const card = deck.cards.find(c => c.id === flashSession.queue[0]);
+          if (card) speakText(card.term, deck.lang, el('btnSpeakBack'));
         }
       } else if (state.mode === 'quiz' && !quizSession.answered && quizSession.index < quizSession.questions.length) {
         const keyMap = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };

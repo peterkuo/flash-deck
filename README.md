@@ -2,14 +2,14 @@
 
 [Open FlashDeck](https://peterkuo.github.io/flash-deck/) · [More apps by TaiOne](https://peterkuo.github.io/webApps/)
 
-A minimalist, ad-free, paywall-free flashcard box for phones, tablets, and desktops — **currently released as `v001 · Beta`**. Open and start studying immediately with two preloaded decks, or paste any list of terms to create your own deck in seconds.
+A minimalist, ad-free, paywall-free flashcard box for phones, tablets, and desktops — **currently released as `v002 · Beta`**. Open and start studying immediately with two preloaded decks, or paste any list of terms to create your own deck in seconds.
 
 ## Features
 
-- **3D Flashcards + SM-2 Scheduling**: Flip cards smoothly by clicking or pressing `Space`, then grade recall with **Again** (`1`, requeued in 1 min), **Good** (`2`, 1 day+), or **Easy** (`3`, 4 days+).
-- **4-Choice Quiz**: Unlimited practice with live combo and accuracy tracking (`1`–`4` or `A`–`D` shortcuts). Mini decks (2–3 cards) automatically pull safe distractors so quizzes never break.
+- **3D Flashcards + SM-2 Scheduling**: Flip cards smoothly by clicking or pressing `Space`, then grade recall with **Again** (`1`, requeued in 1 min), **Good** (`2`, 1 day+), or **Easy** (`3`, 4 days+). Toggle **To Review** to focus only on *New* and *Relearning* cards, or toggle **Swap** to study back-to-front (hiding front pronunciation/phonetics to prevent spoilers).
+- **4-Choice Quiz**: Unlimited practice with live combo and accuracy tracking (`1`–`4` or `A`–`D` shortcuts). Respects both **To Review** filtering and **Swap** direction; mini decks (1–3 cards) automatically pull safe distractors so quizzes never break.
 - **Pair Match**: Timed elimination board (3 columns on desktop, 2 columns on mobile) with mistake counting.
-- **Paste to Create & Manage Decks**: Paste multi-line text separated by comma, full-width comma, Tab, or colon (optional 3rd column for an example). Click **Edit** to rename a deck, change speech language, add or remove individual cards, reset progress, restore preloaded sample decks, or delete a deck.
+- **Paste to Create & Manage Decks**: Paste multi-line text separated by comma, full-width comma, Tab, or colon (optional 3rd column for an example). Click **Edit** to rename a deck, change speech language, add, **inline-edit**, or remove individual cards (preserving SM-2 intervals), reset progress, restore preloaded sample decks, or delete a deck.
 - **Native Pronunciation**: Uses the browser's built-in Web Speech API (`S` shortcut on desktop), with graceful fallback toast when unavailable.
 - **Zero-Backend Sharing & Backup**: Click **Share** to copy a UTF-8 Base64 `#deck=` link — recipients import the deck automatically and the hash clears cleanly. Export/restore everything anytime via **JSON Backup** (recommended on iOS Safari).
 
@@ -28,7 +28,7 @@ On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) co
 
 ## Languages
 
-Automatic mode follows your browser's primary language (`navigator.languages[0]`) and falls back to English. The `webapp-kit` shell and public directory names cover 18 languages. During the **Beta** phase, FlashDeck-specific UI strings are fully translated in **English** and **Traditional Chinese (Taiwan)**, with other locales falling back to English.
+Automatic mode follows your browser's primary language (`navigator.languages[0]`) and falls back to English. The `webapp-kit` shell, FlashDeck UI strings (`appCopy`), and public directory names are all fully translated across **18 languages** (including Arabic RTL layout).
 
 ## Known Limitations
 

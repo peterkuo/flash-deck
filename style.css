@@ -443,6 +443,72 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 
 /* Progress Bar */
+.study-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.filter-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chip-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+
+.chip-toggle:hover {
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+
+.chip-toggle.active {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+
+.chip-count {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chip-toggle.active .chip-count {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+.swap-toggle.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px -4px rgba(79, 70, 229, 0.4);
+}
+
 .progress-track {
   width: 100%;
   height: 6px;
@@ -1279,6 +1345,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   border-bottom: 1px solid var(--border);
 }
 
+.manage-card-item.editing {
+  flex-direction: column;
+  align-items: stretch;
+  background: var(--bg);
+  gap: 8px;
+  padding: 10px 12px;
+}
+
 .manage-card-item:last-child {
   border-bottom: 0;
 }
@@ -1299,6 +1373,75 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   font-size: 13px;
   color: var(--ink-secondary);
   overflow-wrap: anywhere;
+}
+
+.manage-card-example {
+  font-size: 12px;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+  margin-top: 2px;
+}
+
+.manage-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.manage-edit-btn {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 8px;
+  color: var(--ink-muted);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.manage-edit-btn:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.manage-edit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.manage-edit-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.btn-xs {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.btn-primary-xs {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+.btn-primary-xs:hover {
+  background: var(--primary-hover);
+}
+
+.btn-outline-xs {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-secondary);
+}
+
+.btn-outline-xs:hover {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .manage-del-btn {
@@ -1611,6 +1754,7 @@ dialog pre {
   .match-tile { min-height: 74px; font-size: 13px; }
   .field-row { grid-template-columns: 1fr; }
   .quick-add-grid { grid-template-columns: 1fr; }
+  .manage-edit-grid { grid-template-columns: 1fr; }
   .shortcuts-bar { display: none; }
 }
 

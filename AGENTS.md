@@ -10,9 +10,9 @@
 
 ## 本專案特有需求
 
-- **定位**：FlashDeck（無付費牆極簡記憶閃卡盒），免註冊、零廣告、純前端離線運作，採 `Beta` 試作發表標記（頁首顯示 `v001 · Beta by TaiOne`，`version.js` 維持純 `v001`）。
-- **核心功能**：預載 2 副精選牌組（多益高頻 8 張、日旅短句 6 張）、3D 翻卡＋簡化版 SM-2 三鍵排程（忘記 1m／模糊 1d／熟練 4d）、四選一測驗（含迷你牌組防呆補齊干擾項與 Combo）、配對消消樂、貼上文字 3 秒建牌組、編輯與管理牌組（改名、改朗讀語系、增刪單張卡、重設進度、恢復示範、刪除牌組）、Web Speech API 原生朗讀、JSON 備份與還原。
+- **定位**：FlashDeck（無付費牆極簡記憶閃卡盒），免註冊、零廣告、純前端離線運作，目前採 `Beta` 試作標記（頁首顯示 `v002 · Beta by TaiOne`，`version.js` 維持純 `v002`；待完成 iOS/Android 實機測試後再拍板轉正）。
+- **核心功能**：預載 2 副精選牌組（多益高頻 8 張、日旅短句 6 張）、3D 翻卡＋簡化版 SM-2 三鍵排程（忘記 1m／模糊 1d／熟練 4d）、四選一測驗（含迷你牌組防呆補齊干擾項與 Combo）、配對消消樂、只刷「加強／新卡」篩選鈕、正反面互換刷題開關（3D 翻卡與四選一同步生效並防爆雷隱藏正面朗讀/音標）、貼上文字 3 秒建牌組、編輯與管理牌組（改名、改朗讀語系、增刪與行內編輯單張卡文字且保留 SM-2 進度、重設進度、恢復示範、刪除牌組）、Web Speech API 原生朗讀、JSON 備份與還原。
 - **R053 分享按鈕配置**：本 App 屬「帶參數／牌組互動分享型工具」，因此**分享連結按鈕置於主頁牌組工具列**，採 UTF-8 安全 Base64 寫入 `#deck=...`，匯入後立即以 `history.replaceState` 清除 Hash 防重複匯入。
-- **R042 版號署名與目錄連結**：頁首純文字不可點擊、可選取複製 `v001 · Beta by TaiOne`；「？」說明底部（含 `offline.html`）放置原生外部連結「查看 TaiOne 的其他應用程式 ↗」指向 `https://peterkuo.github.io/webApps/`。`tools/history.mjs` 與 `tools/verify.mjs` 僅白名單放行該精確 R042 連結，其餘外部 `href`/`src` 照常嚴格攔截。
+- **R042 版號署名與目錄連結**：頁首純文字不可點擊、可選取複製 `v002 · Beta by TaiOne`；「？」說明底部（含 `offline.html`）放置原生外部連結「查看 TaiOne 的其他應用程式 ↗」指向 `https://peterkuo.github.io/webApps/`。`tools/history.mjs` 與 `tools/verify.mjs` 僅白名單放行該精確 R042 連結，其餘外部 `href`/`src` 照常嚴格攔截。
 - **儲存隔離相容**：`app.js` 僅使用 `localStorage.getItem(`、`localStorage.setItem(`、`localStorage.removeItem(`，不出現其他儲存關鍵字，確保 `tools/history.mjs` 歷史封存自動隔離可順利通過。
-- **Beta 期語系範圍**：共用框架與公開清單 `tools/directory-names.json` 完整支援 18 語系；FlashDeck 專屬介面文案（`appCopy`）首發優先完整支援 **繁體中文（台灣）`zh-TW`** 與 **英文 `en`**，其餘 16 語系優雅退回英文，待轉正時再補齊。
+- **18 語系完整支援**：自 `v002` 起，共用框架 `messages`、FlashDeck 專屬介面文案 `appCopy`（119 鍵等鍵）與公開清單 `tools/directory-names.json` 皆已補齊全部 18 語系（含阿拉伯文 RTL）。

@@ -455,6 +455,72 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 
 /* Progress Bar */
+.study-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.filter-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chip-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+
+.chip-toggle:hover {
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+
+.chip-toggle.active {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+
+.chip-count {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chip-toggle.active .chip-count {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+.swap-toggle.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px -4px rgba(79, 70, 229, 0.4);
+}
+
 .progress-track {
   width: 100%;
   height: 6px;
@@ -1291,6 +1357,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   border-bottom: 1px solid var(--border);
 }
 
+.manage-card-item.editing {
+  flex-direction: column;
+  align-items: stretch;
+  background: var(--bg);
+  gap: 8px;
+  padding: 10px 12px;
+}
+
 .manage-card-item:last-child {
   border-bottom: 0;
 }
@@ -1311,6 +1385,75 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   font-size: 13px;
   color: var(--ink-secondary);
   overflow-wrap: anywhere;
+}
+
+.manage-card-example {
+  font-size: 12px;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+  margin-top: 2px;
+}
+
+.manage-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.manage-edit-btn {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 8px;
+  color: var(--ink-muted);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.manage-edit-btn:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.manage-edit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.manage-edit-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.btn-xs {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.btn-primary-xs {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+.btn-primary-xs:hover {
+  background: var(--primary-hover);
+}
+
+.btn-outline-xs {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-secondary);
+}
+
+.btn-outline-xs:hover {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .manage-del-btn {
@@ -1623,6 +1766,7 @@ dialog pre {
   .match-tile { min-height: 74px; font-size: 13px; }
   .field-row { grid-template-columns: 1fr; }
   .quick-add-grid { grid-template-columns: 1fr; }
+  .manage-edit-grid { grid-template-columns: 1fr; }
   .shortcuts-bar { display: none; }
 }
 
@@ -1645,7 +1789,7 @@ dialog pre {
         </div>
         <div class="brand-text">
           <strong class="brand-title" data-text="appName">FlashDeck</strong>
-          <span class="meta-inline" dir="ltr"><span id="version">v001</span><span class="beta-tag"> · Beta</span> <span class="author-tag">by TaiOne</span></span>
+          <span class="meta-inline" dir="ltr"><span id="version">v002</span><span class="beta-tag"> · Beta</span> <span class="author-tag">by TaiOne</span></span>
         </div>
       </div>
 
@@ -1694,6 +1838,25 @@ dialog pre {
       </div>
       <div class="stats-row" id="statsRow" aria-live="polite"></div>
     </section>
+
+    <div class="study-options" id="studyOptions">
+      <div class="filter-chips" role="group" id="filterGroup" aria-label="Card filter">
+        <button type="button" class="chip-toggle active" id="btnFilterAll" data-filter="all" aria-pressed="true" data-text="filterAll">All</button>
+        <button type="button" class="chip-toggle" id="btnFilterFocus" data-filter="focus" aria-pressed="false" aria-label="Study only relearning and new cards">
+          <span data-text="filterFocus">To Review</span>
+          <span class="chip-count" id="focusCountBadge">0</span>
+        </button>
+      </div>
+      <button type="button" class="chip-toggle swap-toggle" id="btnSwapSides" aria-pressed="false" aria-label="Swap front and back sides">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="17 1 21 5 17 9"></polyline>
+          <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+          <polyline points="7 23 3 19 7 15"></polyline>
+          <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+        </svg>
+        <span data-text="swapSides">Swap</span>
+      </button>
+    </div>
 
     <div class="progress-track" aria-hidden="true">
       <div class="progress-fill" id="progressFill"></div>
@@ -1953,7 +2116,7 @@ SOFTWARE.</pre></details>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -2538,7 +2701,7 @@ const messages = {
   }
 };
 
-// Beta-stage FlashDeck UI copy (full Traditional Chinese & English; other locales fall back to English).
+// Full 18-language FlashDeck UI copy (all locales keep identical keys).
 const appCopy = {
   "en": {
     "otherAppsLabel": "Explore more apps by TaiOne (opens in a new tab)",
@@ -2549,6 +2712,14 @@ const appCopy = {
     "modeFlash": "3D Cards",
     "modeQuiz": "4-Choice",
     "modeMatch": "Pair Match",
+    "filterAll": "All",
+    "filterFocus": "To Review",
+    "filterFocusAria": "Study only relearning and new cards",
+    "swapSides": "Swap",
+    "swapSidesAria": "Swap front and back sides",
+    "filterEmptyTitle": "All caught up!",
+    "filterEmptySub": "No new or relearning cards left in this deck. Switch back to all cards or reset progress.",
+    "showAllCardsBtn": "Show all cards",
     "speakBtn": "Speak",
     "flipHint": "Tap card or press",
     "flipHint2": "to flip",
@@ -2605,15 +2776,18 @@ const appCopy = {
     "modalManageTitle": "Manage deck",
     "addCardTitle": "Add a card to this deck",
     "addCardBtn": "Add",
+    "editCardBtn": "Edit",
+    "saveCardBtn": "Save",
     "resetProgressBtn": "Reset progress",
     "restoreSamplesBtn": "Restore defaults",
     "deleteDeckBtn": "Delete deck",
     "saveDeckBtn": "Save changes",
     "quizPromptHint": "Choose the correct meaning",
+    "quizPromptMeaningHint": "Choose the matching term",
     "defaultNewDeck": "My custom deck",
     "helpQuickTitle": "Quick guide",
     "helpQuickBody": "FlashDeck is a paywall-free, ad-free flashcard box that runs 100% in your browser. Start right away with two preloaded decks or paste any list of terms to build a deck in seconds.",
-    "helpModesBody": "Switch freely between 3D Flashcards (with simplified SM-2 scheduling: Again / Good / Easy), 4-Choice Quiz (combo & accuracy tracking), and Pair Match (timed elimination game). Click Edit to add, remove, or reset cards.",
+    "helpModesBody": "Switch freely between 3D Flashcards (SM-2 scheduling: Again / Good / Easy), 4-Choice Quiz (combo & accuracy), and Pair Match (timed elimination). Filter to only New & Relearning cards or tap Swap to reverse front/back. Click Edit to add, edit, remove, or reset cards.",
     "helpDataBody": "All decks and progress stay on your device. Use JSON Backup in the header to save a copy (recommended on iOS Safari), and Share to copy a zero-backend link that classmates can open to import the deck instantly.",
     "helpKeysTitle": "Keyboard shortcuts",
     "helpKeysBody": "3D Cards: Space flips the card, 1 / 2 / 3 rates recall after flipping, and S reads the term aloud. 4-Choice Quiz: press 1–4 or A–D to answer.",
@@ -2635,6 +2809,7 @@ const appCopy = {
     "toastNoSpeech": "Speech synthesis is unavailable in this browser",
     "toastSavedMeta": "Deck details saved",
     "toastCardAdded": "Card added",
+    "toastCardUpdated": "Card updated",
     "toastCardFields": "Enter both front and back text",
     "toastProgressReset": "Study progress reset for this deck",
     "toastSamplesRestored": "Preloaded sample decks restored",
@@ -2658,6 +2833,14 @@ const appCopy = {
     "modeFlash": "3D 翻卡",
     "modeQuiz": "四選一",
     "modeMatch": "配對消消樂",
+    "filterAll": "全部",
+    "filterFocus": "加強／新卡",
+    "filterFocusAria": "只刷加強複習與新卡片",
+    "swapSides": "正反互換",
+    "swapSidesAria": "互換卡片正反面",
+    "filterEmptyTitle": "沒有待加強或新卡片",
+    "filterEmptySub": "這副牌組目前沒有「加強複習」或「新卡片」。可切回全部卡片繼續練習，或在編輯中重設進度。",
+    "showAllCardsBtn": "切回全部卡片",
     "speakBtn": "朗讀",
     "flipHint": "點擊卡片或按",
     "flipHint2": "翻面看答案",
@@ -2714,15 +2897,18 @@ const appCopy = {
     "modalManageTitle": "編輯與管理牌組",
     "addCardTitle": "新增一張卡片到此牌組",
     "addCardBtn": "新增",
+    "editCardBtn": "編輯",
+    "saveCardBtn": "儲存",
     "resetProgressBtn": "重設進度",
     "restoreSamplesBtn": "恢復示範牌組",
     "deleteDeckBtn": "刪除牌組",
     "saveDeckBtn": "儲存變更",
     "quizPromptHint": "選出正確的意思",
+    "quizPromptMeaningHint": "選出對應的正面詞彙",
     "defaultNewDeck": "我的自建牌組",
     "helpQuickTitle": "快速上手",
     "helpQuickBody": "FlashDeck 是免註冊、零廣告、無付費牆的純前端記憶閃卡盒。開箱預載 2 副精選牌組，也可貼上多行文字 3 秒建新牌組。",
-    "helpModesBody": "無限制一鍵切換「3D 翻卡」（簡化版 SM-2 三鍵排程：忘記／模糊／熟練）、「四選一測驗」（即時連擊與正確率）與「配對消消樂」（計時消除）。點「編輯」可增刪單張卡片或重設學習進度。",
+    "helpModesBody": "無限制一鍵切換「3D 翻卡」（SM-2 三鍵排程：忘記／模糊／熟練）、「四選一測驗」（即時連擊與正確率）與「配對消消樂」（計時消除）。可篩選只刷「加強／新卡」或開啟「正反互換」練習反查。點「編輯」可直接修改、新增、刪除單張卡片或重設學習進度。",
     "helpDataBody": "所有牌組與進度都只存在這台裝置上。建議定期按頂部「JSON 備份」留存副本（特別是 iOS Safari）；點「分享」會產生免後端的連結，同學點開就能直接匯入整副牌組。",
     "helpKeysTitle": "鍵盤快捷鍵",
     "helpKeysBody": "3D 翻卡：Space 翻面，翻面後按 1 / 2 / 3 進行 SM-2 評分，S 朗讀發音。四選一測驗：可按 1–4 或 A–D 快速作答。",
@@ -2744,6 +2930,7 @@ const appCopy = {
     "toastNoSpeech": "此瀏覽器不支援語音朗讀，已切換靜音模式",
     "toastSavedMeta": "已更新牌組設定",
     "toastCardAdded": "已新增卡片",
+    "toastCardUpdated": "已更新卡片",
     "toastCardFields": "請同時填寫正面與背面內容",
     "toastProgressReset": "已重設此牌組的學習進度",
     "toastSamplesRestored": "已恢復預載示範牌組",
@@ -2757,6 +2944,1942 @@ const appCopy = {
     "distractorFallbackB": "暫無其他干擾項 B",
     "distractorFallbackC": "暫無其他干擾項 C",
     "promptShareFallback": "請複製此牌組分享連結："
+  },
+  "zh-CN": {
+    "otherAppsLabel": "查看 TaiOne 的其他应用（新标签页打开）",
+    "backupBtn": "JSON 备份",
+    "createDeckBtn": "＋ 粘贴文字建卡组",
+    "manageBtn": "编辑",
+    "shareBtn": "分享",
+    "modeFlash": "3D 翻卡",
+    "modeQuiz": "四选一",
+    "modeMatch": "配对消消乐",
+    "filterAll": "全部",
+    "filterFocus": "加强／新卡",
+    "filterFocusAria": "仅刷加强复习与新卡片",
+    "swapSides": "正反互换",
+    "swapSidesAria": "互换卡片正反面",
+    "filterEmptyTitle": "没有待加强或新卡片",
+    "filterEmptySub": "该卡组当前没有“加强复习”或“新卡片”。可切回全部卡片继续练习，或在编辑中重置进度。",
+    "showAllCardsBtn": "切回全部卡片",
+    "speakBtn": "朗读",
+    "flipHint": "点击卡片或按",
+    "flipHint2": "翻面看答案",
+    "rateHint": "按记忆程度选择下方 SM-2 排程",
+    "showAnswerBtn": "翻开看答案",
+    "gradeAgain": "忘记",
+    "gradeGood": "模糊",
+    "gradeEasy": "熟练",
+    "intAgain": "1 分钟后",
+    "intGood": "1 天后",
+    "intEasy": "4 天后",
+    "intDays": "天后",
+    "scFlip": "翻面",
+    "scRate": "SM-2 评分",
+    "scSpeak": "语音朗读",
+    "statusNew": "新卡片",
+    "statusAgain": "加强复习",
+    "statusMastered": "已熟练",
+    "statusReview": "复习中",
+    "masteredStat": "已熟练",
+    "remainingStat": "剩余",
+    "comboStat": "连击",
+    "accStat": "正确率",
+    "pairsLeft": "剩余配对",
+    "sessionDoneTitle": "本轮刷卡完成！",
+    "sessionDoneSub": "SM-2 记忆排程已自动保存在本地，趁热挑战四选一测验吧。",
+    "reviewedLbl": "本轮复习",
+    "easyLbl": "秒答熟练",
+    "masteryLbl": "卡组熟练度",
+    "reviewAgainBtn": "再刷一轮",
+    "goQuizBtn": "挑战四选一测验",
+    "quizDoneTitle": "测验完成！",
+    "quizDoneSub": "无付费墙无限刷题，错题随时回到翻卡复习。",
+    "scoreLbl": "答对题数",
+    "maxComboLbl": "最高连击",
+    "accuracyLbl": "正确率",
+    "retryQuizBtn": "再测一次",
+    "backFlashBtn": "回 3D 翻卡",
+    "matchDoneTitle": "全部消除通关！",
+    "matchDoneSub": "眼疾手快！这组卡片的词义联系已经很稳固了。",
+    "timeSpentLbl": "通关耗时",
+    "pairsLbl": "配对数",
+    "mistakesLbl": "失误次数",
+    "playMatchAgain": "再玩一局",
+    "modalCreateTitle": "3 秒粘贴文字建新卡组",
+    "deckNameLabel": "卡组名称",
+    "deckLangLabel": "朗读语系",
+    "pasteLabel": "每行一张卡（支持逗号、Tab 或冒号分隔）",
+    "fillSampleBtn": "填入示例",
+    "formatTip": "格式：正面, 背面（可选 , 例句）",
+    "importJsonLink": "或从 JSON 备份恢复",
+    "cancelBtn": "取消",
+    "createNowBtn": "立即创建并开刷",
+    "modalManageTitle": "编辑与管理卡组",
+    "addCardTitle": "新增一张卡片到此卡组",
+    "addCardBtn": "添加",
+    "editCardBtn": "编辑",
+    "saveCardBtn": "保存",
+    "resetProgressBtn": "重置进度",
+    "restoreSamplesBtn": "恢复示例卡组",
+    "deleteDeckBtn": "删除卡组",
+    "saveDeckBtn": "保存更改",
+    "quizPromptHint": "选出正确的意思",
+    "quizPromptMeaningHint": "选出对应的正面词汇",
+    "defaultNewDeck": "我的自建卡组",
+    "helpQuickTitle": "快速上手",
+    "helpQuickBody": "FlashDeck 是免注册、零广告、无付费墙的纯前端记忆闪卡盒。开箱预载 2 组精选卡组，也可粘贴多行文字 3 秒建新卡组。",
+    "helpModesBody": "无限制一键切换“3D 翻卡”（SM-2 三键排程：忘记／模糊／熟练）、“四选一测验”（实时连击与正确率）和“配对消消乐”（计时消除）。可筛选只刷“加强／新卡”或开启“正反互换”反向练习。点击“编辑”可直接修改、添加、删除单张卡片或重置进度。",
+    "helpDataBody": "所有卡组与进度仅保存在本机。建议定期点击顶部“JSON 备份”留存副本（特别是 iOS Safari）；点击“分享”会生成免后端链接，同学打开即可直接导入整组卡片。",
+    "helpKeysTitle": "键盘快捷键",
+    "helpKeysBody": "3D 翻卡：Space 翻面，翻面后按 1 / 2 / 3 进行 SM-2 评分，S 朗读发音。四选一测验：按 1–4 或 A–D 快速作答。",
+    "helpUpdateTitle": "更新与离线使用",
+    "deckNamePh": "例如：商务英语常用短语",
+    "bulkPh": "ubiquitous, 无所不在的\npragmatic, 务实的\nresilient, 有韧性的",
+    "addTermPh": "正面／单词或问题",
+    "addMeaningPh": "背面／释义或答案",
+    "addExamplePh": "选填例句或备注",
+    "toastBackup": "已下载 FlashDeck JSON 备份文件",
+    "toastShareCopied": "已复制分享链接！打开即可导入该卡组",
+    "toastShareError": "无法自动复制，请手动复制链接",
+    "toastShareInvalid": "无法解析分享链接中的卡组数据",
+    "toastCreated": "已创建“{name}”（{n} 张卡）",
+    "toastShareImport": "已从分享链接导入“{name}”（{n} 张卡）",
+    "toastImported": "已恢复 JSON 备份（共 {n} 个卡组）",
+    "toastImportError": "JSON 备份格式无效",
+    "toastNeedCards": "请至少粘贴 2 行“正面, 背面”格式文本",
+    "toastNoSpeech": "当前浏览器不支持语音朗读，已切换静音模式",
+    "toastSavedMeta": "已更新卡组设置",
+    "toastCardAdded": "已添加卡片",
+    "toastCardUpdated": "已更新卡片",
+    "toastCardFields": "请同时填写正面和背面内容",
+    "toastProgressReset": "已重置该卡组的学习进度",
+    "toastSamplesRestored": "已恢复预载示例卡组",
+    "toastDeckDeleted": "已删除卡组",
+    "toastKeepOneDeck": "至少需保留 1 个卡组",
+    "toastKeepOneCard": "每个卡组至少需保留 1 张卡片",
+    "confirmDeleteDeck": "确定要删除“{name}”及其所有卡片吗？",
+    "detectedCards": "检测到 {n} 张有效卡片",
+    "cardsCount": "共 {n} 张卡",
+    "distractorFallbackA": "无关概念 A",
+    "distractorFallbackB": "相反含义 B",
+    "distractorFallbackC": "其他语境 C",
+    "promptShareFallback": "请复制此卡组分享链接："
+  },
+  "ja": {
+    "otherAppsLabel": "TaiOne の他のアプリを見る（新しいタブ）",
+    "backupBtn": "JSON バックアップ",
+    "createDeckBtn": "＋ 貼り付けて作成",
+    "manageBtn": "編集",
+    "shareBtn": "共有",
+    "modeFlash": "3D カード",
+    "modeQuiz": "4択クイズ",
+    "modeMatch": "ペアマッチ",
+    "filterAll": "すべて",
+    "filterFocus": "要復習・新規",
+    "filterFocusAria": "要復習と新規カードのみ学習",
+    "swapSides": "表裏入替",
+    "swapSidesAria": "カードの表と裏を入れ替える",
+    "filterEmptyTitle": "要復習・新規はありません",
+    "filterEmptySub": "このデッキには新規または要復習カードがありません。すべて表示に切り替えるか進捗をリセットしてください。",
+    "showAllCardsBtn": "すべてのカードを表示",
+    "speakBtn": "読み上げ",
+    "flipHint": "タップまたは",
+    "flipHint2": "で裏返す",
+    "rateHint": "記憶度を選んで SM-2 で間隔を調整",
+    "showAnswerBtn": "答えを見る",
+    "gradeAgain": "忘れた",
+    "gradeGood": "あいまい",
+    "gradeEasy": "覚えた",
+    "intAgain": "1分後",
+    "intGood": "1日後",
+    "intEasy": "4日後",
+    "intDays": "日後",
+    "scFlip": "裏返す",
+    "scRate": "SM-2 評価",
+    "scSpeak": "読み上げ",
+    "statusNew": "新規",
+    "statusAgain": "要復習",
+    "statusMastered": "習得済み",
+    "statusReview": "復習中",
+    "masteredStat": "習得",
+    "remainingStat": "残り",
+    "comboStat": "連続",
+    "accStat": "正答率",
+    "pairsLeft": "残りペア",
+    "sessionDoneTitle": "このセット完了！",
+    "sessionDoneSub": "SM-2 の間隔は端末に保存されました。4択クイズで仕上げましょう。",
+    "reviewedLbl": "学習数",
+    "easyLbl": "即答習得",
+    "masteryLbl": "習得率",
+    "reviewAgainBtn": "もう一度",
+    "goQuizBtn": "4択クイズに挑戦",
+    "quizDoneTitle": "クイズ終了！",
+    "quizDoneSub": "回数制限なしで何度でも練習できます。",
+    "scoreLbl": "正解数",
+    "maxComboLbl": "最大連続",
+    "accuracyLbl": "正答率",
+    "retryQuizBtn": "もう一度挑戦",
+    "backFlashBtn": "カードに戻る",
+    "matchDoneTitle": "クリア！",
+    "matchDoneSub": "すばやい判断で意味をしっかり定着できました。",
+    "timeSpentLbl": "タイム",
+    "pairsLbl": "ペア数",
+    "mistakesLbl": "ミス",
+    "playMatchAgain": "もう一度遊ぶ",
+    "modalCreateTitle": "テキストからデッキ作成",
+    "deckNameLabel": "デッキ名",
+    "deckLangLabel": "読み上げ言語",
+    "pasteLabel": "1行に1枚（カンマ・Tab・コロン区切り）",
+    "fillSampleBtn": "サンプル入力",
+    "formatTip": "表, 裏（任意で , 例文）",
+    "importJsonLink": "JSON バックアップから復元",
+    "cancelBtn": "キャンセル",
+    "createNowBtn": "作成して学習",
+    "modalManageTitle": "デッキの管理",
+    "addCardTitle": "このデッキにカードを追加",
+    "addCardBtn": "追加",
+    "editCardBtn": "編集",
+    "saveCardBtn": "保存",
+    "resetProgressBtn": "進捗リセット",
+    "restoreSamplesBtn": "初期デッキを復元",
+    "deleteDeckBtn": "デッキを削除",
+    "saveDeckBtn": "変更を保存",
+    "quizPromptHint": "正しい意味を選んでください",
+    "quizPromptMeaningHint": "当てはまる語句を選んでください",
+    "defaultNewDeck": "マイデッキ",
+    "helpQuickTitle": "クイックガイド",
+    "helpQuickBody": "FlashDeck は登録不要・広告なし・完全無料のブラウザ単語カードです。初期デッキですぐ始めるか、テキストを貼り付けて数秒で作成できます。",
+    "helpModesBody": "3D カード（SM-2 評価）、4択クイズ（連続・正答率）、ペアマッチ（タイム計測）を自由に切替可能。「要復習・新規」の絞り込みや「表裏入替」、編集画面での直接編集・追加・削除に対応しています。",
+    "helpDataBody": "デッキと進捗は端末内にのみ保存されます。iOS Safari では定期的な JSON バックアップがおすすめです。共有ボタンでサーバー不要のリンクを作成できます。",
+    "helpKeysTitle": "キーボード操作",
+    "helpKeysBody": "3D カード：Space で裏返し、1 / 2 / 3 で SM-2 評価、S で読み上げ。4択クイズ：1–4 または A–D で回答。",
+    "helpUpdateTitle": "更新とオフライン",
+    "deckNamePh": "例：ビジネス英語フレーズ",
+    "bulkPh": "ubiquitous, どこにでもある\npragmatic, 実用的な\nresilient, 回復力がある",
+    "addTermPh": "表・語句",
+    "addMeaningPh": "裏・意味",
+    "addExamplePh": "例文・メモ（任意）",
+    "toastBackup": "JSON バックアップを保存しました",
+    "toastShareCopied": "共有リンクをコピーしました",
+    "toastShareError": "コピーできませんでした。手動でコピーしてください",
+    "toastShareInvalid": "共有リンクを読み込めませんでした",
+    "toastCreated": "「{name}」（{n}枚）を作成しました",
+    "toastShareImport": "「{name}」（{n}枚）を取り込みました",
+    "toastImported": "バックアップを復元しました（{n}デッキ）",
+    "toastImportError": "JSON ファイルの形式が正しくありません",
+    "toastNeedCards": "「表, 裏」を2行以上入力してください",
+    "toastNoSpeech": "このブラウザでは読み上げを利用できません",
+    "toastSavedMeta": "デッキ設定を保存しました",
+    "toastCardAdded": "カードを追加しました",
+    "toastCardUpdated": "カードを更新しました",
+    "toastCardFields": "表と裏の両方を入力してください",
+    "toastProgressReset": "このデッキの進捗をリセットしました",
+    "toastSamplesRestored": "初期デッキを復元しました",
+    "toastDeckDeleted": "デッキを削除しました",
+    "toastKeepOneDeck": "デッキは1つ以上残してください",
+    "toastKeepOneCard": "カードは1枚以上残してください",
+    "confirmDeleteDeck": "「{name}」と全カードを削除しますか？",
+    "detectedCards": "{n} 枚の有効なカードを検出",
+    "cardsCount": "{n} 枚",
+    "distractorFallbackA": "関連のない概念",
+    "distractorFallbackB": "反対の意味",
+    "distractorFallbackC": "別の文脈",
+    "promptShareFallback": "共有リンクをコピーしてください："
+  },
+  "ko": {
+    "otherAppsLabel": "TaiOne의 다른 앱 보기(새 탭)",
+    "backupBtn": "JSON 백업",
+    "createDeckBtn": "+ 붙여넣어 만들기",
+    "manageBtn": "편집",
+    "shareBtn": "공유",
+    "modeFlash": "3D 카드",
+    "modeQuiz": "4지선다",
+    "modeMatch": "짝 맞추기",
+    "filterAll": "전체",
+    "filterFocus": "재학습·새 카드",
+    "filterFocusAria": "재학습 및 새 카드만 학습",
+    "swapSides": "앞뒤 바꾸기",
+    "swapSidesAria": "카드 앞면과 뒷면 바꾸기",
+    "filterEmptyTitle": "복습할 새 카드가 없습니다",
+    "filterEmptySub": "이 덱에는 새 카드나 재학습 카드가 없습니다. 전체로 전환하거나 진도를 초기화하세요.",
+    "showAllCardsBtn": "전체 카드 보기",
+    "speakBtn": "발음",
+    "flipHint": "카드를 탭하거나",
+    "flipHint2": "키로 뒤집기",
+    "rateHint": "기억 정도로 아래 SM-2 일정을 선택하세요",
+    "showAnswerBtn": "정답 보기",
+    "gradeAgain": "다시",
+    "gradeGood": "보통",
+    "gradeEasy": "쉬움",
+    "intAgain": "1분 후",
+    "intGood": "1일 후",
+    "intEasy": "4일 후",
+    "intDays": "일 후",
+    "scFlip": "뒤집기",
+    "scRate": "SM-2 평가",
+    "scSpeak": "발음 듣기",
+    "statusNew": "새 카드",
+    "statusAgain": "재학습",
+    "statusMastered": "암기 완료",
+    "statusReview": "복습 중",
+    "masteredStat": "암기",
+    "remainingStat": "남음",
+    "comboStat": "콤보",
+    "accStat": "정확도",
+    "pairsLeft": "남은 짝",
+    "sessionDoneTitle": "학습 세션을 마쳤습니다!",
+    "sessionDoneSub": "SM-2 복습 간격이 기기에 저장되었습니다. 4지선다 퀴즈에 도전해 보세요.",
+    "reviewedLbl": "학습함",
+    "easyLbl": "쉬움 선택",
+    "masteryLbl": "숙련도",
+    "reviewAgainBtn": "다시 학습",
+    "goQuizBtn": "4지선다 퀴즈 풀기",
+    "quizDoneTitle": "퀴즈 완료!",
+    "quizDoneSub": "제한 없이 무료로 계속 연습할 수 있습니다.",
+    "scoreLbl": "점수",
+    "maxComboLbl": "최고 콤보",
+    "accuracyLbl": "정확도",
+    "retryQuizBtn": "다시 풀기",
+    "backFlashBtn": "카드로 돌아가기",
+    "matchDoneTitle": "모두 맞췄습니다!",
+    "matchDoneSub": "빠른 판단력으로 단어와 뜻을 완벽히 연결했습니다.",
+    "timeSpentLbl": "걸린 시간",
+    "pairsLbl": "짝 수",
+    "mistakesLbl": "실수",
+    "playMatchAgain": "다시 하기",
+    "modalCreateTitle": "텍스트로 덱 만들기",
+    "deckNameLabel": "덱 이름",
+    "deckLangLabel": "발음 언어",
+    "pasteLabel": "한 줄에 한 장(쉼표, Tab, 콜론)",
+    "fillSampleBtn": "예시 채우기",
+    "formatTip": "앞면, 뒷면 (선택: , 예문)",
+    "importJsonLink": "JSON 백업에서 복원",
+    "cancelBtn": "취소",
+    "createNowBtn": "만들고 학습",
+    "modalManageTitle": "덱 관리",
+    "addCardTitle": "이 덱에 카드 추가",
+    "addCardBtn": "추가",
+    "editCardBtn": "편집",
+    "saveCardBtn": "저장",
+    "resetProgressBtn": "진도 초기화",
+    "restoreSamplesBtn": "기본 덱 복원",
+    "deleteDeckBtn": "덱 삭제",
+    "saveDeckBtn": "변경 저장",
+    "quizPromptHint": "알맞은 뜻을 선택하세요",
+    "quizPromptMeaningHint": "알맞은 앞면 단어를 선택하세요",
+    "defaultNewDeck": "내 커스텀 덱",
+    "helpQuickTitle": "빠른 안내",
+    "helpQuickBody": "FlashDeck은 가입·광고·유료 장벽 없이 브라우저에서 바로 작동하는 플래시카드입니다. 기본 덱으로 시작하거나 텍스트를 붙여넣어 3초 만에 만드세요.",
+    "helpModesBody": "3D 카드(SM-2 평가), 4지선다(콤보·정확도), 짝 맞추기를 자유롭게 전환하세요. 재학습·새 카드 필터, 앞뒤 바꾸기, 편집 창에서 카드 직접 수정을 지원합니다.",
+    "helpDataBody": "모든 덱과 진도는 기기 안에만 저장됩니다. iOS Safari에서는 주기적인 JSON 백업을 권장하며, 공유 버튼으로 서버 없는 링크를 복사할 수 있습니다.",
+    "helpKeysTitle": "키보드 단축키",
+    "helpKeysBody": "3D 카드: Space 뒤집기, 1 / 2 / 3 SM-2 평가, S 발음 듣기. 4지선다: 1–4 또는 A–D로 선택.",
+    "helpUpdateTitle": "업데이트 및 오프라인",
+    "deckNamePh": "예: 비즈니스 영어 표현",
+    "bulkPh": "ubiquitous, 어디에나 있는\npragmatic, 실용적인\nresilient, 회복력 있는",
+    "addTermPh": "앞면 / 단어",
+    "addMeaningPh": "뒷면 / 뜻",
+    "addExamplePh": "예문 또는 메모 (선택)",
+    "toastBackup": "JSON 백업을 다운로드했습니다",
+    "toastShareCopied": "공유 링크가 복사되었습니다",
+    "toastShareError": "자동 복사에 실패했습니다. 직접 복사해 주세요",
+    "toastShareInvalid": "공유 링크를 읽을 수 없습니다",
+    "toastCreated": "“{name}” ({n}장) 생성됨",
+    "toastShareImport": "“{name}” ({n}장) 가져옴",
+    "toastImported": "JSON 백업을 복원했습니다 ({n}개 덱)",
+    "toastImportError": "올바른 JSON 백업 파일이 아닙니다",
+    "toastNeedCards": "“앞면, 뒷면” 형식을 2줄 이상 입력하세요",
+    "toastNoSpeech": "이 브라우저는 음성 합성을 지원하지 않습니다",
+    "toastSavedMeta": "덱 설정이 저장되었습니다",
+    "toastCardAdded": "카드가 추가되었습니다",
+    "toastCardUpdated": "카드가 수정되었습니다",
+    "toastCardFields": "앞면과 뒷면을 모두 입력하세요",
+    "toastProgressReset": "이 덱의 학습 진도를 초기화했습니다",
+    "toastSamplesRestored": "기본 예시 덱을 복원했습니다",
+    "toastDeckDeleted": "덱을 삭제했습니다",
+    "toastKeepOneDeck": "최소 1개의 덱을 유지해야 합니다",
+    "toastKeepOneCard": "덱에 최소 1장의 카드가 필요합니다",
+    "confirmDeleteDeck": "“{name}”과(와) 모든 카드를 삭제할까요?",
+    "detectedCards": "유효한 카드 {n}장 감지됨",
+    "cardsCount": "총 {n}장",
+    "distractorFallbackA": "무관한 개념",
+    "distractorFallbackB": "반대 의미",
+    "distractorFallbackC": "다른 문맥",
+    "promptShareFallback": "이 덱의 공유 링크를 복사하세요:"
+  },
+  "es": {
+    "otherAppsLabel": "Ver más apps de TaiOne (nueva pestaña)",
+    "backupBtn": "Copia JSON",
+    "createDeckBtn": "+ Pegar mazo",
+    "manageBtn": "Editar",
+    "shareBtn": "Compartir",
+    "modeFlash": "Tarjetas 3D",
+    "modeQuiz": "4 opciones",
+    "modeMatch": "Emparejar",
+    "filterAll": "Todas",
+    "filterFocus": "Por repasar",
+    "filterFocusAria": "Estudiar solo tarjetas nuevas y de repaso",
+    "swapSides": "Invertir",
+    "swapSidesAria": "Intercambiar anverso y reverso",
+    "filterEmptyTitle": "¡Todo al día!",
+    "filterEmptySub": "No quedan tarjetas nuevas ni por repasar en este mazo. Vuelve a todas o reinicia el progreso.",
+    "showAllCardsBtn": "Ver todas",
+    "speakBtn": "Escuchar",
+    "flipHint": "Toca la tarjeta o pulsa",
+    "flipHint2": "para girar",
+    "rateHint": "Valora tu recuerdo con SM-2 abajo",
+    "showAnswerBtn": "Ver respuesta",
+    "gradeAgain": "Otra vez",
+    "gradeGood": "Bien",
+    "gradeEasy": "Fácil",
+    "intAgain": "1 min",
+    "intGood": "1 día",
+    "intEasy": "4 días",
+    "intDays": "días",
+    "scFlip": "Girar",
+    "scRate": "SM-2",
+    "scSpeak": "Pronunciar",
+    "statusNew": "Nueva",
+    "statusAgain": "Refuerzo",
+    "statusMastered": "Dominada",
+    "statusReview": "Repaso",
+    "masteredStat": "Dominadas",
+    "remainingStat": "Quedan",
+    "comboStat": "Racha",
+    "accStat": "Prec.",
+    "pairsLeft": "Pares",
+    "sessionDoneTitle": "¡Sesión completada!",
+    "sessionDoneSub": "Tus intervalos SM-2 se guardaron en el dispositivo. ¿Listo para un test?",
+    "reviewedLbl": "Repasadas",
+    "easyLbl": "Fáciles",
+    "masteryLbl": "Dominio",
+    "reviewAgainBtn": "Repasar otra vez",
+    "goQuizBtn": "Hacer test",
+    "quizDoneTitle": "¡Test finalizado!",
+    "quizDoneSub": "Práctica libre e ilimitada cuando quieras.",
+    "scoreLbl": "Aciertos",
+    "maxComboLbl": "Racha máx.",
+    "accuracyLbl": "Precisión",
+    "retryQuizBtn": "Repetir test",
+    "backFlashBtn": "Volver a tarjetas",
+    "matchDoneTitle": "¡Tablero completado!",
+    "matchDoneSub": "¡Gran reflejo! Has conectado muy bien los conceptos.",
+    "timeSpentLbl": "Tiempo",
+    "pairsLbl": "Pares",
+    "mistakesLbl": "Errores",
+    "playMatchAgain": "Jugar otra vez",
+    "modalCreateTitle": "Pega texto para crear un mazo",
+    "deckNameLabel": "Nombre del mazo",
+    "deckLangLabel": "Idioma de voz",
+    "pasteLabel": "Una tarjeta por línea (coma, Tab o dos puntos)",
+    "fillSampleBtn": "Poner ejemplo",
+    "formatTip": "Frente, Dorso (opcional , Ejemplo)",
+    "importJsonLink": "Restaurar copia JSON",
+    "cancelBtn": "Cancelar",
+    "createNowBtn": "Crear y estudiar",
+    "modalManageTitle": "Gestionar mazo",
+    "addCardTitle": "Añadir tarjeta al mazo",
+    "addCardBtn": "Añadir",
+    "editCardBtn": "Editar",
+    "saveCardBtn": "Guardar",
+    "resetProgressBtn": "Reiniciar progreso",
+    "restoreSamplesBtn": "Restaurar ejemplos",
+    "deleteDeckBtn": "Eliminar mazo",
+    "saveDeckBtn": "Guardar cambios",
+    "quizPromptHint": "Elige el significado correcto",
+    "quizPromptMeaningHint": "Elige el término correspondiente",
+    "defaultNewDeck": "Mi mazo",
+    "helpQuickTitle": "Guía rápida",
+    "helpQuickBody": "FlashDeck funciona 100 % en tu navegador, sin anuncios ni muros de pago. Empieza con dos mazos de ejemplo o pega una lista en segundos.",
+    "helpModesBody": "Cambia entre Tarjetas 3D (SM-2), Test de 4 opciones y Emparejar. Filtra solo tarjetas nuevas o de refuerzo, usa Invertir para practicar al revés y edita cada tarjeta desde Editar.",
+    "helpDataBody": "Todo se guarda solo en tu dispositivo. Usa Copia JSON para guardar un respaldo (recomendado en iOS Safari) y Compartir para copiar un enlace sin servidor.",
+    "helpKeysTitle": "Atajos de teclado",
+    "helpKeysBody": "Tarjetas 3D: Espacio gira, 1 / 2 / 3 evalúa con SM-2 y S pronuncia. Test: pulsa 1–4 o A–D.",
+    "helpUpdateTitle": "Actualizaciones y sin conexión",
+    "deckNamePh": "ej. Frases de negocios",
+    "bulkPh": "ubiquitous, omnipresente\npragmatic, pragmático\nresilient, resiliente",
+    "addTermPh": "Frente / Término",
+    "addMeaningPh": "Dorso / Significado",
+    "addExamplePh": "Ejemplo o nota opcional",
+    "toastBackup": "Copia JSON descargada",
+    "toastShareCopied": "¡Enlace de mazo copiado!",
+    "toastShareError": "No se pudo copiar; cópialo manualmente",
+    "toastShareInvalid": "No se pudo leer el enlace compartido",
+    "toastCreated": "Mazo “{name}” creado ({n} tarjetas)",
+    "toastShareImport": "Mazo “{name}” importado ({n} tarjetas)",
+    "toastImported": "Copia JSON restaurada ({n} mazos)",
+    "toastImportError": "Archivo JSON no válido",
+    "toastNeedCards": "Pega al menos 2 líneas “Frente, Dorso”",
+    "toastNoSpeech": "Síntesis de voz no disponible en este navegador",
+    "toastSavedMeta": "Datos del mazo guardados",
+    "toastCardAdded": "Tarjeta añadida",
+    "toastCardUpdated": "Tarjeta actualizada",
+    "toastCardFields": "Rellena frente y dorso",
+    "toastProgressReset": "Progreso del mazo reiniciado",
+    "toastSamplesRestored": "Mazos de ejemplo restaurados",
+    "toastDeckDeleted": "Mazo eliminado",
+    "toastKeepOneDeck": "Conserva al menos un mazo",
+    "toastKeepOneCard": "El mazo necesita al menos una tarjeta",
+    "confirmDeleteDeck": "¿Eliminar “{name}” y todas sus tarjetas?",
+    "detectedCards": "{n} tarjetas válidas detectadas",
+    "cardsCount": "{n} tarjetas",
+    "distractorFallbackA": "Concepto distinto",
+    "distractorFallbackB": "Significado opuesto",
+    "distractorFallbackC": "Otro contexto",
+    "promptShareFallback": "Copia este enlace de mazo:"
+  },
+  "pt": {
+    "otherAppsLabel": "Ver mais apps de TaiOne (nova aba)",
+    "backupBtn": "Backup JSON",
+    "createDeckBtn": "+ Colar baralho",
+    "manageBtn": "Editar",
+    "shareBtn": "Compartilhar",
+    "modeFlash": "Cartões 3D",
+    "modeQuiz": "4 opções",
+    "modeMatch": "Combinar",
+    "filterAll": "Todos",
+    "filterFocus": "Revisar",
+    "filterFocusAria": "Estudar apenas cartões novos e para revisar",
+    "swapSides": "Inverter",
+    "swapSidesAria": "Inverter frente e verso",
+    "filterEmptyTitle": "Tudo em dia!",
+    "filterEmptySub": "Não há cartões novos ou para reforço neste baralho. Volte para todos ou zere o progresso.",
+    "showAllCardsBtn": "Ver todos",
+    "speakBtn": "Ouvir",
+    "flipHint": "Toque ou pressione",
+    "flipHint2": "para virar",
+    "rateHint": "Avalie sua memória com SM-2 abaixo",
+    "showAnswerBtn": "Ver resposta",
+    "gradeAgain": "De novo",
+    "gradeGood": "Bom",
+    "gradeEasy": "Fácil",
+    "intAgain": "1 min",
+    "intGood": "1 dia",
+    "intEasy": "4 dias",
+    "intDays": "dias",
+    "scFlip": "Virar",
+    "scRate": "SM-2",
+    "scSpeak": "Pronunciar",
+    "statusNew": "Novo",
+    "statusAgain": "Reforço",
+    "statusMastered": "Dominado",
+    "statusReview": "Revisão",
+    "masteredStat": "Dominados",
+    "remainingStat": "Restam",
+    "comboStat": "Combo",
+    "accStat": "Prec.",
+    "pairsLeft": "Pares",
+    "sessionDoneTitle": "Sessão concluída!",
+    "sessionDoneSub": "Seus intervalos SM-2 foram salvos no aparelho. Quer fazer um quiz?",
+    "reviewedLbl": "Revisados",
+    "easyLbl": "Fáceis",
+    "masteryLbl": "Domínio",
+    "reviewAgainBtn": "Estudar de novo",
+    "goQuizBtn": "Fazer quiz",
+    "quizDoneTitle": "Quiz concluído!",
+    "quizDoneSub": "Prática livre e ilimitada sempre que quiser.",
+    "scoreLbl": "Acertos",
+    "maxComboLbl": "Combo máx.",
+    "accuracyLbl": "Precisão",
+    "retryQuizBtn": "Tentar de novo",
+    "backFlashBtn": "Voltar aos cartões",
+    "matchDoneTitle": "Tudo combinado!",
+    "matchDoneSub": "Ótima agilidade! As associações estão bem fixas.",
+    "timeSpentLbl": "Tempo",
+    "pairsLbl": "Pares",
+    "mistakesLbl": "Erros",
+    "playMatchAgain": "Jogar de novo",
+    "modalCreateTitle": "Colar texto para criar baralho",
+    "deckNameLabel": "Nome do baralho",
+    "deckLangLabel": "Idioma da voz",
+    "pasteLabel": "Um cartão por linha (vírgula, Tab ou dois pontos)",
+    "fillSampleBtn": "Preencher exemplo",
+    "formatTip": "Frente, Verso (opcional , Exemplo)",
+    "importJsonLink": "Restaurar backup JSON",
+    "cancelBtn": "Cancelar",
+    "createNowBtn": "Criar e estudar",
+    "modalManageTitle": "Gerenciar baralho",
+    "addCardTitle": "Adicionar cartão",
+    "addCardBtn": "Adicionar",
+    "editCardBtn": "Editar",
+    "saveCardBtn": "Salvar",
+    "resetProgressBtn": "Zerar progresso",
+    "restoreSamplesBtn": "Restaurar exemplos",
+    "deleteDeckBtn": "Excluir baralho",
+    "saveDeckBtn": "Salvar alterações",
+    "quizPromptHint": "Escolha o significado correto",
+    "quizPromptMeaningHint": "Escolha o termo correspondente",
+    "defaultNewDeck": "Meu baralho",
+    "helpQuickTitle": "Guia rápido",
+    "helpQuickBody": "O FlashDeck roda 100% no navegador, sem anúncios ou assinaturas. Comece com dois baralhos prontos ou cole uma lista em segundos.",
+    "helpModesBody": "Alterne entre Cartões 3D (SM-2), Quiz de 4 opções e Combinar. Filtre apenas cartões novos ou de reforço, use Inverter para trocar frente e verso e edite cartões em Editar.",
+    "helpDataBody": "Tudo fica salvo apenas no seu dispositivo. Faça Backup JSON regularmente (recomendado no iOS Safari) e use Compartilhar para gerar um link sem servidor.",
+    "helpKeysTitle": "Atalhos",
+    "helpKeysBody": "Cartões 3D: Espaço vira, 1 / 2 / 3 avalia com SM-2 e S lê em voz alta. Quiz: use 1–4 ou A–D.",
+    "helpUpdateTitle": "Atualizações e offline",
+    "deckNamePh": "ex. Frases de negócios",
+    "bulkPh": "ubiquitous, onipresente\npragmatic, pragmático\nresilient, resiliente",
+    "addTermPh": "Frente / Termo",
+    "addMeaningPh": "Verso / Significado",
+    "addExamplePh": "Exemplo ou nota opcional",
+    "toastBackup": "Backup JSON baixado",
+    "toastShareCopied": "Link do baralho copiado!",
+    "toastShareError": "Não foi possível copiar; copie manualmente",
+    "toastShareInvalid": "Não foi possível ler o link compartilhado",
+    "toastCreated": "Baralho “{name}” criado ({n} cartões)",
+    "toastShareImport": "Baralho “{name}” importado ({n} cartões)",
+    "toastImported": "Backup JSON restaurado ({n} baralhos)",
+    "toastImportError": "Arquivo JSON inválido",
+    "toastNeedCards": "Cole ao menos 2 linhas “Frente, Verso”",
+    "toastNoSpeech": "Síntese de voz indisponível neste navegador",
+    "toastSavedMeta": "Configurações salvas",
+    "toastCardAdded": "Cartão adicionado",
+    "toastCardUpdated": "Cartão atualizado",
+    "toastCardFields": "Preencha frente e verso",
+    "toastProgressReset": "Progresso zerado",
+    "toastSamplesRestored": "Exemplos restaurados",
+    "toastDeckDeleted": "Baralho excluído",
+    "toastKeepOneDeck": "Mantenha ao menos um baralho",
+    "toastKeepOneCard": "O baralho precisa de ao menos um cartão",
+    "confirmDeleteDeck": "Excluir “{name}” e todos os cartões?",
+    "detectedCards": "{n} cartões válidos detectados",
+    "cardsCount": "{n} cartões",
+    "distractorFallbackA": "Conceito não relacionado",
+    "distractorFallbackB": "Sentido oposto",
+    "distractorFallbackC": "Outro contexto",
+    "promptShareFallback": "Copie este link do baralho:"
+  },
+  "fr": {
+    "otherAppsLabel": "Voir d’autres applis de TaiOne (nouvel onglet)",
+    "backupBtn": "Sauvegarde JSON",
+    "createDeckBtn": "+ Coller un paquet",
+    "manageBtn": "Modifier",
+    "shareBtn": "Partager",
+    "modeFlash": "Cartes 3D",
+    "modeQuiz": "4 choix",
+    "modeMatch": "Associations",
+    "filterAll": "Toutes",
+    "filterFocus": "À revoir",
+    "filterFocusAria": "Étudier seulement les cartes nouvelles et à revoir",
+    "swapSides": "Inverser",
+    "swapSidesAria": "Inverser recto et verso",
+    "filterEmptyTitle": "Tout est à jour !",
+    "filterEmptySub": "Aucune carte nouvelle ou à revoir dans ce paquet. Revenez à toutes les cartes ou réinitialisez.",
+    "showAllCardsBtn": "Tout afficher",
+    "speakBtn": "Écouter",
+    "flipHint": "Touchez ou appuyez sur",
+    "flipHint2": "pour retourner",
+    "rateHint": "Évaluez votre rappel avec SM-2 ci-dessous",
+    "showAnswerBtn": "Voir la réponse",
+    "gradeAgain": "Encore",
+    "gradeGood": "Bien",
+    "gradeEasy": "Facile",
+    "intAgain": "1 min",
+    "intGood": "1 jour",
+    "intEasy": "4 jours",
+    "intDays": "jours",
+    "scFlip": "Retourner",
+    "scRate": "SM-2",
+    "scSpeak": "Prononcer",
+    "statusNew": "Nouvelle",
+    "statusAgain": "À revoir",
+    "statusMastered": "Maîtrisée",
+    "statusReview": "Révision",
+    "masteredStat": "Maîtrisées",
+    "remainingStat": "Reste",
+    "comboStat": "Série",
+    "accStat": "Préc.",
+    "pairsLeft": "Paires",
+    "sessionDoneTitle": "Session terminée !",
+    "sessionDoneSub": "Vos intervalles SM-2 sont enregistrés localement. Prêt pour un quiz ?",
+    "reviewedLbl": "Revues",
+    "easyLbl": "Faciles",
+    "masteryLbl": "Maîtrise",
+    "reviewAgainBtn": "Recommencer",
+    "goQuizBtn": "Lancer le quiz",
+    "quizDoneTitle": "Quiz terminé !",
+    "quizDoneSub": "Entraînement gratuit et illimité à tout moment.",
+    "scoreLbl": "Score",
+    "maxComboLbl": "Meilleure série",
+    "accuracyLbl": "Précision",
+    "retryQuizBtn": "Refaire le quiz",
+    "backFlashBtn": "Retour aux cartes",
+    "matchDoneTitle": "Tableau effacé !",
+    "matchDoneSub": "Bons réflexes ! Vos associations sont bien ancrées.",
+    "timeSpentLbl": "Temps",
+    "pairsLbl": "Paires",
+    "mistakesLbl": "Erreurs",
+    "playMatchAgain": "Rejouer",
+    "modalCreateTitle": "Coller du texte pour créer un paquet",
+    "deckNameLabel": "Nom du paquet",
+    "deckLangLabel": "Langue vocale",
+    "pasteLabel": "Une carte par ligne (virgule, Tab ou deux-points)",
+    "fillSampleBtn": "Exemple",
+    "formatTip": "Recto, Verso (optionnel , Exemple)",
+    "importJsonLink": "Restaurer une sauvegarde JSON",
+    "cancelBtn": "Annuler",
+    "createNowBtn": "Créer et réviser",
+    "modalManageTitle": "Gérer le paquet",
+    "addCardTitle": "Ajouter une carte",
+    "addCardBtn": "Ajouter",
+    "editCardBtn": "Modifier",
+    "saveCardBtn": "Enregistrer",
+    "resetProgressBtn": "Réinitialiser",
+    "restoreSamplesBtn": "Restaurer exemples",
+    "deleteDeckBtn": "Supprimer le paquet",
+    "saveDeckBtn": "Enregistrer",
+    "quizPromptHint": "Choisissez la bonne signification",
+    "quizPromptMeaningHint": "Choisissez le terme correspondant",
+    "defaultNewDeck": "Mon paquet",
+    "helpQuickTitle": "Guide rapide",
+    "helpQuickBody": "FlashDeck fonctionne 100 % dans le navigateur, sans pub ni abonnement. Commencez avec deux paquets fournis ou collez une liste en quelques secondes.",
+    "helpModesBody": "Passez librement entre Cartes 3D (SM-2), Quiz 4 choix et Associations. Filtrez les cartes nouvelles ou à revoir, utilisez Inverser et modifiez les cartes depuis Modifier.",
+    "helpDataBody": "Toutes vos données restent sur votre appareil. Utilisez Sauvegarde JSON (recommandé sur iOS Safari) et Partager pour copier un lien sans serveur.",
+    "helpKeysTitle": "Raccourcis clavier",
+    "helpKeysBody": "Cartes 3D : Espace retourne, 1 / 2 / 3 note avec SM-2 et S prononce. Quiz : touches 1–4 ou A–D.",
+    "helpUpdateTitle": "Mises à jour et hors ligne",
+    "deckNamePh": "ex. Expressions pro",
+    "bulkPh": "ubiquitous, omniprésent\npragmatic, pragmatique\nresilient, résilient",
+    "addTermPh": "Recto / Terme",
+    "addMeaningPh": "Verso / Sens",
+    "addExamplePh": "Exemple ou note (facultatif)",
+    "toastBackup": "Sauvegarde JSON téléchargée",
+    "toastShareCopied": "Lien de partage copié !",
+    "toastShareError": "Copie impossible ; copiez le lien manuellement",
+    "toastShareInvalid": "Lien de paquet illisible",
+    "toastCreated": "« {name} » créé ({n} cartes)",
+    "toastShareImport": "« {name} » importé ({n} cartes)",
+    "toastImported": "Sauvegarde JSON restaurée ({n} paquets)",
+    "toastImportError": "Fichier JSON invalide",
+    "toastNeedCards": "Collez au moins 2 lignes « Recto, Verso »",
+    "toastNoSpeech": "Synthèse vocale indisponible dans ce navigateur",
+    "toastSavedMeta": "Paquet mis à jour",
+    "toastCardAdded": "Carte ajoutée",
+    "toastCardUpdated": "Carte modifiée",
+    "toastCardFields": "Remplissez le recto et le verso",
+    "toastProgressReset": "Progression réinitialisée",
+    "toastSamplesRestored": "Exemples restaurés",
+    "toastDeckDeleted": "Paquet supprimé",
+    "toastKeepOneDeck": "Conservez au moins un paquet",
+    "toastKeepOneCard": "Un paquet nécessite au moins une carte",
+    "confirmDeleteDeck": "Supprimer « {name} » et toutes ses cartes ?",
+    "detectedCards": "{n} cartes valides détectées",
+    "cardsCount": "{n} cartes",
+    "distractorFallbackA": "Concept différent",
+    "distractorFallbackB": "Sens opposé",
+    "distractorFallbackC": "Autre contexte",
+    "promptShareFallback": "Copiez ce lien de partage :"
+  },
+  "de": {
+    "otherAppsLabel": "Weitere Apps von TaiOne ansehen (neuer Tab)",
+    "backupBtn": "JSON-Backup",
+    "createDeckBtn": "+ Stapel einfügen",
+    "manageBtn": "Bearbeiten",
+    "shareBtn": "Teilen",
+    "modeFlash": "3D-Karten",
+    "modeQuiz": "4-Auswahl",
+    "modeMatch": "Paare finden",
+    "filterAll": "Alle",
+    "filterFocus": "Wiederholen",
+    "filterFocusAria": "Nur neue und zu wiederholende Karten lernen",
+    "swapSides": "Tauschen",
+    "swapSidesAria": "Vorder- und Rückseite tauschen",
+    "filterEmptyTitle": "Alles erledigt!",
+    "filterEmptySub": "Keine neuen oder zu wiederholenden Karten in diesem Stapel. Wechsle zu Alle oder setze den Fortschritt zurück.",
+    "showAllCardsBtn": "Alle anzeigen",
+    "speakBtn": "Vorlesen",
+    "flipHint": "Tippen oder",
+    "flipHint2": "zum Umdrehen",
+    "rateHint": "Erinnerung unten mit SM-2 bewerten",
+    "showAnswerBtn": "Antwort zeigen",
+    "gradeAgain": "Nochmal",
+    "gradeGood": "Gut",
+    "gradeEasy": "Leicht",
+    "intAgain": "1 Min.",
+    "intGood": "1 Tag",
+    "intEasy": "4 Tage",
+    "intDays": "Tage",
+    "scFlip": "Umdrehen",
+    "scRate": "SM-2",
+    "scSpeak": "Vorlesen",
+    "statusNew": "Neu",
+    "statusAgain": "Wiederholen",
+    "statusMastered": "Sicher",
+    "statusReview": "Lernen",
+    "masteredStat": "Sicher",
+    "remainingStat": "Offen",
+    "comboStat": "Serie",
+    "accStat": "Quote",
+    "pairsLeft": "Paare",
+    "sessionDoneTitle": "Runde abgeschlossen!",
+    "sessionDoneSub": "Deine SM-2-Intervalle sind lokal gespeichert. Bereit für das Quiz?",
+    "reviewedLbl": "Gelernt",
+    "easyLbl": "Leicht",
+    "masteryLbl": "Beherrschung",
+    "reviewAgainBtn": "Nochmal lernen",
+    "goQuizBtn": "4-Auswahl-Quiz",
+    "quizDoneTitle": "Quiz beendet!",
+    "quizDoneSub": "Kostenloses, unbegrenztes Üben jederzeit.",
+    "scoreLbl": "Punkte",
+    "maxComboLbl": "Max. Serie",
+    "accuracyLbl": "Genauigkeit",
+    "retryQuizBtn": "Quiz wiederholen",
+    "backFlashBtn": "Zu den Karten",
+    "matchDoneTitle": "Alles gelöst!",
+    "matchDoneSub": "Schnell reagiert! Die Zuordnungen sitzen.",
+    "timeSpentLbl": "Zeit",
+    "pairsLbl": "Paare",
+    "mistakesLbl": "Fehler",
+    "playMatchAgain": "Nochmal spielen",
+    "modalCreateTitle": "Text einfügen & Stapel erstellen",
+    "deckNameLabel": "Stapelname",
+    "deckLangLabel": "Vorlesesprache",
+    "pasteLabel": "Eine Karte pro Zeile (Komma, Tab oder Doppelpunkt)",
+    "fillSampleBtn": "Beispiel",
+    "formatTip": "Vorderseite, Rückseite (optional , Beispiel)",
+    "importJsonLink": "JSON-Backup wiederherstellen",
+    "cancelBtn": "Abbrechen",
+    "createNowBtn": "Erstellen & lernen",
+    "modalManageTitle": "Stapel verwalten",
+    "addCardTitle": "Karte hinzufügen",
+    "addCardBtn": "Hinzufügen",
+    "editCardBtn": "Bearbeiten",
+    "saveCardBtn": "Speichern",
+    "resetProgressBtn": "Fortschritt löschen",
+    "restoreSamplesBtn": "Beispiele laden",
+    "deleteDeckBtn": "Stapel löschen",
+    "saveDeckBtn": "Speichern",
+    "quizPromptHint": "Wähle die richtige Bedeutung",
+    "quizPromptMeaningHint": "Wähle den passenden Begriff",
+    "defaultNewDeck": "Mein Stapel",
+    "helpQuickTitle": "Kurzanleitung",
+    "helpQuickBody": "FlashDeck läuft komplett im Browser – ohne Werbung oder Bezahlschranke. Starte direkt mit zwei Beispielstapeln oder füge eine Liste ein.",
+    "helpModesBody": "Wechsle zwischen 3D-Karten (SM-2), 4-Auswahl-Quiz und Paare finden. Filtere neue/zu wiederholende Karten, tausche Vorder- und Rückseite und bearbeite Karten direkt unter Bearbeiten.",
+    "helpDataBody": "Alle Daten bleiben lokal auf deinem Gerät. Nutze JSON-Backup zur Sicherung (empfohlen unter iOS Safari) und Teilen für einen serverlosen Link.",
+    "helpKeysTitle": "Tastaturkürzel",
+    "helpKeysBody": "3D-Karten: Leertaste dreht um, 1 / 2 / 3 bewertet mit SM-2, S liest vor. Quiz: Tasten 1–4 oder A–D.",
+    "helpUpdateTitle": "Updates & Offline",
+    "deckNamePh": "z. B. Business-Vokabeln",
+    "bulkPh": "ubiquitous, allgegenwärtig\npragmatic, pragmatisch\nresilient, widerstandsfähig",
+    "addTermPh": "Vorderseite / Begriff",
+    "addMeaningPh": "Rückseite / Bedeutung",
+    "addExamplePh": "Beispiel oder Notiz (optional)",
+    "toastBackup": "JSON-Backup heruntergeladen",
+    "toastShareCopied": "Teilen-Link kopiert!",
+    "toastShareError": "Kopieren fehlgeschlagen – bitte manuell kopieren",
+    "toastShareInvalid": "Geteilter Link konnte nicht gelesen werden",
+    "toastCreated": "„{name}“ erstellt ({n} Karten)",
+    "toastShareImport": "„{name}“ importiert ({n} Karten)",
+    "toastImported": "JSON-Backup wiederhergestellt ({n} Stapel)",
+    "toastImportError": "Ungültige JSON-Datei",
+    "toastNeedCards": "Bitte mindestens 2 Zeilen „Vorne, Hinten“ einfügen",
+    "toastNoSpeech": "Sprachausgabe in diesem Browser nicht verfügbar",
+    "toastSavedMeta": "Stapeleinstellungen gespeichert",
+    "toastCardAdded": "Karte hinzugefügt",
+    "toastCardUpdated": "Karte aktualisiert",
+    "toastCardFields": "Bitte Vorder- und Rückseite ausfüllen",
+    "toastProgressReset": "Fortschritt zurückgesetzt",
+    "toastSamplesRestored": "Beispielstapel wiederhergestellt",
+    "toastDeckDeleted": "Stapel gelöscht",
+    "toastKeepOneDeck": "Mindestens einen Stapel behalten",
+    "toastKeepOneCard": "Ein Stapel braucht mindestens eine Karte",
+    "confirmDeleteDeck": "„{name}“ und alle Karten löschen?",
+    "detectedCards": "{n} gültige Karten erkannt",
+    "cardsCount": "{n} Karten",
+    "distractorFallbackA": "Anderer Begriff",
+    "distractorFallbackB": "Gegenteil",
+    "distractorFallbackC": "Anderer Kontext",
+    "promptShareFallback": "Teilen-Link kopieren:"
+  },
+  "it": {
+    "otherAppsLabel": "Scopri altre app di TaiOne (nuova scheda)",
+    "backupBtn": "Backup JSON",
+    "createDeckBtn": "+ Incolla mazzo",
+    "manageBtn": "Modifica",
+    "shareBtn": "Condividi",
+    "modeFlash": "Schede 3D",
+    "modeQuiz": "4 scelte",
+    "modeMatch": "Abbinamenti",
+    "filterAll": "Tutte",
+    "filterFocus": "Da ripassare",
+    "filterFocusAria": "Studia solo schede nuove e da ripassare",
+    "swapSides": "Inverti",
+    "swapSidesAria": "Inverti fronte e retro",
+    "filterEmptyTitle": "Tutto fatto!",
+    "filterEmptySub": "Nessuna scheda nuova o da ripassare in questo mazzo. Torna a tutte o azzera il progresso.",
+    "showAllCardsBtn": "Mostra tutte",
+    "speakBtn": "Ascolta",
+    "flipHint": "Tocca o premi",
+    "flipHint2": "per girare",
+    "rateHint": "Valuta il ricordo con SM-2 qui sotto",
+    "showAnswerBtn": "Mostra risposta",
+    "gradeAgain": "Di nuovo",
+    "gradeGood": "Bene",
+    "gradeEasy": "Facile",
+    "intAgain": "1 min",
+    "intGood": "1 giorno",
+    "intEasy": "4 giorni",
+    "intDays": "giorni",
+    "scFlip": "Gira",
+    "scRate": "SM-2",
+    "scSpeak": "Pronuncia",
+    "statusNew": "Nuova",
+    "statusAgain": "Ripasso",
+    "statusMastered": "Padronanza",
+    "statusReview": "In corso",
+    "masteredStat": "Padronanza",
+    "remainingStat": "Restano",
+    "comboStat": "Serie",
+    "accStat": "Prec.",
+    "pairsLeft": "Coppie",
+    "sessionDoneTitle": "Sessione completata!",
+    "sessionDoneSub": "Gli intervalli SM-2 sono salvati sul dispositivo. Pronto per un quiz?",
+    "reviewedLbl": "Riviste",
+    "easyLbl": "Facili",
+    "masteryLbl": "Padronanza",
+    "reviewAgainBtn": "Ripassa ancora",
+    "goQuizBtn": "Fai il quiz",
+    "quizDoneTitle": "Quiz terminato!",
+    "quizDoneSub": "Esercitati liberamente senza limiti.",
+    "scoreLbl": "Punteggio",
+    "maxComboLbl": "Serie max.",
+    "accuracyLbl": "Precisione",
+    "retryQuizBtn": "Riprova quiz",
+    "backFlashBtn": "Torna alle schede",
+    "matchDoneTitle": "Tutto abbinato!",
+    "matchDoneSub": "Ottima rapidità! I collegamenti sono ben fissati.",
+    "timeSpentLbl": "Tempo",
+    "pairsLbl": "Coppie",
+    "mistakesLbl": "Errori",
+    "playMatchAgain": "Gioca ancora",
+    "modalCreateTitle": "Incolla testo per creare un mazzo",
+    "deckNameLabel": "Nome del mazzo",
+    "deckLangLabel": "Lingua voce",
+    "pasteLabel": "Una scheda per riga (virgola, Tab o due punti)",
+    "fillSampleBtn": "Esempio",
+    "formatTip": "Fronte, Retro (opzionale , Esempio)",
+    "importJsonLink": "Ripristina backup JSON",
+    "cancelBtn": "Annulla",
+    "createNowBtn": "Crea e studia",
+    "modalManageTitle": "Gestisci mazzo",
+    "addCardTitle": "Aggiungi una scheda",
+    "addCardBtn": "Aggiungi",
+    "editCardBtn": "Modifica",
+    "saveCardBtn": "Salva",
+    "resetProgressBtn": "Azzera progresso",
+    "restoreSamplesBtn": "Ripristina esempi",
+    "deleteDeckBtn": "Elimina mazzo",
+    "saveDeckBtn": "Salva modifiche",
+    "quizPromptHint": "Scegli il significato corretto",
+    "quizPromptMeaningHint": "Scegli il termine corrispondente",
+    "defaultNewDeck": "Il mio mazzo",
+    "helpQuickTitle": "Guida rapida",
+    "helpQuickBody": "FlashDeck gira al 100% nel browser, senza pubblicità né abbonamenti. Inizia con due mazzi inclusi o incolla una lista in pochi secondi.",
+    "helpModesBody": "Passa tra Schede 3D (SM-2), Quiz a 4 scelte e Abbinamenti. Filtra schede nuove o da ripassare, inverti fronte e retro e modifica le singole schede da Modifica.",
+    "helpDataBody": "Tutti i dati restano sul dispositivo. Usa Backup JSON (consigliato su iOS Safari) e Condividi per copiare un link senza server.",
+    "helpKeysTitle": "Scorciatoie",
+    "helpKeysBody": "Schede 3D: Spazio gira, 1 / 2 / 3 valuta con SM-2 e S legge. Quiz: premi 1–4 o A–D.",
+    "helpUpdateTitle": "Aggiornamenti e offline",
+    "deckNamePh": "es. Frasi di lavoro",
+    "bulkPh": "ubiquitous, onnipresente\npragmatic, pragmatico\nresilient, resiliente",
+    "addTermPh": "Fronte / Termine",
+    "addMeaningPh": "Retro / Significato",
+    "addExamplePh": "Esempio o nota (opzionale)",
+    "toastBackup": "Backup JSON scaricato",
+    "toastShareCopied": "Link di condivisione copiato!",
+    "toastShareError": "Copia non riuscita; copialo manualmente",
+    "toastShareInvalid": "Impossibile leggere il link condiviso",
+    "toastCreated": "Mazzo “{name}” creato ({n} schede)",
+    "toastShareImport": "Mazzo “{name}” importato ({n} schede)",
+    "toastImported": "Backup JSON ripristinato ({n} mazzi)",
+    "toastImportError": "File JSON non valido",
+    "toastNeedCards": "Incolla almeno 2 righe “Fronte, Retro”",
+    "toastNoSpeech": "Sintesi vocale non disponibile nel browser",
+    "toastSavedMeta": "Impostazioni salvate",
+    "toastCardAdded": "Scheda aggiunta",
+    "toastCardUpdated": "Scheda aggiornata",
+    "toastCardFields": "Inserisci fronte e retro",
+    "toastProgressReset": "Progresso azzerato",
+    "toastSamplesRestored": "Mazzi di esempio ripristinati",
+    "toastDeckDeleted": "Mazzo eliminato",
+    "toastKeepOneDeck": "Tieni almeno un mazzo",
+    "toastKeepOneCard": "Un mazzo richiede almeno una scheda",
+    "confirmDeleteDeck": "Eliminare “{name}” e tutte le sue schede?",
+    "detectedCards": "{n} schede valide rilevate",
+    "cardsCount": "{n} schede",
+    "distractorFallbackA": "Concetto diverso",
+    "distractorFallbackB": "Significato opposto",
+    "distractorFallbackC": "Altro contesto",
+    "promptShareFallback": "Copia questo link:"
+  },
+  "ru": {
+    "otherAppsLabel": "Другие приложения TaiOne (новая вкладка)",
+    "backupBtn": "JSON-копия",
+    "createDeckBtn": "+ Вставить колоду",
+    "manageBtn": "Правка",
+    "shareBtn": "Поделиться",
+    "modeFlash": "3D-карточки",
+    "modeQuiz": "Тест 1 из 4",
+    "modeMatch": "Пары",
+    "filterAll": "Все",
+    "filterFocus": "К повтору",
+    "filterFocusAria": "Учить только новые и сложные карточки",
+    "swapSides": "Поменять",
+    "swapSidesAria": "Поменять лицевую и оборотную стороны",
+    "filterEmptyTitle": "Всё изучено!",
+    "filterEmptySub": "В этой колоде нет новых карточек или карточек к повтору. Вернитесь ко всем или сбросьте прогресс.",
+    "showAllCardsBtn": "Показать все",
+    "speakBtn": "Озвучить",
+    "flipHint": "Нажмите или",
+    "flipHint2": "чтобы перевернуть",
+    "rateHint": "Оцените память по SM-2 ниже",
+    "showAnswerBtn": "Показать ответ",
+    "gradeAgain": "Снова",
+    "gradeGood": "Хорошо",
+    "gradeEasy": "Легко",
+    "intAgain": "1 мин",
+    "intGood": "1 дн.",
+    "intEasy": "4 дн.",
+    "intDays": "дн.",
+    "scFlip": "Перевернуть",
+    "scRate": "SM-2",
+    "scSpeak": "Озвучить",
+    "statusNew": "Новая",
+    "statusAgain": "Повторить",
+    "statusMastered": "Усвоено",
+    "statusReview": "Повтор",
+    "masteredStat": "Усвоено",
+    "remainingStat": "Осталось",
+    "comboStat": "Серия",
+    "accStat": "Точн.",
+    "pairsLeft": "Пар",
+    "sessionDoneTitle": "Раунд завершён!",
+    "sessionDoneSub": "Интервалы SM-2 сохранены локально. Проверим знания в тесте?",
+    "reviewedLbl": "Пройдено",
+    "easyLbl": "Легко",
+    "masteryLbl": "Освоение",
+    "reviewAgainBtn": "Ещё раз",
+    "goQuizBtn": "Пройти тест",
+    "quizDoneTitle": "Тест окончен!",
+    "quizDoneSub": "Свободная практика без ограничений.",
+    "scoreLbl": "Счёт",
+    "maxComboLbl": "Макс. серия",
+    "accuracyLbl": "Точность",
+    "retryQuizBtn": "Пройти снова",
+    "backFlashBtn": "К карточкам",
+    "matchDoneTitle": "Поле очищено!",
+    "matchDoneSub": "Отличная реакция! Связи между словами закреплены.",
+    "timeSpentLbl": "Время",
+    "pairsLbl": "Пар",
+    "mistakesLbl": "Ошибок",
+    "playMatchAgain": "Играть снова",
+    "modalCreateTitle": "Вставить текст для колоды",
+    "deckNameLabel": "Название колоды",
+    "deckLangLabel": "Язык озвучки",
+    "pasteLabel": "По карточке на строку (запятая, Tab, двоеточие)",
+    "fillSampleBtn": "Пример",
+    "formatTip": "Лицо, Оборот (опц. , Пример)",
+    "importJsonLink": "Восстановить JSON-копию",
+    "cancelBtn": "Отмена",
+    "createNowBtn": "Создать и учить",
+    "modalManageTitle": "Управление колодой",
+    "addCardTitle": "Добавить карточку",
+    "addCardBtn": "Добавить",
+    "editCardBtn": "Изменить",
+    "saveCardBtn": "Сохранить",
+    "resetProgressBtn": "Сбросить прогресс",
+    "restoreSamplesBtn": "Вернуть примеры",
+    "deleteDeckBtn": "Удалить колоду",
+    "saveDeckBtn": "Сохранить",
+    "quizPromptHint": "Выберите верное значение",
+    "quizPromptMeaningHint": "Выберите подходящий термин",
+    "defaultNewDeck": "Моя колода",
+    "helpQuickTitle": "Краткая справка",
+    "helpQuickBody": "FlashDeck работает прямо в браузере без рекламы и подписок. Начните с готовых колод или вставьте список за секунды.",
+    "helpModesBody": "Переключайте 3D-карточки (SM-2), тест 1 из 4 и пары. Доступны фильтр новых и сложных карточек, смена сторон и правка карточек.",
+    "helpDataBody": "Все данные хранятся только на устройстве. Сохраняйте JSON-копию (особенно в iOS Safari) и делитесь колодами через ссылку без сервера.",
+    "helpKeysTitle": "Горячие клавиши",
+    "helpKeysBody": "Карточки: Пробел — переворот, 1 / 2 / 3 — оценка SM-2, S — озвучка. Тест: 1–4 или A–D.",
+    "helpUpdateTitle": "Обновления и офлайн",
+    "deckNamePh": "напр. Деловые фразы",
+    "bulkPh": "ubiquitous, вездесущий\npragmatic, прагматичный\nresilient, устойчивый",
+    "addTermPh": "Лицо / Термин",
+    "addMeaningPh": "Оборот / Значение",
+    "addExamplePh": "Пример или заметка (необяз.)",
+    "toastBackup": "JSON-копия скачана",
+    "toastShareCopied": "Ссылка для отправки скопирована!",
+    "toastShareError": "Не удалось скопировать — скопируйте вручную",
+    "toastShareInvalid": "Не удалось прочитать ссылку",
+    "toastCreated": "Создано «{name}» ({n} карт.)",
+    "toastShareImport": "Импортировано «{name}» ({n} карт.)",
+    "toastImported": "Копия восстановлена ({n} колод)",
+    "toastImportError": "Неверный файл JSON",
+    "toastNeedCards": "Вставьте минимум 2 строки «Лицо, Оборот»",
+    "toastNoSpeech": "Озвучка недоступна в этом браузере",
+    "toastSavedMeta": "Настройки колоды сохранены",
+    "toastCardAdded": "Карточка добавлена",
+    "toastCardUpdated": "Карточка обновлена",
+    "toastCardFields": "Заполните обе стороны",
+    "toastProgressReset": "Прогресс сброшен",
+    "toastSamplesRestored": "Примеры восстановлены",
+    "toastDeckDeleted": "Колода удалена",
+    "toastKeepOneDeck": "Оставьте хотя бы одну колоду",
+    "toastKeepOneCard": "В колоде должна быть минимум одна карточка",
+    "confirmDeleteDeck": "Удалить «{name}» и все карточки?",
+    "detectedCards": "Найдено карточек: {n}",
+    "cardsCount": "Карточек: {n}",
+    "distractorFallbackA": "Другое понятие",
+    "distractorFallbackB": "Обратный смысл",
+    "distractorFallbackC": "Другой контекст",
+    "promptShareFallback": "Скопируйте ссылку на колоду:"
+  },
+  "tr": {
+    "otherAppsLabel": "TaiOne’ın diğer uygulamaları (yeni sekme)",
+    "backupBtn": "JSON Yedek",
+    "createDeckBtn": "+ Deste yapıştır",
+    "manageBtn": "Düzenle",
+    "shareBtn": "Paylaş",
+    "modeFlash": "3B Kartlar",
+    "modeQuiz": "4 Seçenek",
+    "modeMatch": "Eşleştirme",
+    "filterAll": "Tümü",
+    "filterFocus": "Tekrar",
+    "filterFocusAria": "Yalnızca yeni ve tekrar kartlarını çalış",
+    "swapSides": "Değiştir",
+    "swapSidesAria": "Ön ve arka yüzü değiştir",
+    "filterEmptyTitle": "Tümü tamam!",
+    "filterEmptySub": "Bu destede yeni veya tekrar edilecek kart kalmadı. Tümüne dönün veya ilerlemeyi sıfırlayın.",
+    "showAllCardsBtn": "Tüm kartlar",
+    "speakBtn": "Seslendir",
+    "flipHint": "Dokunun veya",
+    "flipHint2": "ile çevirin",
+    "rateHint": "Aşağıda SM-2 ile hatırlamayı puanlayın",
+    "showAnswerBtn": "Cevabı göster",
+    "gradeAgain": "Tekrar",
+    "gradeGood": "İyi",
+    "gradeEasy": "Kolay",
+    "intAgain": "1 dk",
+    "intGood": "1 gün",
+    "intEasy": "4 gün",
+    "intDays": "gün",
+    "scFlip": "Çevir",
+    "scRate": "SM-2",
+    "scSpeak": "Seslendir",
+    "statusNew": "Yeni",
+    "statusAgain": "Tekrar",
+    "statusMastered": "Öğrenildi",
+    "statusReview": "İnceleme",
+    "masteredStat": "Öğrenildi",
+    "remainingStat": "Kalan",
+    "comboStat": "Seri",
+    "accStat": "Doğr.",
+    "pairsLeft": "Çift",
+    "sessionDoneTitle": "Oturum tamamlandı!",
+    "sessionDoneSub": "SM-2 aralıkları yerel olarak kaydedildi. Hızlı bir teste hazır mısınız?",
+    "reviewedLbl": "Çalışılan",
+    "easyLbl": "Kolay",
+    "masteryLbl": "Hakimiyet",
+    "reviewAgainBtn": "Tekrar çalış",
+    "goQuizBtn": "Teste başla",
+    "quizDoneTitle": "Test bitti!",
+    "quizDoneSub": "Ücretsiz ve sınırsız pratik yapın.",
+    "scoreLbl": "Puan",
+    "maxComboLbl": "En iyi seri",
+    "accuracyLbl": "Doğruluk",
+    "retryQuizBtn": "Testi tekrarla",
+    "backFlashBtn": "Kartlara dön",
+    "matchDoneTitle": "Tümü eşleşti!",
+    "matchDoneSub": "Harika hız! Anlam bağlantıları sağlamlaştı.",
+    "timeSpentLbl": "Süre",
+    "pairsLbl": "Çift",
+    "mistakesLbl": "Hata",
+    "playMatchAgain": "Tekrar oyna",
+    "modalCreateTitle": "Metin yapıştırarak deste oluştur",
+    "deckNameLabel": "Deste adı",
+    "deckLangLabel": "Ses dili",
+    "pasteLabel": "Her satıra bir kart (virgül, Tab, iki nokta)",
+    "fillSampleBtn": "Örnek doldur",
+    "formatTip": "Ön, Arka (isteğe bağlı , Örnek)",
+    "importJsonLink": "JSON yedekten geri yükle",
+    "cancelBtn": "İptal",
+    "createNowBtn": "Oluştur ve çalış",
+    "modalManageTitle": "Desteyi yönet",
+    "addCardTitle": "Bu desteye kart ekle",
+    "addCardBtn": "Ekle",
+    "editCardBtn": "Düzenle",
+    "saveCardBtn": "Kaydet",
+    "resetProgressBtn": "İlerlemeyi sıfırla",
+    "restoreSamplesBtn": "Örnekleri yükle",
+    "deleteDeckBtn": "Desteyi sil",
+    "saveDeckBtn": "Kaydet",
+    "quizPromptHint": "Doğru anlamı seçin",
+    "quizPromptMeaningHint": "Uygun terimi seçin",
+    "defaultNewDeck": "Özel destem",
+    "helpQuickTitle": "Hızlı rehber",
+    "helpQuickBody": "FlashDeck reklamsız ve ücretsiz olarak tarayıcınızda çalışır. Hazır destelerle başlayın veya saniyeler içinde liste yapıştırın.",
+    "helpModesBody": "3B Kartlar (SM-2), 4 Seçenek ve Eşleştirme arasında geçin. Yeni/tekrar filtreleyin, ön-arkayı değiştirin ve kartları Düzenle içinde güncelleyin.",
+    "helpDataBody": "Tüm veriler yalnızca cihazınızda kalır. JSON Yedek ile kopya alın (iOS Safari için önerilir) ve Paylaş ile sunucusuz bağlantı kopyalayın.",
+    "helpKeysTitle": "Klavye kısayolları",
+    "helpKeysBody": "3B Kartlar: Boşluk çevirir, 1 / 2 / 3 SM-2 puanı verir, S okur. Test: 1–4 veya A–D.",
+    "helpUpdateTitle": "Güncellemeler ve çevrimdışı",
+    "deckNamePh": "ör. İş ifadeleri",
+    "bulkPh": "ubiquitous, her yerde bulunan\npragmatic, pragmatik\nresilient, dayanıklı",
+    "addTermPh": "Ön / Terim",
+    "addMeaningPh": "Arka / Anlam",
+    "addExamplePh": "Örnek veya not (isteğe bağlı)",
+    "toastBackup": "JSON yedeği indirildi",
+    "toastShareCopied": "Paylaşım bağlantısı kopyalandı!",
+    "toastShareError": "Kopyalanamadı, lütfen elle kopyalayın",
+    "toastShareInvalid": "Paylaşılan bağlantı okunamadı",
+    "toastCreated": "“{name}” oluşturuldu ({n} kart)",
+    "toastShareImport": "“{name}” içe aktarıldı ({n} kart)",
+    "toastImported": "JSON yedek yüklendi ({n} deste)",
+    "toastImportError": "Geçersiz JSON yedek dosyası",
+    "toastNeedCards": "En az 2 “Ön, Arka” satırı yapıştırın",
+    "toastNoSpeech": "Bu tarayıcıda seslendirme kullanılamıyor",
+    "toastSavedMeta": "Deste ayarları kaydedildi",
+    "toastCardAdded": "Kart eklendi",
+    "toastCardUpdated": "Kart güncellendi",
+    "toastCardFields": "Ön ve arka metni girin",
+    "toastProgressReset": "İlerleme sıfırlandı",
+    "toastSamplesRestored": "Örnek desteler geri yüklendi",
+    "toastDeckDeleted": "Deste silindi",
+    "toastKeepOneDeck": "En az bir deste bırakın",
+    "toastKeepOneCard": "Destede en az bir kart olmalı",
+    "confirmDeleteDeck": "“{name}” ve tüm kartları silinsin mi?",
+    "detectedCards": "{n} geçerli kart algılandı",
+    "cardsCount": "{n} kart",
+    "distractorFallbackA": "İlgisiz kavram",
+    "distractorFallbackB": "Zıt anlam",
+    "distractorFallbackC": "Farklı bağlam",
+    "promptShareFallback": "Bağlantıyı kopyalayın:"
+  },
+  "ar": {
+    "otherAppsLabel": "استكشف تطبيقات TaiOne الأخرى (تبويب جديد)",
+    "backupBtn": "نسخة JSON",
+    "createDeckBtn": "+ لصق مجموعة",
+    "manageBtn": "تعديل",
+    "shareBtn": "مشاركة",
+    "modeFlash": "بطاقات ثلاثية",
+    "modeQuiz": "اختبار 4 خيارات",
+    "modeMatch": "مطابقة الأزواج",
+    "filterAll": "الكل",
+    "filterFocus": "للمراجعة",
+    "filterFocusAria": "ادرس البطاقات الجديدة والتي تحتاج مراجعة فقط",
+    "swapSides": "عكس الوجهين",
+    "swapSidesAria": "تبديل الوجه الأمامي والخلفي",
+    "filterEmptyTitle": "أنهيت كل البطاقات!",
+    "filterEmptySub": "لا توجد بطاقات جديدة أو للمراجعة في هذه المجموعة. عُد إلى الكل أو أعد ضبط التقدم.",
+    "showAllCardsBtn": "عرض الكل",
+    "speakBtn": "نطق",
+    "flipHint": "المس البطاقة أو اضغط",
+    "flipHint2": "للقلب",
+    "rateHint": "قيّم تذكرك بنظام SM-2 بالأسفل",
+    "showAnswerBtn": "إظهار الإجابة",
+    "gradeAgain": "مجددًا",
+    "gradeGood": "جيد",
+    "gradeEasy": "سهل",
+    "intAgain": "1 د",
+    "intGood": "يوم",
+    "intEasy": "4 أيام",
+    "intDays": "أيام",
+    "scFlip": "قلب",
+    "scRate": "SM-2",
+    "scSpeak": "نطق",
+    "statusNew": "جديدة",
+    "statusAgain": "إعادة تعلم",
+    "statusMastered": "متقنة",
+    "statusReview": "مراجعة",
+    "masteredStat": "متقنة",
+    "remainingStat": "المتبقي",
+    "comboStat": "سلسلة",
+    "accStat": "الدقة",
+    "pairsLeft": "الأزواج",
+    "sessionDoneTitle": "اكتملت الجلسة!",
+    "sessionDoneSub": "تم حفظ فترات SM-2 محليًا. هل أنت مستعد لاختبار سريع؟",
+    "reviewedLbl": "مراجعة",
+    "easyLbl": "سهلة",
+    "masteryLbl": "الإتقان",
+    "reviewAgainBtn": "ادرس مجددًا",
+    "goQuizBtn": "ابدأ الاختبار",
+    "quizDoneTitle": "انتهى الاختبار!",
+    "quizDoneSub": "تدريب مجاني وغير محدود في أي وقت.",
+    "scoreLbl": "النتيجة",
+    "maxComboLbl": "أعلى سلسلة",
+    "accuracyLbl": "الدقة",
+    "retryQuizBtn": "إعادة الاختبار",
+    "backFlashBtn": "العودة للبطاقات",
+    "matchDoneTitle": "تم مسح اللوحة!",
+    "matchDoneSub": "رد فعل رائع! روابط المعاني أصبحت راسخة.",
+    "timeSpentLbl": "الوقت",
+    "pairsLbl": "الأزواج",
+    "mistakesLbl": "الأخطاء",
+    "playMatchAgain": "العب مجددًا",
+    "modalCreateTitle": "الصق نصًا لإنشاء مجموعة",
+    "deckNameLabel": "اسم المجموعة",
+    "deckLangLabel": "لغة النطق",
+    "pasteLabel": "بطاقة لكل سطر (فاصلة، Tab أو نقطتان)",
+    "fillSampleBtn": "مثال",
+    "formatTip": "الأمام، الخلف (اختياري ، مثال)",
+    "importJsonLink": "استعادة نسخة JSON",
+    "cancelBtn": "إلغاء",
+    "createNowBtn": "إنشاء ودراسة",
+    "modalManageTitle": "إدارة المجموعة",
+    "addCardTitle": "إضافة بطاقة للمجموعة",
+    "addCardBtn": "إضافة",
+    "editCardBtn": "تعديل",
+    "saveCardBtn": "حفظ",
+    "resetProgressBtn": "إعادة ضبط التقدم",
+    "restoreSamplesBtn": "استعادة الأمثلة",
+    "deleteDeckBtn": "حذف المجموعة",
+    "saveDeckBtn": "حفظ التغييرات",
+    "quizPromptHint": "اختر المعنى الصحيح",
+    "quizPromptMeaningHint": "اختر المصطلح المطابق",
+    "defaultNewDeck": "مجموعتي",
+    "helpQuickTitle": "دليل سريع",
+    "helpQuickBody": "يعمل FlashDeck بالكامل داخل المتصفح دون إعلانات أو اشتراكات. ابدأ بالمجموعات الجاهزة أو الصق قائمتك خلال ثوانٍ.",
+    "helpModesBody": "تنقّل بين البطاقات ثلاثية الأبعاد (SM-2) والاختبار ومطابقة الأزواج. صفّ البطاقات الجديدة أو للمراجعة، اعكس الوجهين، وعدّل البطاقات من زر تعديل.",
+    "helpDataBody": "تبقى جميع البيانات على جهازك فقط. استخدم نسخة JSON للحفظ (موصى به في iOS Safari) ومشاركة لنسخ رابط دون خادم.",
+    "helpKeysTitle": "اختصارات لوحة المفاتيح",
+    "helpKeysBody": "البطاقات: المسافة للقلب، 1 / 2 / 3 للتقييم، S للنطق. الاختبار: 1–4 أو A–D.",
+    "helpUpdateTitle": "التحديثات والعمل دون اتصال",
+    "deckNamePh": "مثال: عبارات العمل",
+    "bulkPh": "ubiquitous, منتشر في كل مكان\npragmatic, عملي\nresilient, مرن",
+    "addTermPh": "الأمام / المصطلح",
+    "addMeaningPh": "الخلف / المعنى",
+    "addExamplePh": "مثال أو ملاحظة (اختياري)",
+    "toastBackup": "تم تنزيل نسخة JSON",
+    "toastShareCopied": "تم نسخ رابط المشاركة!",
+    "toastShareError": "تعذر النسخ، انسخه يدويًا",
+    "toastShareInvalid": "تعذرت قراءة الرابط المشترك",
+    "toastCreated": "تم إنشاء «{name}» ({n} بطاقات)",
+    "toastShareImport": "تم استيراد «{name}» ({n} بطاقات)",
+    "toastImported": "تمت استعادة النسخة ({n} مجموعات)",
+    "toastImportError": "ملف JSON غير صالح",
+    "toastNeedCards": "الصق سطرين على الأقل بصيغة «الأمام، الخلف»",
+    "toastNoSpeech": "النطق غير متاح في هذا المتصفح",
+    "toastSavedMeta": "تم حفظ إعدادات المجموعة",
+    "toastCardAdded": "تمت إضافة البطاقة",
+    "toastCardUpdated": "تم تحديث البطاقة",
+    "toastCardFields": "أدخل النص في الوجهين",
+    "toastProgressReset": "تمت إعادة ضبط التقدم",
+    "toastSamplesRestored": "تمت استعادة المجموعات الافتراضية",
+    "toastDeckDeleted": "تم حذف المجموعة",
+    "toastKeepOneDeck": "احتفظ بمجموعة واحدة على الأقل",
+    "toastKeepOneCard": "تحتاج المجموعة إلى بطاقة واحدة على الأقل",
+    "confirmDeleteDeck": "حذف «{name}» وكل بطاقاتها؟",
+    "detectedCards": "تم اكتشاف {n} بطاقات صالحة",
+    "cardsCount": "{n} بطاقات",
+    "distractorFallbackA": "مفهوم غير مرتبط",
+    "distractorFallbackB": "معنى معاكس",
+    "distractorFallbackC": "سياق مختلف",
+    "promptShareFallback": "انسخ رابط المشاركة:"
+  },
+  "hi": {
+    "otherAppsLabel": "TaiOne के अन्य ऐप देखें (नया टैब)",
+    "backupBtn": "JSON बैकअप",
+    "createDeckBtn": "+ डेक पेस्ट करें",
+    "manageBtn": "संपादित करें",
+    "shareBtn": "साझा करें",
+    "modeFlash": "3D कार्ड",
+    "modeQuiz": "4-विकल्प",
+    "modeMatch": "जोड़ी मिलान",
+    "filterAll": "सभी",
+    "filterFocus": "दोहराएँ/नए",
+    "filterFocusAria": "केवल नए और दोहराने वाले कार्ड पढ़ें",
+    "swapSides": "पलटें",
+    "swapSidesAria": "आगे और पीछे के हिस्से बदलें",
+    "filterEmptyTitle": "सब पूरा हो गया!",
+    "filterEmptySub": "इस डेक में कोई नया या दोहराने वाला कार्ड नहीं है। सभी कार्ड देखें या प्रगति रीसेट करें।",
+    "showAllCardsBtn": "सभी कार्ड दिखाएँ",
+    "speakBtn": "सुनें",
+    "flipHint": "टैप करें या",
+    "flipHint2": "दबाएँ",
+    "rateHint": "नीचे SM-2 से याददाश्त रेट करें",
+    "showAnswerBtn": "उत्तर दिखाएँ",
+    "gradeAgain": "फिर से",
+    "gradeGood": "अच्छा",
+    "gradeEasy": "आसान",
+    "intAgain": "1 मिनट",
+    "intGood": "1 दिन",
+    "intEasy": "4 दिन",
+    "intDays": "दिन",
+    "scFlip": "पलटें",
+    "scRate": "SM-2",
+    "scSpeak": "उच्चारण",
+    "statusNew": "नया",
+    "statusAgain": "फिर सीखें",
+    "statusMastered": "पक्का",
+    "statusReview": "दोहराव",
+    "masteredStat": "पक्के",
+    "remainingStat": "बाकी",
+    "comboStat": "कॉम्बो",
+    "accStat": "सटीकता",
+    "pairsLeft": "जोड़ियाँ",
+    "sessionDoneTitle": "सत्र पूरा हुआ!",
+    "sessionDoneSub": "आपके SM-2 अंतराल डिवाइस में सहेज लिए गए हैं। क्विज़ के लिए तैयार हैं?",
+    "reviewedLbl": "पढ़े गए",
+    "easyLbl": "आसान",
+    "masteryLbl": "पकड़",
+    "reviewAgainBtn": "फिर पढ़ें",
+    "goQuizBtn": "क्विज़ दें",
+    "quizDoneTitle": "क्विज़ समाप्त!",
+    "quizDoneSub": "मुफ़्त और असीमित अभ्यास करें।",
+    "scoreLbl": "स्कोर",
+    "maxComboLbl": "सर्वोच्च कॉम्बो",
+    "accuracyLbl": "सटीकता",
+    "retryQuizBtn": "फिर प्रयास करें",
+    "backFlashBtn": "कार्ड पर लौटें",
+    "matchDoneTitle": "बोर्ड साफ़!",
+    "matchDoneSub": "बढ़िया गति! शब्द और अर्थ पक्के हो गए।",
+    "timeSpentLbl": "समय",
+    "pairsLbl": "जोड़ियाँ",
+    "mistakesLbl": "गलतियाँ",
+    "playMatchAgain": "फिर खेलें",
+    "modalCreateTitle": "टेक्स्ट पेस्ट कर डेक बनाएँ",
+    "deckNameLabel": "डेक नाम",
+    "deckLangLabel": "आवाज़ की भाषा",
+    "pasteLabel": "हर पंक्ति में एक कार्ड (कॉमा, Tab या कोलन)",
+    "fillSampleBtn": "उदाहरण",
+    "formatTip": "आगे, पीछे (वैकल्पिक , उदाहरण)",
+    "importJsonLink": "JSON बैकअप बहाल करें",
+    "cancelBtn": "रद्द करें",
+    "createNowBtn": "बनाएँ और पढ़ें",
+    "modalManageTitle": "डेक प्रबंधित करें",
+    "addCardTitle": "नया कार्ड जोड़ें",
+    "addCardBtn": "जोड़ें",
+    "editCardBtn": "संपादित करें",
+    "saveCardBtn": "सहेजें",
+    "resetProgressBtn": "प्रगति रीसेट",
+    "restoreSamplesBtn": "उदाहरण लाएँ",
+    "deleteDeckBtn": "डेक हटाएँ",
+    "saveDeckBtn": "बदलाव सहेजें",
+    "quizPromptHint": "सही अर्थ चुनें",
+    "quizPromptMeaningHint": "सही शब्द चुनें",
+    "defaultNewDeck": "मेरा डेक",
+    "helpQuickTitle": "त्वरित गाइड",
+    "helpQuickBody": "FlashDeck बिना विज्ञापन और सदस्यता के ब्राउज़र में चलता है। तैयार डेक से शुरू करें या सूची पेस्ट कर सेकंडों में डेक बनाएँ।",
+    "helpModesBody": "3D कार्ड (SM-2), 4-विकल्प क्विज़ और जोड़ी मिलान के बीच बदलें। नए/दोहराने वाले कार्ड फ़िल्टर करें, आगे-पीछे पलटें और संपादित करें में कार्ड सुधारें।",
+    "helpDataBody": "सारा डेटा केवल आपके डिवाइस पर रहता है। JSON बैकअप लें (iOS Safari पर ज़रूरी) और बिना सर्वर लिंक साझा करें।",
+    "helpKeysTitle": "कीबोर्ड शॉर्टकट",
+    "helpKeysBody": "3D कार्ड: Space पलटें, 1 / 2 / 3 SM-2 रेटिंग, S उच्चारण। क्विज़: 1–4 या A–D।",
+    "helpUpdateTitle": "अपडेट और ऑफ़लाइन",
+    "deckNamePh": "उदा. बिज़नेस शब्द",
+    "bulkPh": "ubiquitous, सर्वव्यापी\npragmatic, व्यावहारिक\nresilient, लचीला",
+    "addTermPh": "आगे / शब्द",
+    "addMeaningPh": "पीछे / अर्थ",
+    "addExamplePh": "उदाहरण या नोट (वैकल्पिक)",
+    "toastBackup": "JSON बैकअप डाउनलोड हुआ",
+    "toastShareCopied": "शेयर लिंक कॉपी हो गया!",
+    "toastShareError": "कॉपी नहीं हो सका, कृपया मैन्युअल कॉपी करें",
+    "toastShareInvalid": "शेयर लिंक पढ़ा नहीं जा सका",
+    "toastCreated": "“{name}” बनाया गया ({n} कार्ड)",
+    "toastShareImport": "“{name}” आयात हुआ ({n} कार्ड)",
+    "toastImported": "बैकअप बहाल ({n} डेक)",
+    "toastImportError": "अमान्य JSON फ़ाइल",
+    "toastNeedCards": "कम से कम 2 “आगे, पीछे” पंक्तियाँ पेस्ट करें",
+    "toastNoSpeech": "इस ब्राउज़र में उच्चारण उपलब्ध नहीं है",
+    "toastSavedMeta": "डेक सेटिंग सहेजी गईं",
+    "toastCardAdded": "कार्ड जोड़ा गया",
+    "toastCardUpdated": "कार्ड अपडेट हुआ",
+    "toastCardFields": "आगे और पीछे दोनों भरें",
+    "toastProgressReset": "प्रगति रीसेट हो गई",
+    "toastSamplesRestored": "उदाहरण डेक बहाल हुए",
+    "toastDeckDeleted": "डेक हटा दिया गया",
+    "toastKeepOneDeck": "कम से कम एक डेक रखें",
+    "toastKeepOneCard": "डेक में कम से कम एक कार्ड हो",
+    "confirmDeleteDeck": "क्या “{name}” और इसके सभी कार्ड हटाएँ?",
+    "detectedCards": "{n} मान्य कार्ड मिले",
+    "cardsCount": "{n} कार्ड",
+    "distractorFallbackA": "अन्य विचार",
+    "distractorFallbackB": "विपरीत अर्थ",
+    "distractorFallbackC": "अलग संदर्भ",
+    "promptShareFallback": "यह शेयर लिंक कॉपी करें:"
+  },
+  "bn": {
+    "otherAppsLabel": "TaiOne-এর অন্যান্য অ্যাপ দেখুন (নতুন ট্যাব)",
+    "backupBtn": "JSON ব্যাকআপ",
+    "createDeckBtn": "+ ডেক পেস্ট করুন",
+    "manageBtn": "সম্পাদনা",
+    "shareBtn": "শেয়ার",
+    "modeFlash": "3D কার্ড",
+    "modeQuiz": "৪-পছন্দ",
+    "modeMatch": "জোড়া মেলান",
+    "filterAll": "সব",
+    "filterFocus": "নতুন/ঝালাই",
+    "filterFocusAria": "শুধু নতুন ও পুনরায় শেখার কার্ড পড়ুন",
+    "swapSides": "উল্টে নিন",
+    "swapSidesAria": "সামনে ও পেছন বদল করুন",
+    "filterEmptyTitle": "সব শেষ!",
+    "filterEmptySub": "এই ডেকে কোনো নতুন বা পুনরায় শেখার কার্ড নেই। সব কার্ডে ফিরুন বা অগ্রগতি রিসেট করুন।",
+    "showAllCardsBtn": "সব কার্ড দেখুন",
+    "speakBtn": "উচ্চারণ",
+    "flipHint": "ট্যাপ করুন বা",
+    "flipHint2": "চাপুন",
+    "rateHint": "নিচে SM-2 অনুযায়ী রেটিং দিন",
+    "showAnswerBtn": "উত্তর দেখুন",
+    "gradeAgain": "আবার",
+    "gradeGood": "ভালো",
+    "gradeEasy": "সহজ",
+    "intAgain": "১ মিনিট",
+    "intGood": "১ দিন",
+    "intEasy": "৪ দিন",
+    "intDays": "দিন",
+    "scFlip": "উল্টান",
+    "scRate": "SM-2",
+    "scSpeak": "উচ্চারণ",
+    "statusNew": "নতুন",
+    "statusAgain": "পুনরায়",
+    "statusMastered": "আয়ত্ত",
+    "statusReview": "রিভিউ",
+    "masteredStat": "আয়ত্ত",
+    "remainingStat": "বাকি",
+    "comboStat": "কম্বো",
+    "accStat": "সঠিকতা",
+    "pairsLeft": "জোড়া",
+    "sessionDoneTitle": "সেশন শেষ!",
+    "sessionDoneSub": "SM-2 সময়সূচি ডিভাইসে সংরক্ষিত হয়েছে। কুইজে তৈরি?",
+    "reviewedLbl": "পড়া হয়েছে",
+    "easyLbl": "সহজ",
+    "masteryLbl": "দক্ষতা",
+    "reviewAgainBtn": "আবার পড়ুন",
+    "goQuizBtn": "কুইজ দিন",
+    "quizDoneTitle": "কুইজ সম্পন্ন!",
+    "quizDoneSub": "বিনামূল্যে সীমাহীন অনুশীলন করুন।",
+    "scoreLbl": "স্কোর",
+    "maxComboLbl": "সর্বোচ্চ কম্বো",
+    "accuracyLbl": "সঠিকতা",
+    "retryQuizBtn": "আবার চেষ্টা করুন",
+    "backFlashBtn": "কার্ডে ফিরুন",
+    "matchDoneTitle": "বোর্ড সাফ!",
+    "matchDoneSub": "দারুণ গতি! অর্থগুলো ভালোভাবে বসে গেছে।",
+    "timeSpentLbl": "সময়",
+    "pairsLbl": "জোড়া",
+    "mistakesLbl": "ভুল",
+    "playMatchAgain": "আবার খেলুন",
+    "modalCreateTitle": "টেক্সট পেস্ট করে ডেক বানান",
+    "deckNameLabel": "ডেকের নাম",
+    "deckLangLabel": "উচ্চারণের ভাষা",
+    "pasteLabel": "প্রতি লাইনে একটি কার্ড (কমা, Tab, কোলন)",
+    "fillSampleBtn": "উদাহরণ",
+    "formatTip": "সামনে, পেছন (ঐচ্ছিক , উদাহরণ)",
+    "importJsonLink": "JSON ব্যাকআপ ফেরান",
+    "cancelBtn": "বাতিল",
+    "createNowBtn": "বানান ও পড়ুন",
+    "modalManageTitle": "ডেক পরিচালনা",
+    "addCardTitle": "কার্ড যোগ করুন",
+    "addCardBtn": "যোগ করুন",
+    "editCardBtn": "সম্পাদনা",
+    "saveCardBtn": "সংরক্ষণ",
+    "resetProgressBtn": "অগ্রগতি রিসেট",
+    "restoreSamplesBtn": "নমুনা ফেরান",
+    "deleteDeckBtn": "ডেক মুছুন",
+    "saveDeckBtn": "সংরক্ষণ করুন",
+    "quizPromptHint": "সঠিক অর্থ বেছে নিন",
+    "quizPromptMeaningHint": "সঠিক শব্দ বেছে নিন",
+    "defaultNewDeck": "আমার ডেক",
+    "helpQuickTitle": "সংক্ষিপ্ত নির্দেশিকা",
+    "helpQuickBody": "FlashDeck বিজ্ঞাপন ও ফি ছাড়াই ব্রাউজারে চলে। নমুনা ডেক দিয়ে শুরু করুন বা তালিকা পেস্ট করে মুহূর্তে ডেক বানান।",
+    "helpModesBody": "3D কার্ড (SM-2), ৪-পছন্দ কুইজ ও জোড়া মেলানো ব্যবহার করুন। নতুন/ঝালাই ফিল্টার, সামনে-পেছন বদল ও সরাসরি কার্ড সম্পাদনা সুবিধা আছে।",
+    "helpDataBody": "সব তথ্য শুধু আপনার ডিভাইসে থাকে। JSON ব্যাকআপ রাখুন (iOS Safari-তে জরুরি) এবং শেয়ার দিয়ে লিংক কপি করুন।",
+    "helpKeysTitle": "কীবোর্ড শর্টকাট",
+    "helpKeysBody": "3D কার্ড: Space উল্টায়, 1 / 2 / 3 রেটিং দেয়, S উচ্চারণ করে। কুইজ: 1–4 বা A–D।",
+    "helpUpdateTitle": "আপডেট ও অফলাইন",
+    "deckNamePh": "যেমন: ব্যবসায়িক বাক্য",
+    "bulkPh": "ubiquitous, সর্বব্যাপী\npragmatic, বাস্তববাদী\nresilient, স্থিতিস্থাপক",
+    "addTermPh": "সামনে / শব্দ",
+    "addMeaningPh": "পেছন / অর্থ",
+    "addExamplePh": "উদাহরণ বা নোট (ঐচ্ছিক)",
+    "toastBackup": "JSON ব্যাকআপ ডাউনলোড হয়েছে",
+    "toastShareCopied": "শেয়ার লিংক কপি হয়েছে!",
+    "toastShareError": "কপি করা যায়নি, অনুগ্রহ করে হাতে কপি করুন",
+    "toastShareInvalid": "শেয়ার লিংক পড়া যায়নি",
+    "toastCreated": "“{name}” তৈরি হয়েছে ({n} কার্ড)",
+    "toastShareImport": "“{name}” আমদানি হয়েছে ({n} কার্ড)",
+    "toastImported": "ব্যাকআপ পুনরুদ্ধার ({n} ডেক)",
+    "toastImportError": "অবৈধ JSON ফাইল",
+    "toastNeedCards": "অন্তত ২টি “সামনে, পেছন” লাইন দিন",
+    "toastNoSpeech": "এই ব্রাউজারে উচ্চারণ নেই",
+    "toastSavedMeta": "ডেকের তথ্য সংরক্ষিত",
+    "toastCardAdded": "কার্ড যোগ হয়েছে",
+    "toastCardUpdated": "কার্ড আপডেট হয়েছে",
+    "toastCardFields": "সামনে ও পেছন দুটিই লিখুন",
+    "toastProgressReset": "অগ্রগতি রিসেট হয়েছে",
+    "toastSamplesRestored": "নমুনা ডেক ফিরিয়ে আনা হয়েছে",
+    "toastDeckDeleted": "ডেক মুছে ফেলা হয়েছে",
+    "toastKeepOneDeck": "অন্তত একটি ডেক রাখুন",
+    "toastKeepOneCard": "ডেকে অন্তত একটি কার্ড থাকতে হবে",
+    "confirmDeleteDeck": "“{name}” ও সব কার্ড মুছবেন?",
+    "detectedCards": "{n}টি বৈধ কার্ড পাওয়া গেছে",
+    "cardsCount": "{n}টি কার্ড",
+    "distractorFallbackA": "ভিন্ন ধারণা",
+    "distractorFallbackB": "বিপরীত অর্থ",
+    "distractorFallbackC": "অন্য প্রসঙ্গ",
+    "promptShareFallback": "শেয়ার লিংক কপি করুন:"
+  },
+  "id": {
+    "otherAppsLabel": "Lihat aplikasi TaiOne lainnya (tab baru)",
+    "backupBtn": "Cadangan JSON",
+    "createDeckBtn": "+ Tempel dek",
+    "manageBtn": "Edit",
+    "shareBtn": "Bagikan",
+    "modeFlash": "Kartu 3D",
+    "modeQuiz": "4 Pilihan",
+    "modeMatch": "Cocokkan",
+    "filterAll": "Semua",
+    "filterFocus": "Ulangi/Baru",
+    "filterFocusAria": "Hanya kartu baru dan yang perlu diulang",
+    "swapSides": "Tukar sisi",
+    "swapSidesAria": "Tukar sisi depan dan belakang",
+    "filterEmptyTitle": "Semua beres!",
+    "filterEmptySub": "Tidak ada kartu baru atau ulangan tersisa di dek ini. Kembali ke semua kartu atau atur ulang progres.",
+    "showAllCardsBtn": "Lihat semua",
+    "speakBtn": "Ucapkan",
+    "flipHint": "Ketuk atau tekan",
+    "flipHint2": "untuk membalik",
+    "rateHint": "Nilai daya ingat dengan SM-2 di bawah",
+    "showAnswerBtn": "Lihat jawaban",
+    "gradeAgain": "Lagi",
+    "gradeGood": "Bagus",
+    "gradeEasy": "Mudah",
+    "intAgain": "1 mnt",
+    "intGood": "1 hari",
+    "intEasy": "4 hari",
+    "intDays": "hari",
+    "scFlip": "Balik",
+    "scRate": "SM-2",
+    "scSpeak": "Ucapkan",
+    "statusNew": "Baru",
+    "statusAgain": "Ulangi",
+    "statusMastered": "Hafal",
+    "statusReview": "Tinjau",
+    "masteredStat": "Hafal",
+    "remainingStat": "Sisa",
+    "comboStat": "Kombo",
+    "accStat": "Akurasi",
+    "pairsLeft": "Pasangan",
+    "sessionDoneTitle": "Sesi selesai!",
+    "sessionDoneSub": "Interval SM-2 tersimpan di perangkat. Siap coba kuis?",
+    "reviewedLbl": "Diulas",
+    "easyLbl": "Mudah",
+    "masteryLbl": "Penguasaan",
+    "reviewAgainBtn": "Belajar lagi",
+    "goQuizBtn": "Mulai kuis",
+    "quizDoneTitle": "Kuis selesai!",
+    "quizDoneSub": "Latihan gratis tanpa batas kapan saja.",
+    "scoreLbl": "Skor",
+    "maxComboLbl": "Kombo maks.",
+    "accuracyLbl": "Akurasi",
+    "retryQuizBtn": "Ulangi kuis",
+    "backFlashBtn": "Kembali ke kartu",
+    "matchDoneTitle": "Papan bersih!",
+    "matchDoneSub": "Refleks bagus! Hubungan kata sudah kuat.",
+    "timeSpentLbl": "Waktu",
+    "pairsLbl": "Pasangan",
+    "mistakesLbl": "Salah",
+    "playMatchAgain": "Main lagi",
+    "modalCreateTitle": "Tempel teks untuk buat dek",
+    "deckNameLabel": "Nama dek",
+    "deckLangLabel": "Bahasa suara",
+    "pasteLabel": "Satu kartu per baris (koma, Tab, titik dua)",
+    "fillSampleBtn": "Isi contoh",
+    "formatTip": "Depan, Belakang (opsional , Contoh)",
+    "importJsonLink": "Pulihkan cadangan JSON",
+    "cancelBtn": "Batal",
+    "createNowBtn": "Buat & belajar",
+    "modalManageTitle": "Kelola dek",
+    "addCardTitle": "Tambah kartu ke dek",
+    "addCardBtn": "Tambah",
+    "editCardBtn": "Edit",
+    "saveCardBtn": "Simpan",
+    "resetProgressBtn": "Reset progres",
+    "restoreSamplesBtn": "Pulihkan contoh",
+    "deleteDeckBtn": "Hapus dek",
+    "saveDeckBtn": "Simpan",
+    "quizPromptHint": "Pilih arti yang benar",
+    "quizPromptMeaningHint": "Pilih istilah yang sesuai",
+    "defaultNewDeck": "Dek saya",
+    "helpQuickTitle": "Panduan cepat",
+    "helpQuickBody": "FlashDeck berjalan 100% di browser tanpa iklan dan langganan. Mulai dengan dek bawaan atau tempel daftar dalam hitungan detik.",
+    "helpModesBody": "Pilih Kartu 3D (SM-2), Kuis 4 Pilihan, atau Cocokkan. Saring kartu baru/ulangan, tukar sisi depan-belakang, dan edit kartu di menu Edit.",
+    "helpDataBody": "Semua data hanya tersimpan di perangkat Anda. Gunakan Cadangan JSON (disarankan di iOS Safari) dan Bagikan untuk tautan tanpa server.",
+    "helpKeysTitle": "Pintasan keyboard",
+    "helpKeysBody": "Kartu 3D: Spasi membalik, 1 / 2 / 3 memberi nilai SM-2, S mengucapkan. Kuis: tekan 1–4 atau A–D.",
+    "helpUpdateTitle": "Pembaruan & luring",
+    "deckNamePh": "mis. Frasa bisnis",
+    "bulkPh": "ubiquitous, ada di mana-mana\npragmatic, pragmatis\nresilient, tangguh",
+    "addTermPh": "Depan / Istilah",
+    "addMeaningPh": "Belakang / Arti",
+    "addExamplePh": "Contoh atau catatan (opsional)",
+    "toastBackup": "Cadangan JSON diunduh",
+    "toastShareCopied": "Tautan berbagi disalin!",
+    "toastShareError": "Gagal menyalin, salin secara manual",
+    "toastShareInvalid": "Tautan tidak dapat dibaca",
+    "toastCreated": "“{name}” dibuat ({n} kartu)",
+    "toastShareImport": "“{name}” diimpor ({n} kartu)",
+    "toastImported": "Cadangan dipulihkan ({n} dek)",
+    "toastImportError": "File JSON tidak valid",
+    "toastNeedCards": "Tempel minimal 2 baris “Depan, Belakang”",
+    "toastNoSpeech": "Sintesis suara tidak tersedia di browser ini",
+    "toastSavedMeta": "Pengaturan dek disimpan",
+    "toastCardAdded": "Kartu ditambahkan",
+    "toastCardUpdated": "Kartu diperbarui",
+    "toastCardFields": "Isi depan dan belakang",
+    "toastProgressReset": "Progres dek direset",
+    "toastSamplesRestored": "Dek contoh dipulihkan",
+    "toastDeckDeleted": "Dek dihapus",
+    "toastKeepOneDeck": "Sisakan minimal satu dek",
+    "toastKeepOneCard": "Dek butuh minimal satu kartu",
+    "confirmDeleteDeck": "Hapus “{name}” beserta semua kartunya?",
+    "detectedCards": "{n} kartu valid terdeteksi",
+    "cardsCount": "{n} kartu",
+    "distractorFallbackA": "Konsep berbeda",
+    "distractorFallbackB": "Arti berlawanan",
+    "distractorFallbackC": "Konteks lain",
+    "promptShareFallback": "Salin tautan berbagi ini:"
+  },
+  "vi": {
+    "otherAppsLabel": "Xem thêm ứng dụng của TaiOne (thẻ mới)",
+    "backupBtn": "Sao lưu JSON",
+    "createDeckBtn": "+ Dán bộ thẻ",
+    "manageBtn": "Sửa",
+    "shareBtn": "Chia sẻ",
+    "modeFlash": "Thẻ 3D",
+    "modeQuiz": "4 lựa chọn",
+    "modeMatch": "Ghép cặp",
+    "filterAll": "Tất cả",
+    "filterFocus": "Cần ôn/Mới",
+    "filterFocusAria": "Chỉ học thẻ mới và thẻ cần ôn lại",
+    "swapSides": "Đảo mặt",
+    "swapSidesAria": "Đảo mặt trước và mặt sau",
+    "filterEmptyTitle": "Hoàn tất hết!",
+    "filterEmptySub": "Không còn thẻ mới hay cần ôn lại trong bộ này. Quay lại tất cả hoặc đặt lại tiến độ.",
+    "showAllCardsBtn": "Xem tất cả",
+    "speakBtn": "Đọc",
+    "flipHint": "Chạm hoặc nhấn",
+    "flipHint2": "để lật",
+    "rateHint": "Đánh giá mức nhớ theo SM-2 bên dưới",
+    "showAnswerBtn": "Xem đáp án",
+    "gradeAgain": "Lại",
+    "gradeGood": "Tốt",
+    "gradeEasy": "Dễ",
+    "intAgain": "1 phút",
+    "intGood": "1 ngày",
+    "intEasy": "4 ngày",
+    "intDays": "ngày",
+    "scFlip": "Lật",
+    "scRate": "SM-2",
+    "scSpeak": "Phát âm",
+    "statusNew": "Mới",
+    "statusAgain": "Ôn lại",
+    "statusMastered": "Thuộc",
+    "statusReview": "Đang ôn",
+    "masteredStat": "Đã thuộc",
+    "remainingStat": "Còn lại",
+    "comboStat": "Chuỗi",
+    "accStat": "Đúng",
+    "pairsLeft": "Cặp",
+    "sessionDoneTitle": "Hoàn thành phiên học!",
+    "sessionDoneSub": "Chu kỳ SM-2 đã lưu trên thiết bị. Sẵn sàng làm bài trắc nghiệm chưa?",
+    "reviewedLbl": "Đã ôn",
+    "easyLbl": "Dễ nhớ",
+    "masteryLbl": "Thành thạo",
+    "reviewAgainBtn": "Học lại",
+    "goQuizBtn": "Làm trắc nghiệm",
+    "quizDoneTitle": "Xong bài kiểm tra!",
+    "quizDoneSub": "Luyện tập miễn phí không giới hạn bất cứ lúc nào.",
+    "scoreLbl": "Điểm",
+    "maxComboLbl": "Chuỗi cao nhất",
+    "accuracyLbl": "Độ chính xác",
+    "retryQuizBtn": "Làm lại",
+    "backFlashBtn": "Quay lại thẻ",
+    "matchDoneTitle": "Ghép xong hết!",
+    "matchDoneSub": "Phản xạ rất nhanh! Ghi nhớ từ và nghĩa rất vững.",
+    "timeSpentLbl": "Thời gian",
+    "pairsLbl": "Cặp",
+    "mistakesLbl": "Lỗi",
+    "playMatchAgain": "Chơi lại",
+    "modalCreateTitle": "Dán văn bản tạo bộ thẻ",
+    "deckNameLabel": "Tên bộ thẻ",
+    "deckLangLabel": "Ngôn ngữ đọc",
+    "pasteLabel": "Mỗi dòng một thẻ (phẩy, Tab hoặc hai chấm)",
+    "fillSampleBtn": "Điền mẫu",
+    "formatTip": "Trước, Sau (tùy chọn , Ví dụ)",
+    "importJsonLink": "Khôi phục bản sao lưu JSON",
+    "cancelBtn": "Hủy",
+    "createNowBtn": "Tạo và học",
+    "modalManageTitle": "Quản lý bộ thẻ",
+    "addCardTitle": "Thêm thẻ vào bộ",
+    "addCardBtn": "Thêm",
+    "editCardBtn": "Sửa",
+    "saveCardBtn": "Lưu",
+    "resetProgressBtn": "Đặt lại tiến độ",
+    "restoreSamplesBtn": "Khôi phục mẫu",
+    "deleteDeckBtn": "Xóa bộ thẻ",
+    "saveDeckBtn": "Lưu thay đổi",
+    "quizPromptHint": "Chọn nghĩa đúng",
+    "quizPromptMeaningHint": "Chọn từ tương ứng",
+    "defaultNewDeck": "Bộ thẻ của tôi",
+    "helpQuickTitle": "Hướng dẫn nhanh",
+    "helpQuickBody": "FlashDeck chạy 100% trên trình duyệt, không quảng cáo, không thu phí. Học ngay với 2 bộ mẫu hoặc dán danh sách trong vài giây.",
+    "helpModesBody": "Chuyển đổi Thẻ 3D (SM-2), Trắc nghiệm 4 lựa chọn và Ghép cặp. Lọc thẻ mới/cần ôn, đảo mặt trước-sau và sửa thẻ trực tiếp trong mục Sửa.",
+    "helpDataBody": "Mọi dữ liệu chỉ lưu trên thiết bị. Hãy Sao lưu JSON định kỳ (nhất là trên iOS Safari) và dùng Chia sẻ để tạo liên kết không cần máy chủ.",
+    "helpKeysTitle": "Phím tắt",
+    "helpKeysBody": "Thẻ 3D: Space lật, 1 / 2 / 3 chấm SM-2, S đọc. Trắc nghiệm: 1–4 hoặc A–D.",
+    "helpUpdateTitle": "Cập nhật & ngoại tuyến",
+    "deckNamePh": "vd. Cụm từ công sở",
+    "bulkPh": "ubiquitous, phổ biến khắp nơi\npragmatic, thực tế\nresilient, bền bỉ",
+    "addTermPh": "Trước / Từ",
+    "addMeaningPh": "Sau / Nghĩa",
+    "addExamplePh": "Ví dụ hoặc ghi chú (tùy chọn)",
+    "toastBackup": "Đã tải bản sao lưu JSON",
+    "toastShareCopied": "Đã sao chép liên kết chia sẻ!",
+    "toastShareError": "Không thể sao chép, vui lòng sao chép thủ công",
+    "toastShareInvalid": "Không đọc được liên kết chia sẻ",
+    "toastCreated": "Đã tạo “{name}” ({n} thẻ)",
+    "toastShareImport": "Đã nhập “{name}” ({n} thẻ)",
+    "toastImported": "Đã khôi phục sao lưu ({n} bộ)",
+    "toastImportError": "Tệp JSON không hợp lệ",
+    "toastNeedCards": "Dán ít nhất 2 dòng “Trước, Sau”",
+    "toastNoSpeech": "Trình duyệt không hỗ trợ đọc giọng nói",
+    "toastSavedMeta": "Đã lưu cài đặt bộ thẻ",
+    "toastCardAdded": "Đã thêm thẻ",
+    "toastCardUpdated": "Đã cập nhật thẻ",
+    "toastCardFields": "Nhập đủ mặt trước và mặt sau",
+    "toastProgressReset": "Đã đặt lại tiến độ",
+    "toastSamplesRestored": "Đã khôi phục bộ thẻ mẫu",
+    "toastDeckDeleted": "Đã xóa bộ thẻ",
+    "toastKeepOneDeck": "Giữ lại ít nhất một bộ thẻ",
+    "toastKeepOneCard": "Bộ thẻ cần ít nhất một thẻ",
+    "confirmDeleteDeck": "Xóa “{name}” và tất cả thẻ?",
+    "detectedCards": "Phát hiện {n} thẻ hợp lệ",
+    "cardsCount": "{n} thẻ",
+    "distractorFallbackA": "Khái niệm khác",
+    "distractorFallbackB": "Nghĩa trái ngược",
+    "distractorFallbackC": "Ngữ cảnh khác",
+    "promptShareFallback": "Sao chép liên kết này:"
+  },
+  "th": {
+    "otherAppsLabel": "ดูแอปอื่น ๆ ของ TaiOne (แท็บใหม่)",
+    "backupBtn": "สำรอง JSON",
+    "createDeckBtn": "+ วางชุดการ์ด",
+    "manageBtn": "แก้ไข",
+    "shareBtn": "แชร์",
+    "modeFlash": "การ์ด 3D",
+    "modeQuiz": "4 ตัวเลือก",
+    "modeMatch": "จับคู่",
+    "filterAll": "ทั้งหมด",
+    "filterFocus": "ทบทวน/ใหม่",
+    "filterFocusAria": "เรียนเฉพาะการ์ดใหม่และการ์ดที่ต้องทบทวน",
+    "swapSides": "สลับด้าน",
+    "swapSidesAria": "สลับด้านหน้าและด้านหลัง",
+    "filterEmptyTitle": "ทบทวนครบแล้ว!",
+    "filterEmptySub": "ไม่มีการ์ดใหม่หรือการ์ดที่ต้องทบทวนในชุดนี้ กลับไปดูทั้งหมดหรือรีเซ็ตความคืบหน้าได้",
+    "showAllCardsBtn": "แสดงทั้งหมด",
+    "speakBtn": "ฟังเสียง",
+    "flipHint": "แตะหรือกด",
+    "flipHint2": "เพื่อพลิก",
+    "rateHint": "ประเมินความจำด้วย SM-2 ด้านล่าง",
+    "showAnswerBtn": "ดูคำตอบ",
+    "gradeAgain": "อีกครั้ง",
+    "gradeGood": "พอได้",
+    "gradeEasy": "ง่าย",
+    "intAgain": "1 นาที",
+    "intGood": "1 วัน",
+    "intEasy": "4 วัน",
+    "intDays": "วัน",
+    "scFlip": "พลิก",
+    "scRate": "SM-2",
+    "scSpeak": "ออกเสียง",
+    "statusNew": "ใหม่",
+    "statusAgain": "ทบทวน",
+    "statusMastered": "จำแม่น",
+    "statusReview": "กำลังทวน",
+    "masteredStat": "จำแม่น",
+    "remainingStat": "เหลือ",
+    "comboStat": "ต่อเนื่อง",
+    "accStat": "แม่นยำ",
+    "pairsLeft": "คู่",
+    "sessionDoneTitle": "จบรอบการเรียนแล้ว!",
+    "sessionDoneSub": "ช่วงเวลา SM-2 บันทึกไว้ในเครื่องแล้ว พร้อมทำควิซไหม?",
+    "reviewedLbl": "ทบทวนแล้ว",
+    "easyLbl": "ง่าย",
+    "masteryLbl": "ความแม่นยำ",
+    "reviewAgainBtn": "เรียนอีกครั้ง",
+    "goQuizBtn": "ทำควิซ 4 ตัวเลือก",
+    "quizDoneTitle": "จบควิซแล้ว!",
+    "quizDoneSub": "ฝึกฟรีได้ไม่จำกัดทุกเวลา",
+    "scoreLbl": "คะแนน",
+    "maxComboLbl": "ต่อเนื่องสูงสุด",
+    "accuracyLbl": "ความแม่นยำ",
+    "retryQuizBtn": "ทำอีกครั้ง",
+    "backFlashBtn": "กลับไปการ์ด",
+    "matchDoneTitle": "จับคู่ครบแล้ว!",
+    "matchDoneSub": "ไวมาก! ความจำคำศัพท์และความหมายแน่นขึ้นแล้ว",
+    "timeSpentLbl": "เวลา",
+    "pairsLbl": "คู่",
+    "mistakesLbl": "ผิดพลาด",
+    "playMatchAgain": "เล่นอีกครั้ง",
+    "modalCreateTitle": "วางข้อความสร้างชุดการ์ด",
+    "deckNameLabel": "ชื่อชุดการ์ด",
+    "deckLangLabel": "ภาษาเสียงอ่าน",
+    "pasteLabel": "บรรทัดละ 1 การ์ด (จุลภาค, Tab, ทวิภาค)",
+    "fillSampleBtn": "ใส่ตัวอย่าง",
+    "formatTip": "หน้า, หลัง (ไม่บังคับ , ตัวอย่าง)",
+    "importJsonLink": "กู้คืนไฟล์สำรอง JSON",
+    "cancelBtn": "ยกเลิก",
+    "createNowBtn": "สร้างและเรียน",
+    "modalManageTitle": "จัดการชุดการ์ด",
+    "addCardTitle": "เพิ่มการ์ดในชุดนี้",
+    "addCardBtn": "เพิ่ม",
+    "editCardBtn": "แก้ไข",
+    "saveCardBtn": "บันทึก",
+    "resetProgressBtn": "รีเซ็ตความคืบหน้า",
+    "restoreSamplesBtn": "กู้คืนชุดตัวอย่าง",
+    "deleteDeckBtn": "ลบชุดการ์ด",
+    "saveDeckBtn": "บันทึกการแก้ไข",
+    "quizPromptHint": "เลือกความหมายที่ถูกต้อง",
+    "quizPromptMeaningHint": "เลือกคำศัพท์ที่ตรงกัน",
+    "defaultNewDeck": "ชุดการ์ดของฉัน",
+    "helpQuickTitle": "คู่มือย่อ",
+    "helpQuickBody": "FlashDeck ทำงานในเบราว์เซอร์ 100% ไม่มีโฆษณาและไม่เสียค่าใช้จ่าย เริ่มจากชุดการ์ดตัวอย่างหรือวางรายการสร้างใหม่ได้ในไม่กี่วินาที",
+    "helpModesBody": "สลับระหว่างการ์ด 3D (SM-2), ควิซ 4 ตัวเลือก และจับคู่ กรองเฉพาะการ์ดใหม่/ทบทวน สลับด้านหน้า-หลัง และแก้การ์ดได้จากปุ่มแก้ไข",
+    "helpDataBody": "ข้อมูลทั้งหมดเก็บอยู่ในอุปกรณ์นี้เท่านั้น แนะนำสำรอง JSON เป็นระยะ (โดยเฉพาะบน iOS Safari) และกดแชร์เพื่อคัดลอกลิงก์แบบไม่ใช้เซิร์ฟเวอร์",
+    "helpKeysTitle": "คีย์ลัด",
+    "helpKeysBody": "การ์ด 3D: Space พลิก, 1 / 2 / 3 ประเมิน SM-2, S ออกเสียง ควิซ: 1–4 หรือ A–D",
+    "helpUpdateTitle": "อัปเดตและออฟไลน์",
+    "deckNamePh": "เช่น วลีธุรกิจ",
+    "bulkPh": "ubiquitous, พบได้ทุกที่\npragmatic, เน้นปฏิบัติ\nresilient, ยืดหยุ่นฟื้นตัวไว",
+    "addTermPh": "ด้านหน้า / คำศัพท์",
+    "addMeaningPh": "ด้านหลัง / ความหมาย",
+    "addExamplePh": "ตัวอย่างหรือหมายเหตุ (ไม่บังคับ)",
+    "toastBackup": "ดาวน์โหลดไฟล์สำรอง JSON แล้ว",
+    "toastShareCopied": "คัดลอกลิงก์แชร์แล้ว!",
+    "toastShareError": "คัดลอกไม่สำเร็จ กรุณาคัดลอกเอง",
+    "toastShareInvalid": "ไม่สามารถอ่านลิงก์ที่แชร์ได้",
+    "toastCreated": "สร้าง “{name}” แล้ว ({n} ใบ)",
+    "toastShareImport": "นำเข้า “{name}” แล้ว ({n} ใบ)",
+    "toastImported": "กู้คืนสำรอง JSON แล้ว ({n} ชุด)",
+    "toastImportError": "ไฟล์ JSON ไม่ถูกต้อง",
+    "toastNeedCards": "กรุณาวางอย่างน้อย 2 บรรทัดแบบ “หน้า, หลัง”",
+    "toastNoSpeech": "เบราว์เซอร์นี้ไม่รองรับการอ่านออกเสียง",
+    "toastSavedMeta": "บันทึกการตั้งค่าชุดการ์ดแล้ว",
+    "toastCardAdded": "เพิ่มการ์ดแล้ว",
+    "toastCardUpdated": "อัปเดตการ์ดแล้ว",
+    "toastCardFields": "กรุณากรอกทั้งด้านหน้าและด้านหลัง",
+    "toastProgressReset": "รีเซ็ตความคืบหน้าแล้ว",
+    "toastSamplesRestored": "กู้คืนชุดการ์ดตัวอย่างแล้ว",
+    "toastDeckDeleted": "ลบชุดการ์ดแล้ว",
+    "toastKeepOneDeck": "ต้องมีอย่างน้อย 1 ชุดการ์ด",
+    "toastKeepOneCard": "ชุดการ์ดต้องมีอย่างน้อย 1 ใบ",
+    "confirmDeleteDeck": "ลบ “{name}” และการ์ดทั้งหมดหรือไม่?",
+    "detectedCards": "พบการ์ดที่ถูกต้อง {n} ใบ",
+    "cardsCount": "{n} ใบ",
+    "distractorFallbackA": "แนวคิดอื่น",
+    "distractorFallbackB": "ความหมายตรงข้าม",
+    "distractorFallbackC": "บริบทต่างกัน",
+    "promptShareFallback": "คัดลอกลิงก์แชร์นี้:"
   }
 };
 
@@ -2851,9 +4974,12 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
   const state = {
     activeDeckId: 'deck-toeic',
     mode: 'flashcard',
+    studyFilter: 'all',
+    swapSides: false,
     decks: getDefaultDecks()
   };
 
+  let editingCardId = null;
   let flashSession = { queue: [], totalInitial: 0, reviewedCount: 0, easyCount: 0, isFlipped: false };
   let quizSession = { questions: [], index: 0, score: 0, combo: 0, maxCombo: 0, answered: false, nextTimer: null };
   let matchSession = { tiles: [], totalPairs: 0, selected: null, matchedIds: new Set(), mistakes: 0, startTime: 0, elapsedSec: 0, locked: false, timerId: null };
@@ -2922,6 +5048,8 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
     try {
       localStorage.setItem(STATE_KEY, JSON.stringify({
         activeDeckId: state.activeDeckId,
+        studyFilter: state.studyFilter,
+        swapSides: state.swapSides,
         decks: state.decks
       }));
     } catch {}
@@ -2938,7 +5066,55 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
         state.decks = cleanDecks;
         state.activeDeckId = cleanDecks.some(d => d.id === parsed.activeDeckId) ? parsed.activeDeckId : cleanDecks[0].id;
       }
+      if (parsed.studyFilter === 'all' || parsed.studyFilter === 'focus') {
+        state.studyFilter = parsed.studyFilter;
+      }
+      if (typeof parsed.swapSides === 'boolean') {
+        state.swapSides = parsed.swapSides;
+      }
     } catch {}
+  }
+
+  function getFocusCards(deck) {
+    return deck.cards.filter(c => c.status === 'new' || c.status === 'again');
+  }
+
+  function getFilteredCards(deck) {
+    return state.studyFilter === 'focus' ? getFocusCards(deck) : deck.cards;
+  }
+
+  function getPromptText(card) {
+    return state.swapSides ? getCardMeaning(card) : card.term;
+  }
+
+  function getAnswerText(card) {
+    return state.swapSides ? card.term : getCardMeaning(card);
+  }
+
+  function updateStudyOptionsUI() {
+    const optionsRow = el('studyOptions');
+    if (optionsRow) optionsRow.hidden = state.mode === 'match';
+    const deck = getActiveDeck();
+    const focusCount = getFocusCards(deck).length;
+    const badge = el('focusCountBadge');
+    if (badge) badge.textContent = String(focusCount);
+    const btnAll = el('btnFilterAll');
+    const btnFocus = el('btnFilterFocus');
+    const btnSwap = el('btnSwapSides');
+    if (btnAll) {
+      const on = state.studyFilter === 'all';
+      btnAll.classList.toggle('active', on);
+      btnAll.setAttribute('aria-pressed', String(on));
+    }
+    if (btnFocus) {
+      const on = state.studyFilter === 'focus';
+      btnFocus.classList.toggle('active', on);
+      btnFocus.setAttribute('aria-pressed', String(on));
+    }
+    if (btnSwap) {
+      btnSwap.classList.toggle('active', state.swapSides);
+      btnSwap.setAttribute('aria-pressed', String(state.swapSides));
+    }
   }
 
   function getActiveDeck() {
@@ -3075,6 +5251,11 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
     el('btnShareDeck').title = t('shareBtn');
     el('btnSpeakFront').setAttribute('aria-label', t('speakBtn'));
     el('btnSpeakBack').setAttribute('aria-label', t('speakBtn'));
+    el('btnFilterFocus').setAttribute('aria-label', t('filterFocusAria'));
+    el('btnFilterFocus').title = t('filterFocusAria');
+    el('btnSwapSides').setAttribute('aria-label', t('swapSidesAria'));
+    el('btnSwapSides').title = t('swapSidesAria');
+    el('filterGroup').setAttribute('aria-label', t('filterFocusAria'));
     const otherLink = el('otherAppsLink');
     if (otherLink) otherLink.setAttribute('aria-label', t('otherAppsLabel'));
 
@@ -3094,6 +5275,7 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
     }
 
     renderDeckList();
+    updateStudyOptionsUI();
     renderCurrentMode();
     if (!el('createModal').hidden) updateParsePreview();
     if (!el('manageModal').hidden) renderManageModalList();
@@ -3153,13 +5335,15 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
 
   function initFlashcardSession() {
     const deck = getActiveDeck();
+    const pool = getFilteredCards(deck);
     flashSession = {
-      queue: deck.cards.map(c => c.id),
-      totalInitial: deck.cards.length,
+      queue: pool.map(c => c.id),
+      totalInitial: pool.length,
       reviewedCount: 0,
       easyCount: 0,
       isFlipped: false
     };
+    updateStudyOptionsUI();
     renderFlashcard();
   }
 
@@ -3190,6 +5374,7 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
   }
 
   function renderFlashcard() {
+    updateStudyOptionsUI();
     const deck = getActiveDeck();
     const masteredCount = deck.cards.filter(c => c.status === 'mastered').length;
     const remaining = flashSession.queue.length;
@@ -3201,6 +5386,27 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
       { text: t('remainingStat') + ' ' + remaining + ' / ' + flashSession.totalInitial },
       { cls: 'mastered', text: '✓ ' + t('masteredStat') + ' ' + masteredCount + '/' + deck.cards.length }
     ]);
+
+    if (flashSession.totalInitial === 0 && state.studyFilter === 'focus') {
+      el('flashcardWorkspace').hidden = true;
+      const doneWrap = el('flashcardComplete');
+      doneWrap.hidden = false;
+      renderCompleteCard(
+        doneWrap,
+        '✓',
+        t('filterEmptyTitle'),
+        t('filterEmptySub'),
+        [
+          { val: '0', lbl: t('statusAgain') },
+          { val: '0', lbl: t('statusNew') },
+          { val: Math.round((masteredCount / Math.max(1, deck.cards.length)) * 100) + '%', lbl: t('masteryLbl') }
+        ],
+        [
+          { cls: 'btn-primary-sm', id: 'btnShowAllFromEmpty', label: t('showAllCardsBtn'), onClick: () => setStudyFilter('all') }
+        ]
+      );
+      return;
+    }
 
     if (remaining === 0) {
       el('flashcardWorkspace').hidden = true;
@@ -3249,13 +5455,21 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
       tag.textContent = t('statusNew');
     }
 
-    el('cardTerm').textContent = card.term;
-    el('cardPhonetic').textContent = card.phonetic || '';
-    el('cardPhonetic').hidden = !card.phonetic;
-    el('cardBackTerm').textContent = card.term;
-    el('cardMeaning').textContent = getCardMeaning(card);
-    el('cardExample').textContent = card.example || '';
-    el('cardExample').hidden = !card.example;
+    const frontText = getPromptText(card);
+    const backText = getAnswerText(card);
+    el('cardTerm').textContent = frontText;
+    // Hide phonetic on the front in swapped mode to avoid revealing the foreign term.
+    const showPhoneticOnFront = !state.swapSides && Boolean(card.phonetic);
+    el('cardPhonetic').textContent = showPhoneticOnFront ? card.phonetic : '';
+    el('cardPhonetic').hidden = !showPhoneticOnFront;
+    el('btnSpeakFront').hidden = state.swapSides;
+    el('cardBackTerm').textContent = frontText;
+    el('cardMeaning').textContent = backText;
+    const backNote = state.swapSides
+      ? [card.phonetic, card.example].filter(Boolean).join(' · ')
+      : (card.example || '');
+    el('cardExample').textContent = backNote;
+    el('cardExample').hidden = !backNote;
 
     const nextGood = computeNextInterval(card, 'good');
     const nextEasy = computeNextInterval(card, 'easy');
@@ -3311,37 +5525,39 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
   function initQuizSession() {
     clearQuizTimer();
     const deck = getActiveDeck();
+    const pool = getFilteredCards(deck);
     const otherPool = [];
     for (const d of state.decks) {
       if (d.id === deck.id) continue;
-      for (const c of d.cards) otherPool.push({ id: 'other-' + c.id, meaning: getCardMeaning(c) });
+      for (const c of d.cards) otherPool.push({ id: 'other-' + c.id, label: getAnswerText(c) });
     }
-    const cards = shuffle(deck.cards);
+    const cards = shuffle(pool);
     const questions = cards.map(card => {
-      const targetMeaning = getCardMeaning(card);
-      const seen = new Set([targetMeaning]);
+      const targetLabel = getAnswerText(card);
+      const seen = new Set([targetLabel]);
       const distractors = [];
-      const localCandidates = shuffle(deck.cards.filter(c => c.id !== card.id)).map(c => ({ id: c.id, meaning: getCardMeaning(c) }));
+      const localCandidates = shuffle(deck.cards.filter(c => c.id !== card.id)).map(c => ({ id: c.id, label: getAnswerText(c) }));
       for (const cand of [...localCandidates, ...shuffle(otherPool)]) {
         if (distractors.length >= 3) break;
-        if (!seen.has(cand.meaning)) {
-          seen.add(cand.meaning);
+        if (!seen.has(cand.label)) {
+          seen.add(cand.label);
           distractors.push(cand);
         }
       }
       const fallbacks = [t('distractorFallbackA'), t('distractorFallbackB'), t('distractorFallbackC')];
       let fi = 0;
       while (distractors.length < 3 && fi < fallbacks.length) {
-        distractors.push({ id: 'fb-' + fi, meaning: fallbacks[fi] });
+        distractors.push({ id: 'fb-' + fi, label: fallbacks[fi] });
         fi++;
       }
       return {
         card,
-        options: shuffle([{ id: card.id, meaning: targetMeaning }, ...distractors])
+        options: shuffle([{ id: card.id, label: targetLabel }, ...distractors])
       };
     });
 
     quizSession = { questions, index: 0, score: 0, combo: 0, maxCombo: 0, answered: false, nextTimer: null };
+    updateStudyOptionsUI();
     renderQuiz();
   }
 
@@ -3360,10 +5576,33 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
   }
 
   function renderQuiz() {
+    updateStudyOptionsUI();
     const deck = getActiveDeck();
     const total = quizSession.questions.length;
     const ws = el('quizWorkspace');
     ws.replaceChildren();
+
+    if (total === 0 && state.studyFilter === 'focus') {
+      const masteredCount = deck.cards.filter(c => c.status === 'mastered').length;
+      el('progressFill').style.width = '100%';
+      clearStatsAndAppend([{ text: '0 / 0' }]);
+      renderCompleteCard(
+        ws,
+        '✓',
+        t('filterEmptyTitle'),
+        t('filterEmptySub'),
+        [
+          { val: '0', lbl: t('statusAgain') },
+          { val: '0', lbl: t('statusNew') },
+          { val: Math.round((masteredCount / Math.max(1, deck.cards.length)) * 100) + '%', lbl: t('masteryLbl') }
+        ],
+        [
+          { cls: 'btn-primary-sm', id: 'btnShowAllFromQuizEmpty', label: t('showAllCardsBtn'), onClick: () => setStudyFilter('all') }
+        ]
+      );
+      return;
+    }
+
     updateQuizStats();
 
     if (quizSession.index >= total) {
@@ -3389,16 +5628,18 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
     const q = quizSession.questions[quizSession.index];
     const prompt = makeNode('div', 'quiz-prompt');
     const head = makeNode('div', 'quiz-prompt-head');
-    head.appendChild(makeNode('span', 'card-tag', t('quizPromptHint')));
-    const speakBtn = makeNode('button', 'speak-btn', t('speakBtn'));
-    speakBtn.type = 'button';
-    speakBtn.addEventListener('click', () => speakText(q.card.term, deck.lang, speakBtn));
-    head.appendChild(speakBtn);
+    head.appendChild(makeNode('span', 'card-tag', t(state.swapSides ? 'quizPromptMeaningHint' : 'quizPromptHint')));
+    if (!state.swapSides) {
+      const speakBtn = makeNode('button', 'speak-btn', t('speakBtn'));
+      speakBtn.type = 'button';
+      speakBtn.addEventListener('click', () => speakText(q.card.term, deck.lang, speakBtn));
+      head.appendChild(speakBtn);
+    }
     prompt.appendChild(head);
-    const term = makeNode('div', 'card-term', q.card.term);
+    const term = makeNode('div', 'card-term', getPromptText(q.card));
     term.dir = 'auto';
     prompt.appendChild(term);
-    if (q.card.phonetic) {
+    if (!state.swapSides && q.card.phonetic) {
       const ph = makeNode('div', 'card-phonetic', q.card.phonetic);
       ph.dir = 'auto';
       prompt.appendChild(ph);
@@ -3413,7 +5654,7 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
       btn.type = 'button';
       btn.dataset.optIdx = String(i);
       btn.appendChild(makeNode('span', 'opt-key', letters[i]));
-      const textSpan = makeNode('span', '', opt.meaning);
+      const textSpan = makeNode('span', '', opt.label);
       textSpan.dir = 'auto';
       btn.appendChild(textSpan);
       btn.addEventListener('click', () => handleQuizAnswer(i));
@@ -3586,6 +5827,22 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
     }
   }
 
+  function setStudyFilter(filter) {
+    if (state.studyFilter === filter) return;
+    state.studyFilter = filter;
+    saveState();
+    updateStudyOptionsUI();
+    initActiveMode();
+  }
+
+  function toggleSwapSides() {
+    state.swapSides = !state.swapSides;
+    saveState();
+    updateStudyOptionsUI();
+    if (state.mode === 'flashcard') renderFlashcard();
+    else if (state.mode === 'quiz') initQuizSession();
+  }
+
   // --- Mode switching ---
   function switchMode(mode) {
     stopMatchTimer();
@@ -3599,6 +5856,7 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
     el('panelFlashcard').classList.toggle('active', mode === 'flashcard');
     el('panelQuiz').classList.toggle('active', mode === 'quiz');
     el('panelMatch').classList.toggle('active', mode === 'match');
+    updateStudyOptionsUI();
     initActiveMode();
   }
 
@@ -3663,6 +5921,82 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
     const list = el('manageCardList');
     list.replaceChildren();
     deck.cards.forEach(card => {
+      if (editingCardId === card.id) {
+        const li = makeNode('li', 'manage-card-item editing');
+        const grid = makeNode('div', 'manage-edit-grid');
+        const termInput = makeNode('input', 'text-input');
+        termInput.type = 'text';
+        termInput.maxLength = 140;
+        termInput.value = card.term;
+        termInput.placeholder = t('addTermPh');
+        termInput.setAttribute('aria-label', t('addTermPh'));
+
+        const meaningInput = makeNode('input', 'text-input');
+        meaningInput.type = 'text';
+        meaningInput.maxLength = 200;
+        meaningInput.value = card.meaning;
+        meaningInput.placeholder = t('addMeaningPh');
+        meaningInput.setAttribute('aria-label', t('addMeaningPh'));
+        grid.append(termInput, meaningInput);
+
+        const exInput = makeNode('input', 'text-input');
+        exInput.type = 'text';
+        exInput.maxLength = 260;
+        exInput.value = card.example || '';
+        exInput.placeholder = t('addExamplePh');
+        exInput.setAttribute('aria-label', t('addExamplePh'));
+
+        const foot = makeNode('div', 'manage-edit-footer');
+        const cancelBtn = makeNode('button', 'btn-xs btn-outline-xs', t('cancelBtn'));
+        cancelBtn.type = 'button';
+        cancelBtn.addEventListener('click', () => {
+          editingCardId = null;
+          renderManageModalList();
+        });
+
+        const saveBtn = makeNode('button', 'btn-xs btn-primary-xs', t('saveCardBtn'));
+        saveBtn.type = 'button';
+        const commitEdit = () => {
+          const nextTerm = sanitizeText(termInput.value, 140);
+          const nextMeaning = sanitizeText(meaningInput.value, 200);
+          const nextExample = sanitizeText(exInput.value, 260);
+          if (!nextTerm || !nextMeaning) {
+            showToast(t('toastCardFields'));
+            return;
+          }
+          if (nextTerm !== card.term) card.phonetic = '';
+          if (nextMeaning !== card.meaning) card.meaningEn = '';
+          card.term = nextTerm;
+          card.meaning = nextMeaning;
+          card.example = nextExample;
+          editingCardId = null;
+          saveState();
+          renderDeckList();
+          renderManageModalList();
+          if (state.mode === 'flashcard') renderFlashcard();
+          else initActiveMode();
+          showToast(t('toastCardUpdated'));
+        };
+        saveBtn.addEventListener('click', commitEdit);
+        [termInput, meaningInput, exInput].forEach(inp => {
+          inp.addEventListener('keydown', ev => {
+            if (ev.key === 'Enter') {
+              ev.preventDefault();
+              commitEdit();
+            }
+          });
+        });
+
+        foot.append(cancelBtn, saveBtn);
+        li.append(grid, exInput, foot);
+        list.appendChild(li);
+        setTimeout(() => {
+          li.scrollIntoView({ block: 'nearest' });
+          termInput.focus();
+        }, 20);
+        return;
+      }
+
       const li = makeNode('li', 'manage-card-item');
       const wrap = makeNode('div', 'manage-card-text');
       const term = makeNode('div', 'manage-card-term', card.term);
@@ -3670,6 +6004,38 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
       const meaning = makeNode('div', 'manage-card-meaning', card.meaning);
       meaning.dir = 'auto';
       wrap.append(term, meaning);
+      if (card.example) {
+        const ex = makeNode('div', 'manage-card-example', card.example);
+        ex.dir = 'auto';
+        wrap.appendChild(ex);
+      }
+
+      const actions = makeNode('div', 'manage-item-actions');
+      const editBtn = makeNode('button', 'manage-edit-btn');
+      editBtn.type = 'button';
+      editBtn.setAttribute('aria-label', t('editCardBtn') + ' ' + card.term);
+      editBtn.title = t('editCardBtn');
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const icon = document.createElementNS(svgNS, 'svg');
+      icon.setAttribute('width', '15');
+      icon.setAttribute('height', '15');
+      icon.setAttribute('viewBox', '0 0 24 24');
+      icon.setAttribute('fill', 'none');
+      icon.setAttribute('stroke', 'currentColor');
+      icon.setAttribute('stroke-width', '2');
+      icon.setAttribute('stroke-linecap', 'round');
+      icon.setAttribute('stroke-linejoin', 'round');
+      icon.setAttribute('aria-hidden', 'true');
+      const p1 = document.createElementNS(svgNS, 'path');
+      p1.setAttribute('d', 'M12 20h9');
+      const p2 = document.createElementNS(svgNS, 'path');
+      p2.setAttribute('d', 'M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z');
+      icon.append(p1, p2);
+      editBtn.appendChild(icon);
+      editBtn.addEventListener('click', () => {
+        editingCardId = card.id;
+        renderManageModalList();
+      });
 
       const del = makeNode('button', 'manage-del-btn', '×');
       del.type = 'button';
@@ -3680,24 +6046,28 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
           return;
         }
         deck.cards = deck.cards.filter(c => c.id !== card.id);
+        if (editingCardId === card.id) editingCardId = null;
         saveState();
         renderDeckList();
         renderManageModalList();
         initActiveMode();
       });
 
-      li.append(wrap, del);
+      actions.append(editBtn, del);
+      li.append(wrap, actions);
       list.appendChild(li);
     });
   }
 
   function openManageModal() {
+    editingCardId = null;
     el('manageModal').hidden = false;
     renderManageModalList();
     setTimeout(() => el('manageDeckName').focus(), 40);
   }
 
   function closeManageModal() {
+    editingCardId = null;
     el('manageModal').hidden = true;
   }
 
@@ -3776,6 +6146,10 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
     document.querySelectorAll('.mode-tab').forEach(tab => {
       tab.addEventListener('click', () => switchMode(tab.dataset.mode));
     });
+
+    el('btnFilterAll').addEventListener('click', () => setStudyFilter('all'));
+    el('btnFilterFocus').addEventListener('click', () => setStudyFilter('focus'));
+    el('btnSwapSides').addEventListener('click', toggleSwapSides);
 
     el('flashcard').addEventListener('click', flipFlashcard);
     el('btnFlipCard').addEventListener('click', flipFlashcard);
@@ -3956,7 +6330,14 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
         return;
       }
       if (!el('manageModal').hidden) {
-        if (e.key === 'Escape') closeManageModal();
+        if (e.key === 'Escape') {
+          if (editingCardId) {
+            editingCardId = null;
+            renderManageModalList();
+          } else {
+            closeManageModal();
+          }
+        }
         return;
       }
       if (helpDialog.open) return;
@@ -3973,10 +6354,14 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
           gradeCurrentCard('good');
         } else if (flashSession.isFlipped && e.key === '3') {
           gradeCurrentCard('easy');
-        } else if (e.key.toLowerCase() === 's') {
+        } else if (!state.swapSides && e.key.toLowerCase() === 's') {
           const deck = getActiveDeck();
           const card = deck.cards.find(c => c.id === flashSession.queue[0]);
           if (card) speakText(card.term, deck.lang, el(flashSession.isFlipped ? 'btnSpeakBack' : 'btnSpeakFront'));
+        } else if (state.swapSides && flashSession.isFlipped && e.key.toLowerCase() === 's') {
+          const deck = getActiveDeck();
+          const card = deck.cards.find(c => c.id === flashSession.queue[0]);
+          if (card) speakText(card.term, deck.lang, el('btnSpeakBack'));
         }
       } else if (state.mode === 'quiz' && !quizSession.answered && quizSession.index < quizSession.questions.length) {
         const keyMap = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };

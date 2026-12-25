@@ -33,7 +33,7 @@
         </div>
         <div class="brand-text">
           <strong class="brand-title" data-text="appName">FlashDeck</strong>
-          <span class="meta-inline" dir="ltr"><span id="version">v001</span><span class="beta-tag"> · Beta</span> <span class="author-tag">by TaiOne</span></span>
+          <span class="meta-inline" dir="ltr"><span id="version">v002</span><span class="beta-tag"> · Beta</span> <span class="author-tag">by TaiOne</span></span>
         </div>
       </div>
 
@@ -82,6 +82,25 @@
       </div>
       <div class="stats-row" id="statsRow" aria-live="polite"></div>
     </section>
+
+    <div class="study-options" id="studyOptions">
+      <div class="filter-chips" role="group" id="filterGroup" aria-label="Card filter">
+        <button type="button" class="chip-toggle active" id="btnFilterAll" data-filter="all" aria-pressed="true" data-text="filterAll">All</button>
+        <button type="button" class="chip-toggle" id="btnFilterFocus" data-filter="focus" aria-pressed="false" aria-label="Study only relearning and new cards">
+          <span data-text="filterFocus">To Review</span>
+          <span class="chip-count" id="focusCountBadge">0</span>
+        </button>
+      </div>
+      <button type="button" class="chip-toggle swap-toggle" id="btnSwapSides" aria-pressed="false" aria-label="Swap front and back sides">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="17 1 21 5 17 9"></polyline>
+          <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+          <polyline points="7 23 3 19 7 15"></polyline>
+          <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+        </svg>
+        <span data-text="swapSides">Swap</span>
+      </button>
+    </div>
 
     <div class="progress-track" aria-hidden="true">
       <div class="progress-fill" id="progressFill"></div>
