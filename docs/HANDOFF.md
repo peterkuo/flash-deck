@@ -1,34 +1,35 @@
 # 專案交接（flash-deck）
 
 ## 目標與使用情境
-**FlashDeck（無付費牆極簡記憶閃卡盒）**：免註冊、零廣告、純前端離線運作的輕量閃卡工具，專為討厭訂閱鎖與複雜設定的學生與語言自學者設計。點開即刷預載牌組（多益高頻 8 張、日旅短句 6 張），貼上多行文字 3 秒建新牌組，並提供 3D 翻卡（SM-2 三鍵排程）、四選一測驗、配對消消樂、原生朗讀、免後端 URL Hash 分享與 JSON 備份/還原。目前為 **`v001 · Beta`** 試作首發版。
+**FlashDeck（無付費牆極簡記憶閃卡盒）**：免註冊、零廣告、純前端離線運作的輕量閃卡工具，專為討厭訂閱鎖與複雜設定的學生與語言自學者設計。點開即刷預載牌組（多益高頻 8 張、日旅短句 6 張），貼上多行文字 3 秒建新牌組，並提供 3D 翻卡（SM-2 三鍵排程）、四選一測驗、配對消消樂、只刷「加強／新卡」篩選、正反面互換刷題、管理 Modal 單卡行內編輯、原生朗讀、免後端 URL Hash 分享與 JSON 備份/還原。目前為 **`v002 · Beta`** 版（18 語系 `appCopy` 已全數補齊；因尚未完成 iOS/Android 實機測試，本輪維持 `Beta` 標記）。
 
 ## 使用者已確認的偏好、專案例外及原因
-- 使用者全權授權一條龍執行：`flash-deck` 從零建立、實作、驗收、本機 Git 提交、建立公開 GitHub Repo、部署 GitHub Pages、同步 Local 與公開清單 `webApps`，標記 **`v001 · Beta`**。
+- 2026-12-25 使用者明確授權直接落實上一輪微調建議（跳過需實體手機決定之項目）、驗證測試、提交、推送與 GitHub Pages 發布。
 - **R053 分享按鈕歸類**：屬「帶參數／牌組互動分享型 App」，將「分享」按鈕置於主頁牌組工具列，透過 UTF-8 Base64 `#deck=` 免後端分享，匯入後立即清除 Hash 防重複。
-- **Beta 期語系例外**：`webapp-kit` 外殼與 `tools/directory-names.json` 完整填入 18 語系；FlashDeck 專屬 UI 文案（`appCopy`）優先完整支援 **繁體中文（台灣）`zh-TW`** 與 **英文 `en`**，其餘 16 語系優雅退回英文，待轉正打磨時再補齊。
+- **Beta 標記評估（`v002 · Beta`）**：雖已補齊全部 18 語系 `appCopy`（119 鍵）與功能微調，但尚待 iPhone/iPad Safari 與 Android Chrome 實機測試（3D 翻卡閃爍、Web Speech 發音、加入主畫面與手動更新），依 `publishing.md` 維持 ` · Beta` 標記更謹慎誠實。
 - **R042 單檔放行**：`tools/history.mjs` 與 `tools/verify.mjs` 僅精確白名單放行 `https://peterkuo.github.io/webApps/` 原生手動點擊連結，其餘任何外部 `href`/`src`、統計或網路呼叫均嚴格阻擋。
 
 ## 檔案分工、資料保存、版本與快取機制
-- `index.html`：主畫面結構（頁首 `v001 · Beta by TaiOne`、三大刷題舞台、建卡 Modal、編輯/管理牌組 Modal、「？」說明 `<dialog>`）。
-- `style.css`：清爽書桌學院風（`#FBFBF9` 點陣紙、`#FFFFFF` 索引卡與背面淡靛青格線、`#4F46E5` 強調色、頂部安全留白 `--top-gap`、無 `url()` 與 `@import`）。
-- `app.js`：全部核心邏輯（3D 翻卡 + SM-2、四選一 + 迷你牌組補齊干擾項、配對消消樂、貼上解析、管理牌組、Web Speech 朗讀、URL Hash 分享/匯入與安全驗證、JSON 備份/還原、`window.flashDeckIsBusy()` 更新防呆）。
-- `locales.js`：18 語系共用 `messages`（等鍵）＋ `zh-TW`/`en` 專屬 `appCopy`。
+- `index.html`：主畫面結構（頁首 `v002 · Beta by TaiOne`、三大刷題舞台、篩選／正反互換 `.study-options` 列、建卡 Modal、編輯/管理牌組 Modal、「？」說明 `<dialog>`）。
+- `style.css`：清爽書桌學院風（`#FBFBF9` 點陣紙、`#FFFFFF` 索引卡與背面淡靛青格線、`#4F46E5` 強調色、頂部安全留白 `--top-gap`、篩選膠囊／正反互換／行內編輯樣式、無 `url()` 與 `@import`）。
+- `app.js`：全部核心邏輯（3D 翻卡 + SM-2、只刷加強/新卡篩選與空狀態回復、正反面互換且防爆雷隱藏正面朗讀/音標、四選一 + 迷你牌組補齊干擾項、配對消消樂、貼上解析、管理牌組含單卡行內編輯且保留 SM-2 進度、Web Speech 朗讀、URL Hash 分享/匯入與安全驗證、JSON 備份/還原、`window.flashDeckIsBusy()` 更新防呆）。
+- `locales.js`：18 語系共用 `messages`（等鍵）＋ **18 語系完整 `appCopy`（119 鍵等鍵，含阿拉伯文 RTL）**。
 - `site.js`：雙快取手動更新控制＋GoatCounter `/flash-deck/` 統計。
-- `sw.js` / `download.js` / `versions.js` / `version.js`：標準 `webapp-kit` 離線快取、固定版本單檔下載、歷史版本查詢。
-- **資料保存**：僅使用 `localStorage.getItem/setItem/removeItem`（鍵名 `flash-deck.language`、`flash-deck.state`），不傳送任何卡片或進度到後端。
+- `sw.js` / `download.js` / `versions.js` / `version.js`：標準 `webapp-kit` 離線快取、固定版本單檔下載、歷史版本查詢（`version.js` 為 `const RELEASE = 'v002';`）。
+- `history/`：已自動封存 `v001.html` 與 `history/index.json`。
+- **資料保存**：僅使用 `localStorage.getItem/setItem/removeItem`（鍵名 `flash-deck.language`、`flash-deck.state`，狀態含 `studyFilter` 與 `swapSides` 並相容舊資料），不傳送任何卡片或進度到後端。
 
 ## 單檔離線版產生與驗收、授權和素材來源
 - `node tools/prepare-preview.mjs` 會呼叫 `tools/offline.mjs` 產生完全自給自足的 `offline.html`（內聯 CSS、JS 與完整 `LICENSE`，不含統計、`sw.js`、`download.js`、`versions.js`）。
 - 授權與素材明細見 [RIGHTS.md](RIGHTS.md)；MIT License 署名 `TaiOne`。
 
 ## 本次更新的通用偏好與範本同步狀態
-- 查核日期：2026-12-25。依最新 `webapp-kit`（`AGENTS.md`、`design.md`、`languages.md`、`legal.md`、`publishing.md`）與 `docs/WEBAPP-RULES.md` 快照建立 `.webapp-kit` 基準，已套用 R042、R053、R034、Beta 標記、安全區頂部留白 `--top-gap`、GoatCounter `/flash-deck/` 與 18 語系 `tools/directory-names.json`。
+- 查核日期：2026-12-25。依最新 `webapp-kit`（`AGENTS.md`、`design.md`、`languages.md`、`legal.md`、`publishing.md`）執行 `node tools/check.mjs flash-deck`（規則快照 `b580bef6604c`）；`audit.mjs changes` 與 `dispatch.mjs inbox` 顯示 `App not enrolled`。已維持 R042、R053、R034、Beta 標記、安全區頂部留白 `--top-gap`、GoatCounter `/flash-deck/` 與 18 語系 `tools/directory-names.json`，並補齊 18 語系 `appCopy`。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- **Local 測試清單（`webapp-kit/catalog.local` / `webApps.html`）**：已登記 `flash-deck` → `FlashDeck 記憶閃卡盒`（本機區網 `http://192.168.1.25:4417/flash-deck/`），將於收尾時再刷新一次確認與 `webApps v115` 同步。
-- **GitHub 公開清單（`peterkuo/webApps`）**：已收錄為第 **50** 款工具（`app49` / `summary49`，`writingTools` 分類，`data-version-file data-beta`，`v001`），附 18 語系名稱與簡介、SEO 介紹頁（`about/flash-deck/`、`about/zh-tw/flash-deck/`、`about/cards/flash-deck.svg`）、搜尋關鍵字與 `sitemap.xml`；提交 `67b9e59` + 發布提交 `e2b4125`（`v115`，36/36 `verify.mjs` PASS），已推送至 `origin/main`。
-- **R044 主站 Sitemap 同步**：`sitemap-sync.mjs` 因本機 DNS/連線 `*.github.io:443` 逾時，記錄為 `pending`（清單已成功推送，不影響工具與目錄運作；待外網環境恢復重跑即可補齊）。
+- **Local 測試清單（`webapp-kit/catalog.local` / `webApps.html`）**：已登記 `flash-deck` → `FlashDeck 記憶閃卡盒`（本機區網 `http://192.168.1.25:4417/flash-deck/`）；實查 `http://127.0.0.1:4417/webApps.html` 已顯示 **`"version":"v002"`**（因同時有 `node 21720` 持有 `@catalog` 鎖且本機 `*.github.io` 預設連線逾時，獨立 `catalog.mjs --refresh` 已先行取消以避免卡死）。
+- **GitHub 公開清單（`peterkuo/webApps`）**：已收錄為第 **50** 款工具（`app49` / `summary49`，`writingTools` 分類，`data-version-file data-beta`，原 `v001` 提交 `67b9e59` + `e2b4125` / `v115`）。**待同步**：本次發布時排隊 `flash-deck,webApps` 寫入鎖逾時（`webApps` 正由 `finger-roulette` 同步持有），待鎖釋放後由共用庫執行 `node tools/publish-app.mjs flash-deck --sync` 將目錄版號更新為 `v002`。
+- **R044 主站 Sitemap 同步**：`sitemap-sync.mjs` 因本機 DNS/連線 `*.github.io:443` 逾時，維持 `pending`（待外網環境恢復重跑補齊）。
 
 ## 本機預覽、測試、建置及發布指令
 ```sh
@@ -45,23 +46,28 @@ node tools/publish.mjs
 - 正式網址：`https://peterkuo.github.io/flash-deck/`
 
 ## 如何查核線上版本與本機待發布內容
-- 比較 `git rev-parse HEAD` 與 `git ls-remote origin refs/heads/main`（首發交付提交：`e3dda5f2aebe4440e75e2318e788b11d647110b6`）。
-- 核對 `https://peterkuo.github.io/flash-deck/version.js` 與首頁版號是否均為 `v001`（畫面顯示 `v001 · Beta by TaiOne`）。
-- **正式站實測紀錄（2026-12-25）**：GitHub Pages API `deployment 8833755314` `state=success`、`pages/builds/1501827687` `status=built`（`https_enforced: true`）。因本機預設連線 `peterkuo.github.io:443` 逾時，改以 `--resolve peterkuo.github.io:443:185.199.108.153` 實抓驗證：`index.html` HTTP 200（17,584 bytes）、`version.js` = `const RELEASE = 'v001';`、`offline.html` HTTP 200（151,779 bytes）、`history/index.json` = `[]`。
+- 比較 `git rev-parse HEAD` 與 `git ls-remote origin refs/heads/main`（`v002` 功能提交：`74d199b`；封存 `v001` 發布提交：`38789b88b35ca210b79960572c6833d1970d4a8d`）。
+- 核對 `https://peterkuo.github.io/flash-deck/version.js` 與首頁版號是否均為 `v002`（畫面顯示 `v002 · Beta by TaiOne`）。
+- **正式站實測紀錄（`v002 · Beta`，2026-12-25）**：GitHub Pages API `pages/builds` `status=built`（`commit=38789b88b35ca210b79960572c6833d1970d4a8d`，`2026-12-25T01:42:25Z`）、`deployment 8834164655` `state=success`（`2026-12-25T01:42:30Z`）。因本機預設連線 `peterkuo.github.io:443` 逾時，改以 `--resolve peterkuo.github.io:443:185.199.108.153` 實抓驗證：
+  - `version.js` = `const RELEASE = 'v002';`
+  - `index.html` HTTP 200（18,808 bytes）
+  - `offline.html` HTTP 200（272,097 bytes）
+  - `history/index.json` = `[{"version":"v001","date":"2026-12-25","commit":"5c05ac3714cf60746f98c1a706055e3610df676a"}]`
+  - `history/v001.html` HTTP 200（152,821 bytes）
 
 ## 統計、搜尋驗證及索引狀態
 - GoatCounter：`https://taione.goatcounter.com/count`，固定路徑 `/flash-deck/`，僅正式站線上瀏覽觸發一次。
 - Google Search Console：未另設 HTML 驗證碼（依規範不套用其他站驗證碼）。
 
 ## 已測項目與結果、實機待測項目
-- `node --test tools/verify.mjs`：18/18 PASS（含 18 語系框架、離線單檔一致性、快取隔離、更新防呆、安全區、GoatCounter 隱私隔離、歷史封存白名單檢查、18 語系目錄名稱驗證）。
-- 無頭 Edge（CDP）自動化煙霧測試：
-  - 靜態掃描：72 個唯一 `id`、0 寫死根路徑、僅 R042 目錄外部連結。
-  - 桌面 `1280×800` 與手機 `390×844`：皆無水平溢位（`scrollW === innerW`），主按鈕「翻開看答案」可見於首屏內。
-  - 核心流程：朗讀不誤觸翻面、3D 翻卡與 SM-2 評分、建立 2 卡迷你牌組＋四選一自動補齊 4 個不重複選項、配對消消樂、管理牌組新增卡片、「？」說明與 R042/離線下載連結、`localStorage` 重整還原、語言切換 `en`/`zh-TW`、URL Hash 分享匯入與自動清除 Hash、`offline.html` 獨立開啟，全部 PASS。
+- `node --test tools/verify.mjs`：**18/18 PASS**（新增檢查 18 語系 `appCopy` 全部 119 鍵非空等鍵、離線單檔一致性、快取隔離、更新防呆、安全區、GoatCounter 隱私隔離、歷史封存 `history/v001.html` 隔離與授權白名單檢查、18 語系目錄名稱驗證）。
+- 無頭 Edge（CDP）`v002` 自動化煙霧測試（全部 PASS）：
+  - 靜態掃描：0 重複 `id`、0 寫死根路徑、僅 R042 目錄外部連結、`node --check` 通過。
+  - 桌面 `1280×800` 與手機 `390×844`（含 `zh-TW`、`en`、`ar` RTL）：皆無水平溢位（桌面 `1265px`、手機 `390px`），主按鈕「翻開看答案」可見於首屏內。
+  - 新增功能與邊界驗證：正反面互換（3D 翻卡正面顯示釋義且隱藏朗讀/音標防爆雷、四選一題幹與選項對調且隱藏朗讀）、配對模式隱藏篩選/互換列、管理 Modal 行內編輯單卡文字（按 `Escape` 只取消行內編輯不關 Modal、保留既有 SM-2 狀態、改詞清舊音標）、「加強／新卡」篩選遇 0 張顯示友善空狀態與一鍵切回全部、僅留 1 張加強卡時四選一仍自動補齊 4 個不重複選項、13 語系即時抽檢無退回英文、`offline.html` 獨立開啟為 `v002`。
   - 錯誤監控：0 `console.error`、0 `pageerror`、0 失敗網路請求。
 - **待實機測試項目**：iPhone/iPad Safari 3D 翻卡背面閃爍與 Web Speech 朗讀發音、iOS 加入主畫面與手動更新流程、Android Chrome 安裝與分享複製行為。
 
 ## 已知限制與下一步
-- Beta 期專屬介面文案僅完整翻譯 `zh-TW` 與 `en`；轉正前可補齊剩餘 16 語系 `appCopy`、增加牌組內卡片編輯與搜尋篩選、以及卡片正反面互換刷題開關。
-- 若使用者後續要取消 `Beta` 標記，移除頁首 ` · Beta`、公開清單 `data-beta`，並以 `prepare-preview.mjs` 升版 `v002` 發布。
+- **待同步公開目錄**：待 `webApps` 寫入鎖空出後，在 `webapp-kit` 執行 `node tools/publish-app.mjs flash-deck --sync` 將目錄 `flash-deck` 列更新至 `v002`。
+- **轉正條件**：完成 iPhone/iPad Safari 與 Android Chrome 實機測試後，移除頁首 ` · Beta` 與公開清單 `data-beta`，並以 `prepare-preview.mjs` 升版 `v003` 發布。
