@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#FBFBF9">
+  <meta name="description" content="FlashDeck — a minimalist, ad-free, paywall-free flashcard box with 3D flips, SM-2 scheduling, 4-choice quizzes, pair matching, speech synthesis, and zero-backend sharing.">
+  <meta name="apple-mobile-web-app-title" content="FlashDeck">
+  <title>FlashDeck</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="14" height="14" rx="3"></rect>
+            <path d="M8 20h10a2 2 0 0 0 2-2V8"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <strong class="brand-title" data-text="appName">FlashDeck</strong>
+          <span class="meta-inline" dir="ltr"><span id="version">v001</span><span class="beta-tag"> · Beta</span> <span class="author-tag">by TaiOne</span></span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-pill" id="btnBackup" aria-label="Export JSON backup" title="Export JSON backup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span class="hide-sm" data-text="backupBtn">JSON Backup</span>
+        </button>
+        <select id="language" aria-label="Language"></select>
+        <button type="button" id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="deck-bar" aria-label="Deck selector">
+      <div class="deck-list" id="deckList" role="list"></div>
+      <div class="deck-tools">
+        <button type="button" class="btn-create" id="btnOpenCreate" data-text="createDeckBtn">+ Paste Deck</button>
+        <button type="button" class="btn-tool" id="btnManageDeck" aria-label="Manage deck" title="Manage deck">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+          <span class="hide-xs" data-text="manageBtn">Edit</span>
+        </button>
+        <button type="button" class="btn-tool" id="btnShareDeck" aria-label="Share deck link" title="Share deck link">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          <span class="hide-xs" data-text="shareBtn">Share</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="control-strip">
+      <div class="mode-tabs" role="tablist" aria-label="Study mode">
+        <button type="button" class="mode-tab active" data-mode="flashcard" role="tab" aria-selected="true" data-text="modeFlash">3D Cards</button>
+        <button type="button" class="mode-tab" data-mode="quiz" role="tab" aria-selected="false" data-text="modeQuiz">4-Choice</button>
+        <button type="button" class="mode-tab" data-mode="match" role="tab" aria-selected="false" data-text="modeMatch">Pair Match</button>
+      </div>
+      <div class="stats-row" id="statsRow" aria-live="polite"></div>
+    </section>
+
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <!-- Mode 1: 3D Flashcards + SM-2 -->
+    <section id="panelFlashcard" class="stage-panel active" aria-label="3D Flashcards">
+      <div id="flashcardWorkspace">
+        <div class="card-scene">
+          <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="Flip flashcard">
+            <div class="card-face front">
+              <div class="card-header">
+                <span class="card-tag" id="cardStatusTag">New</span>
+                <button type="button" class="speak-btn" id="btnSpeakFront" aria-label="Pronounce">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                  </svg>
+                  <span data-text="speakBtn">Speak</span>
+                </button>
+              </div>
+              <div class="card-body">
+                <div class="card-term" id="cardTerm" dir="auto">—</div>
+                <div class="card-phonetic" id="cardPhonetic" dir="auto"></div>
+              </div>
+              <div class="card-footer-hint">
+                <span data-text="flipHint">Tap card or press</span>
+                <kbd class="kbd">Space</kbd>
+                <span data-text="flipHint2">to flip</span>
+              </div>
+            </div>
+
+            <div class="card-face back">
+              <div class="card-header">
+                <span class="card-tag" id="cardBackTerm" dir="auto">—</span>
+                <button type="button" class="speak-btn" id="btnSpeakBack" aria-label="Pronounce">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                  </svg>
+                  <span data-text="speakBtn">Speak</span>
+                </button>
+              </div>
+              <div class="card-body">
+                <div class="card-meaning" id="cardMeaning" dir="auto">—</div>
+                <div class="card-example" id="cardExample" dir="auto"></div>
+              </div>
+              <div class="card-footer-hint" data-text="rateHint">Rate recall below to schedule with SM-2</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sm2-bar">
+          <div class="flip-cta-wrap" id="flipCtaWrap">
+            <button type="button" class="btn-primary-lg" id="btnFlipCard">
+              <span data-text="showAnswerBtn">Show Answer</span>
+              <kbd class="kbd kbd-on-primary">Space</kbd>
+            </button>
+          </div>
+          <div class="sm2-grid" id="sm2Grid" hidden>
+            <button type="button" class="sm2-btn again" data-grade="again">
+              <span class="sm2-title"><span data-text="gradeAgain">Again</span> <kbd class="kbd">1</kbd></span>
+              <span class="sm2-sub" id="sm2AgainHint">1 min</span>
+            </button>
+            <button type="button" class="sm2-btn good" data-grade="good">
+              <span class="sm2-title"><span data-text="gradeGood">Good</span> <kbd class="kbd">2</kbd></span>
+              <span class="sm2-sub" id="sm2GoodHint">1 day</span>
+            </button>
+            <button type="button" class="sm2-btn easy" data-grade="easy">
+              <span class="sm2-title"><span data-text="gradeEasy">Easy</span> <kbd class="kbd">3</kbd></span>
+              <span class="sm2-sub" id="sm2EasyHint">4 days</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="flashcardComplete" hidden></div>
+
+      <div class="shortcuts-bar">
+        <span><kbd class="kbd">Space</kbd> <span data-text="scFlip">Flip</span></span>
+        <span><kbd class="kbd">1</kbd> <kbd class="kbd">2</kbd> <kbd class="kbd">3</kbd> <span data-text="scRate">SM-2 Rate</span></span>
+        <span><kbd class="kbd">S</kbd> <span data-text="scSpeak">Pronounce</span></span>
+      </div>
+    </section>
+
+    <!-- Mode 2: 4-Choice Quiz -->
+    <section id="panelQuiz" class="stage-panel" aria-label="4-Choice Quiz">
+      <div class="quiz-box" id="quizWorkspace"></div>
+    </section>
+
+    <!-- Mode 3: Pair Match -->
+    <section id="panelMatch" class="stage-panel" aria-label="Pair Match">
+      <div id="matchWorkspace"></div>
+    </section>
+  </main>
+
+  <!-- Create Deck Modal -->
+  <div class="modal-backdrop" id="createModal" role="dialog" aria-modal="true" aria-labelledby="modalCreateTitle" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalCreateTitle" data-text="modalCreateTitle">Paste Text to Build a Deck</h2>
+        <button type="button" class="modal-close" id="btnCloseCreate" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-row">
+          <div>
+            <label class="field-label" for="inputDeckName" data-text="deckNameLabel">Deck name</label>
+            <input type="text" id="inputDeckName" class="text-input" maxlength="60" placeholder="e.g. Business Phrases">
+          </div>
+          <div>
+            <label class="field-label" for="inputDeckLang" data-text="deckLangLabel">Speech language</label>
+            <select id="inputDeckLang" class="select-input">
+              <option value="en-US">English (US)</option>
+              <option value="ja-JP">日本語 (JP)</option>
+              <option value="zh-TW">中文 (TW)</option>
+              <option value="ko-KR">한국어 (KR)</option>
+              <option value="fr-FR">Français (FR)</option>
+              <option value="de-DE">Deutsch (DE)</option>
+              <option value="es-ES">Español (ES)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <div class="field-label">
+            <span data-text="pasteLabel">One card per line (comma, Tab, or colon)</span>
+            <button type="button" class="sample-fill-btn" id="btnFillSample" data-text="fillSampleBtn">Fill sample</button>
+          </div>
+          <textarea id="inputBulkText" class="textarea-input" placeholder="ubiquitous, omnipresent&#10;pragmatic, practical&#10;resilient, able to recover quickly"></textarea>
+        </div>
+
+        <div class="parse-preview">
+          <span id="parseCountText">0 valid cards detected</span>
+          <span data-text="formatTip">Front, Back (optional , Example)</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <label class="import-label" for="inputImportJson">
+          <span data-text="importJsonLink">Restore from JSON backup</span>
+          <input type="file" id="inputImportJson" accept=".json,application/json" hidden>
+        </label>
+        <div class="modal-footer-btns">
+          <button type="button" class="btn-outline" id="btnCancelCreate" data-text="cancelBtn">Cancel</button>
+          <button type="button" class="btn-primary-sm" id="btnConfirmCreate" data-text="createNowBtn">Create &amp; Study</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage / Edit Deck Modal -->
+  <div class="modal-backdrop" id="manageModal" role="dialog" aria-modal="true" aria-labelledby="modalManageTitle" hidden>
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalManageTitle" data-text="modalManageTitle">Manage Deck</h2>
+        <button type="button" class="modal-close" id="btnCloseManage" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-row">
+          <div>
+            <label class="field-label" for="manageDeckName" data-text="deckNameLabel">Deck name</label>
+            <input type="text" id="manageDeckName" class="text-input" maxlength="60">
+          </div>
+          <div>
+            <label class="field-label" for="manageDeckLang" data-text="deckLangLabel">Speech language</label>
+            <select id="manageDeckLang" class="select-input">
+              <option value="en-US">English (US)</option>
+              <option value="ja-JP">日本語 (JP)</option>
+              <option value="zh-TW">中文 (TW)</option>
+              <option value="ko-KR">한국어 (KR)</option>
+              <option value="fr-FR">Français (FR)</option>
+              <option value="de-DE">Deutsch (DE)</option>
+              <option value="es-ES">Español (ES)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="quick-add-box">
+          <div class="field-label" data-text="addCardTitle">Add a card to this deck</div>
+          <div class="quick-add-grid">
+            <input type="text" id="addCardTerm" class="text-input" maxlength="120" placeholder="Front / Term">
+            <input type="text" id="addCardMeaning" class="text-input" maxlength="160" placeholder="Back / Meaning">
+            <button type="button" class="btn-primary-sm" id="btnAddCard" data-text="addCardBtn">Add</button>
+          </div>
+          <input type="text" id="addCardExample" class="text-input" maxlength="240" placeholder="Optional example or note">
+        </div>
+
+        <div class="card-list-wrap">
+          <div class="field-label">
+            <span id="manageCardsCount">0 cards</span>
+            <div class="inline-actions">
+              <button type="button" class="text-link-btn" id="btnResetProgress" data-text="resetProgressBtn">Reset progress</button>
+              <button type="button" class="text-link-btn" id="btnRestoreSamples" data-text="restoreSamplesBtn">Restore defaults</button>
+            </div>
+          </div>
+          <ul class="manage-card-list" id="manageCardList"></ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-danger-outline" id="btnDeleteDeck" data-text="deleteDeckBtn">Delete deck</button>
+        <div class="modal-footer-btns">
+          <button type="button" class="btn-outline" id="btnCloseManageFoot" data-text="close">Close</button>
+          <button type="button" class="btn-primary-sm" id="btnSaveDeckMeta" data-text="saveDeckBtn">Save changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help Dialog (webapp-kit standard) -->
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="help-section">
+      <h3 data-text="helpQuickTitle">Quick guide</h3>
+      <p data-text="helpQuickBody"></p>
+      <p data-text="helpModesBody"></p>
+      <p data-text="helpDataBody"></p>
+    </div>
+
+    <div class="help-section">
+      <h3 data-text="helpKeysTitle">Keyboard shortcuts</h3>
+      <p data-text="helpKeysBody"></p>
+    </div>
+
+    <!-- web:install -->
+    <div class="help-section">
+      <h3 data-text="helpUpdateTitle">Updates &amp; offline</h3>
+      <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+      <p data-text="browserUpdates"></p>
+      <span id="updateStatus" role="status"></span>
+      <a id="offline" href="./offline.html" download="flash-deck.html">
+        <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+      </a>
+      <p data-text="downloadHelp"></p>
+      <details id="versions">
+        <summary data-text="pastTitle">Version history</summary>
+        <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+        <p data-text="pastHint"></p>
+        <p id="versionNotice" role="status" hidden></p>
+        <ul id="pastVersions"></ul>
+        <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+      </details>
+      <h3>iPhone / iPad</h3>
+      <p data-text="installApple"></p>
+      <h3>Android</h3>
+      <p data-text="installAndroid"></p>
+    </div>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      <a class="other-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" id="otherAppsLink" data-text="otherApps">Explore more apps by TaiOne ↗</a>
+    </footer>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

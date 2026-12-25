@@ -1,0 +1,3998 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#FBFBF9">
+  <meta name="description" content="FlashDeck — a minimalist, ad-free, paywall-free flashcard box with 3D flips, SM-2 scheduling, 4-choice quizzes, pair matching, speech synthesis, and zero-backend sharing.">
+  <meta name="apple-mobile-web-app-title" content="FlashDeck">
+  <title>FlashDeck</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --top-gap: 40px;
+  --bg: #FBFBF9;
+  --surface: #FFFFFF;
+  --surface-subtle: #F3F2EE;
+  --border: #E6E4DD;
+  --border-strong: #D4D1C7;
+  --ink: #1E293B;
+  --ink-secondary: #475569;
+  --ink-muted: #64748B;
+  --primary: #4F46E5;
+  --primary-hover: #4338CA;
+  --primary-soft: #EEF2FF;
+  --primary-border: #C7D2FE;
+  --again: #E11D48;
+  --again-soft: #FFF1F2;
+  --again-border: #FECDD3;
+  --good: #D97706;
+  --good-soft: #FFFBEB;
+  --good-border: #FDE68A;
+  --easy: #059669;
+  --easy-soft: #ECFDF5;
+  --easy-border: #A7F3D0;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 10px 30px -10px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+  --shadow-card: 0 18px 40px -14px rgba(30, 41, 59, 0.12), 0 4px 12px -4px rgba(30, 41, 59, 0.05);
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --radius-pill: 999px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px); }
+}
+
+@media (max-height: 500px) {
+  :root { --top-gap: 28px; }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(79, 70, 229, 0.055) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  min-height: 100vh;
+  min-height: 100dvh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+}
+
+button, input, textarea, select {
+  font-family: inherit;
+  color: inherit;
+  font-size: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  touch-action: manipulation;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 2.5px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Sticky Top Header with Safe Area Top Gap */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(251, 251, 249, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding-top: calc(env(safe-area-inset-top, 0px) + var(--top-gap));
+  padding-inline: max(14px, env(safe-area-inset-left, 0px)) max(14px, env(safe-area-inset-right, 0px));
+}
+
+.topbar-inner {
+  max-width: 920px;
+  margin: 0 auto;
+  padding-block: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #4F46E5, #6366F1);
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.brand-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* R042: Plain selectable text for version + Beta + by TaiOne */
+.meta-inline {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  user-select: text;
+  -webkit-user-select: text;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.beta-tag {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.author-tag {
+  color: #828FA3;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.icon-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  box-shadow: var(--shadow-sm);
+  white-space: nowrap;
+}
+
+.icon-pill:hover {
+  border-color: var(--primary-border);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+#language {
+  min-height: 44px;
+  min-width: 96px;
+  max-width: 145px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+
+#help {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-sm);
+}
+
+#help:hover {
+  border-color: var(--primary-border);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+/* Main Workspace */
+.container {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 40px max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* Deck Bar */
+.deck-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.deck-list {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.deck-list::-webkit-scrollbar {
+  display: none;
+}
+
+.deck-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+
+.deck-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.deck-chip.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.36);
+}
+
+.deck-count {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.deck-chip.active .deck-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+}
+
+.deck-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.btn-create {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: var(--primary-soft);
+  border: 1.5px dashed var(--primary-border);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.btn-create:hover {
+  background: var(--primary);
+  border-style: solid;
+  border-color: var(--primary);
+  color: #FFFFFF;
+}
+
+.btn-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-tool:hover {
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+
+/* Mode Switcher & Stats */
+.control-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.mode-tabs {
+  display: inline-flex;
+  background: var(--surface-subtle);
+  padding: 4px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  gap: 4px;
+}
+
+.mode-tab {
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.mode-tab:hover {
+  color: var(--ink);
+}
+
+.mode-tab.active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.stats-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-muted);
+  font-weight: 500;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-secondary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.stat-pill.combo {
+  background: #FFF7ED;
+  border-color: #FED7AA;
+  color: #C2410C;
+}
+
+.stat-pill.mastered {
+  background: var(--easy-soft);
+  border-color: var(--easy-border);
+  color: var(--easy);
+}
+
+/* Progress Bar */
+.progress-track {
+  width: 100%;
+  height: 6px;
+  background: var(--surface-subtle);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  margin-bottom: 22px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4F46E5, #818CF8);
+  border-radius: var(--radius-pill);
+  width: 0%;
+  transition: width 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Stage Panels */
+.stage-panel {
+  display: none;
+}
+
+.stage-panel.active {
+  display: block;
+  animation: fadeIn 0.22s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 3D Flashcard Stage */
+.card-scene {
+  perspective: 1200px;
+  position: relative;
+  max-width: 640px;
+  margin: 0 auto 24px;
+}
+
+.card-scene::before,
+.card-scene::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: -8px;
+  height: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.card-scene::after {
+  left: 30px;
+  right: 30px;
+  bottom: -15px;
+  opacity: 0.65;
+  z-index: -1;
+}
+
+.flashcard {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-height: 320px;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 0.54s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.flashcard.flipped {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.card-face.back {
+  transform: rotateY(180deg);
+  background-color: #FFFFFF;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 31px,
+    rgba(79, 70, 229, 0.045) 31px,
+    rgba(79, 70, 229, 0.045) 32px
+  );
+  border-color: var(--primary-border);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.card-tag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+  letter-spacing: 0.01em;
+  max-width: 68%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-tag.status-due { background: var(--primary-soft); color: var(--primary); }
+.card-tag.status-again { background: var(--again-soft); color: var(--again); }
+.card-tag.status-mastered { background: var(--easy-soft); color: var(--easy); }
+
+.speak-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.speak-btn:hover {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+.speak-btn.speaking {
+  background: var(--primary);
+  color: #FFFFFF;
+  animation: pulseSpeak 0.9s infinite;
+}
+
+@keyframes pulseSpeak {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.35); }
+  50% { box-shadow: 0 0 0 8px rgba(79, 70, 229, 0); }
+}
+
+.card-body {
+  text-align: center;
+  padding: 16px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex: 1;
+}
+
+.card-term {
+  font-size: clamp(26px, 4.8vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.card-phonetic {
+  font-size: 15px;
+  color: var(--ink-muted);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.card-meaning {
+  font-size: clamp(21px, 3.8vw, 29px);
+  font-weight: 700;
+  color: var(--primary);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.card-example {
+  margin-top: 6px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(248, 250, 252, 0.94);
+  border: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--ink-secondary);
+  max-width: 94%;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.card-footer-hint {
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  border-radius: 5px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-secondary);
+}
+
+.kbd-on-primary {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: transparent;
+  color: #FFFFFF;
+}
+
+/* SM-2 Action Bar */
+.sm2-bar {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.flip-cta-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.btn-primary-lg {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 24px;
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 8px 20px -6px rgba(79, 70, 229, 0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-primary-lg:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.btn-primary-sm {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.btn-primary-sm:hover {
+  background: var(--primary-hover);
+}
+
+.sm2-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.sm2-btn {
+  min-height: 60px;
+  padding: 12px 10px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  box-shadow: var(--shadow-sm);
+}
+
+.sm2-btn:hover {
+  transform: translateY(-1px);
+}
+
+.sm2-title {
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sm2-sub {
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.88;
+}
+
+.sm2-btn.again {
+  border-color: var(--again-border);
+  background: var(--again-soft);
+  color: var(--again);
+}
+.sm2-btn.again:hover { background: var(--again); color: #FFFFFF; border-color: var(--again); }
+
+.sm2-btn.good {
+  border-color: var(--good-border);
+  background: var(--good-soft);
+  color: var(--good);
+}
+.sm2-btn.good:hover { background: var(--good); color: #FFFFFF; border-color: var(--good); }
+
+.sm2-btn.easy {
+  border-color: var(--easy-border);
+  background: var(--easy-soft);
+  color: var(--easy);
+}
+.sm2-btn.easy:hover { background: var(--easy); color: #FFFFFF; border-color: var(--easy); }
+
+.sm2-btn:hover .kbd {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: transparent;
+  color: #FFFFFF;
+}
+
+/* Complete Card */
+.complete-card {
+  max-width: 560px;
+  margin: 12px auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 32px 24px;
+  text-align: center;
+  box-shadow: var(--shadow-md);
+}
+
+.complete-badge {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 12px;
+  border-radius: 16px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+}
+
+.complete-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.complete-sub {
+  font-size: 14px;
+  color: var(--ink-muted);
+  margin-bottom: 22px;
+}
+
+.complete-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.metric-box {
+  background: var(--surface-subtle);
+  padding: 12px 8px;
+  border-radius: var(--radius-sm);
+}
+
+.metric-val {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-lbl {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.complete-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn-outline {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.btn-outline:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.btn-danger-outline {
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--again-soft);
+  border: 1px solid var(--again-border);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--again);
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+  background: var(--again);
+  color: #FFFFFF;
+}
+
+.btn-danger-outline:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Quiz Mode */
+.quiz-box {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.quiz-prompt {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 26px 24px;
+  text-align: center;
+  box-shadow: var(--shadow-md);
+  margin-bottom: 16px;
+}
+
+.quiz-prompt-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.quiz-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.quiz-opt {
+  min-height: 58px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  text-align: start;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.quiz-opt:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.quiz-opt .opt-key {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.quiz-opt.correct {
+  background: var(--easy-soft);
+  border-color: var(--easy);
+  color: var(--easy);
+}
+
+.quiz-opt.correct .opt-key {
+  background: var(--easy);
+  color: #FFFFFF;
+}
+
+.quiz-opt.wrong {
+  background: var(--again-soft);
+  border-color: var(--again);
+  color: var(--again);
+  animation: shake 0.34s ease;
+}
+
+.quiz-opt.wrong .opt-key {
+  background: var(--again);
+  color: #FFFFFF;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* Match Elimination Mode */
+.match-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.match-tile {
+  min-height: 84px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.match-tile.type-term {
+  border-inline-start: 4px solid var(--primary);
+}
+
+.match-tile:hover:not(.matched) {
+  border-color: var(--primary);
+}
+
+.match-tile.selected {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+}
+
+.match-tile.wrong {
+  background: var(--again-soft);
+  border-color: var(--again);
+  color: var(--again);
+  animation: shake 0.32s ease;
+}
+
+.match-tile.matched {
+  opacity: 0;
+  transform: scale(0.86);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+/* Shortcuts Hint */
+.shortcuts-bar {
+  max-width: 640px;
+  margin: 26px auto 0;
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 540px;
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+  overflow: hidden;
+}
+
+.modal-wide {
+  max-width: 640px;
+}
+
+.modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.modal-close {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 10px;
+  color: var(--ink-muted);
+  font-size: 22px;
+  display: grid;
+  place-items: center;
+}
+
+.modal-close:hover {
+  background: var(--surface-subtle);
+  color: var(--ink);
+}
+
+.modal-body {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 150px;
+  gap: 10px;
+}
+
+.field-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  margin-bottom: 5px;
+  flex-wrap: wrap;
+}
+
+.text-input, .select-input, .textarea-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.textarea-input {
+  min-height: 140px;
+  resize: vertical;
+  line-height: 1.6;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+}
+
+.sample-fill-btn {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--primary-soft);
+  min-height: 30px;
+}
+
+.sample-fill-btn:hover {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+.parse-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-muted);
+  background: var(--surface-subtle);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  flex-wrap: wrap;
+}
+
+.modal-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.modal-footer-btns {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.import-label {
+  font-size: 13px;
+  color: var(--primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.quick-add-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quick-add-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+}
+
+.inline-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.text-link-btn {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.text-link-btn:hover {
+  background: var(--primary-soft);
+}
+
+.manage-card-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  max-height: 220px;
+  overflow-y: auto;
+  background: var(--surface);
+}
+
+.manage-card-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.manage-card-item:last-child {
+  border-bottom: 0;
+}
+
+.manage-card-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.manage-card-term {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.manage-card-meaning {
+  font-size: 13px;
+  color: var(--ink-secondary);
+  overflow-wrap: anywhere;
+}
+
+.manage-del-btn {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 8px;
+  color: var(--ink-muted);
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.manage-del-btn:hover {
+  background: var(--again-soft);
+  color: var(--again);
+}
+
+/* Help Dialog (webapp-kit standard) */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+}
+
+dialog::backdrop {
+  background: rgba(15, 23, 42, 0.42);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.dialog-head h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+#close {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--surface-subtle);
+  font-size: 22px;
+  display: grid;
+  place-items: center;
+}
+
+.help-section {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+
+.help-section:first-of-type {
+  border-top: 0;
+  padding-top: 4px;
+  margin-top: 4px;
+}
+
+.help-section h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.help-section p {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+}
+
+#update[hidden] { display: none }
+
+#update {
+  width: 100%;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  color: var(--primary);
+  font-weight: 600;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+#update:disabled {
+  opacity: 0.6;
+}
+
+#updateStatus:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+#offline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  margin: 10px 0 6px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-strong);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+
+#offline:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+#versions {
+  margin-block: 12px;
+  border-block: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--primary);
+}
+
+#versions[open] {
+  padding-bottom: 10px;
+}
+
+#versions p {
+  margin: 6px 0 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.current-version {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+#pastVersions {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+#pastVersions div {
+  flex: 1 0 6rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+#pastVersions time {
+  display: block;
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+#pastVersions span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 2 0 max-content;
+  max-width: 100%;
+}
+
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  min-width: 48px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#allVersions {
+  width: 100%;
+  margin-top: 6px;
+}
+
+dialog footer {
+  border-top: 1px solid var(--border);
+  margin-top: 14px;
+  padding-top: 12px;
+  font-size: 13px;
+  color: var(--ink-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+dialog footer p {
+  margin: 0;
+}
+
+dialog footer a {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 600;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+}
+
+dialog footer a:hover {
+  text-decoration: underline;
+}
+
+.other-apps-link {
+  border-top: 1px dashed var(--border);
+  padding-top: 10px;
+  margin-top: 4px;
+}
+
+dialog pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  background: var(--bg);
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: max(22px, env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #0F172A;
+  color: #FFFFFF;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  z-index: 80;
+  max-width: 92vw;
+  text-align: center;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Responsive (Mobile 390px target) */
+@media (max-width: 640px) {
+  .topbar-inner { gap: 6px; padding-block: 8px; }
+  .brand-icon { width: 28px; height: 28px; }
+  .brand-title { font-size: 15px; }
+  .meta-inline { font-size: 11px; }
+  .hide-sm { display: none; }
+  .icon-pill { padding: 0; }
+  #language { min-width: 82px; max-width: 106px; padding: 0 6px; font-size: 12px; }
+  .container { padding: 14px 14px 36px; }
+  .card-face { padding: 18px 16px; }
+  .flashcard { min-height: 290px; }
+  .sm2-grid { gap: 8px; }
+  .sm2-btn { padding: 10px 6px; }
+  .sm2-title { font-size: 14px; }
+  .quiz-options { grid-template-columns: 1fr; }
+  .match-grid { grid-template-columns: repeat(2, 1fr); gap: 9px; }
+  .match-tile { min-height: 74px; font-size: 13px; }
+  .field-row { grid-template-columns: 1fr; }
+  .quick-add-grid { grid-template-columns: 1fr; }
+  .shortcuts-bar { display: none; }
+}
+
+@media (max-width: 420px) {
+  .hide-xs { display: none; }
+  .deck-tools { width: 100%; justify-content: flex-start; }
+  .btn-create { flex: 1; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="14" height="14" rx="3"></rect>
+            <path d="M8 20h10a2 2 0 0 0 2-2V8"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <strong class="brand-title" data-text="appName">FlashDeck</strong>
+          <span class="meta-inline" dir="ltr"><span id="version">v001</span><span class="beta-tag"> · Beta</span> <span class="author-tag">by TaiOne</span></span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-pill" id="btnBackup" aria-label="Export JSON backup" title="Export JSON backup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span class="hide-sm" data-text="backupBtn">JSON Backup</span>
+        </button>
+        <select id="language" aria-label="Language"></select>
+        <button type="button" id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="deck-bar" aria-label="Deck selector">
+      <div class="deck-list" id="deckList" role="list"></div>
+      <div class="deck-tools">
+        <button type="button" class="btn-create" id="btnOpenCreate" data-text="createDeckBtn">+ Paste Deck</button>
+        <button type="button" class="btn-tool" id="btnManageDeck" aria-label="Manage deck" title="Manage deck">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+          <span class="hide-xs" data-text="manageBtn">Edit</span>
+        </button>
+        <button type="button" class="btn-tool" id="btnShareDeck" aria-label="Share deck link" title="Share deck link">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          <span class="hide-xs" data-text="shareBtn">Share</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="control-strip">
+      <div class="mode-tabs" role="tablist" aria-label="Study mode">
+        <button type="button" class="mode-tab active" data-mode="flashcard" role="tab" aria-selected="true" data-text="modeFlash">3D Cards</button>
+        <button type="button" class="mode-tab" data-mode="quiz" role="tab" aria-selected="false" data-text="modeQuiz">4-Choice</button>
+        <button type="button" class="mode-tab" data-mode="match" role="tab" aria-selected="false" data-text="modeMatch">Pair Match</button>
+      </div>
+      <div class="stats-row" id="statsRow" aria-live="polite"></div>
+    </section>
+
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <!-- Mode 1: 3D Flashcards + SM-2 -->
+    <section id="panelFlashcard" class="stage-panel active" aria-label="3D Flashcards">
+      <div id="flashcardWorkspace">
+        <div class="card-scene">
+          <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="Flip flashcard">
+            <div class="card-face front">
+              <div class="card-header">
+                <span class="card-tag" id="cardStatusTag">New</span>
+                <button type="button" class="speak-btn" id="btnSpeakFront" aria-label="Pronounce">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                  </svg>
+                  <span data-text="speakBtn">Speak</span>
+                </button>
+              </div>
+              <div class="card-body">
+                <div class="card-term" id="cardTerm" dir="auto">—</div>
+                <div class="card-phonetic" id="cardPhonetic" dir="auto"></div>
+              </div>
+              <div class="card-footer-hint">
+                <span data-text="flipHint">Tap card or press</span>
+                <kbd class="kbd">Space</kbd>
+                <span data-text="flipHint2">to flip</span>
+              </div>
+            </div>
+
+            <div class="card-face back">
+              <div class="card-header">
+                <span class="card-tag" id="cardBackTerm" dir="auto">—</span>
+                <button type="button" class="speak-btn" id="btnSpeakBack" aria-label="Pronounce">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                  </svg>
+                  <span data-text="speakBtn">Speak</span>
+                </button>
+              </div>
+              <div class="card-body">
+                <div class="card-meaning" id="cardMeaning" dir="auto">—</div>
+                <div class="card-example" id="cardExample" dir="auto"></div>
+              </div>
+              <div class="card-footer-hint" data-text="rateHint">Rate recall below to schedule with SM-2</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sm2-bar">
+          <div class="flip-cta-wrap" id="flipCtaWrap">
+            <button type="button" class="btn-primary-lg" id="btnFlipCard">
+              <span data-text="showAnswerBtn">Show Answer</span>
+              <kbd class="kbd kbd-on-primary">Space</kbd>
+            </button>
+          </div>
+          <div class="sm2-grid" id="sm2Grid" hidden>
+            <button type="button" class="sm2-btn again" data-grade="again">
+              <span class="sm2-title"><span data-text="gradeAgain">Again</span> <kbd class="kbd">1</kbd></span>
+              <span class="sm2-sub" id="sm2AgainHint">1 min</span>
+            </button>
+            <button type="button" class="sm2-btn good" data-grade="good">
+              <span class="sm2-title"><span data-text="gradeGood">Good</span> <kbd class="kbd">2</kbd></span>
+              <span class="sm2-sub" id="sm2GoodHint">1 day</span>
+            </button>
+            <button type="button" class="sm2-btn easy" data-grade="easy">
+              <span class="sm2-title"><span data-text="gradeEasy">Easy</span> <kbd class="kbd">3</kbd></span>
+              <span class="sm2-sub" id="sm2EasyHint">4 days</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="flashcardComplete" hidden></div>
+
+      <div class="shortcuts-bar">
+        <span><kbd class="kbd">Space</kbd> <span data-text="scFlip">Flip</span></span>
+        <span><kbd class="kbd">1</kbd> <kbd class="kbd">2</kbd> <kbd class="kbd">3</kbd> <span data-text="scRate">SM-2 Rate</span></span>
+        <span><kbd class="kbd">S</kbd> <span data-text="scSpeak">Pronounce</span></span>
+      </div>
+    </section>
+
+    <!-- Mode 2: 4-Choice Quiz -->
+    <section id="panelQuiz" class="stage-panel" aria-label="4-Choice Quiz">
+      <div class="quiz-box" id="quizWorkspace"></div>
+    </section>
+
+    <!-- Mode 3: Pair Match -->
+    <section id="panelMatch" class="stage-panel" aria-label="Pair Match">
+      <div id="matchWorkspace"></div>
+    </section>
+  </main>
+
+  <!-- Create Deck Modal -->
+  <div class="modal-backdrop" id="createModal" role="dialog" aria-modal="true" aria-labelledby="modalCreateTitle" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalCreateTitle" data-text="modalCreateTitle">Paste Text to Build a Deck</h2>
+        <button type="button" class="modal-close" id="btnCloseCreate" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-row">
+          <div>
+            <label class="field-label" for="inputDeckName" data-text="deckNameLabel">Deck name</label>
+            <input type="text" id="inputDeckName" class="text-input" maxlength="60" placeholder="e.g. Business Phrases">
+          </div>
+          <div>
+            <label class="field-label" for="inputDeckLang" data-text="deckLangLabel">Speech language</label>
+            <select id="inputDeckLang" class="select-input">
+              <option value="en-US">English (US)</option>
+              <option value="ja-JP">日本語 (JP)</option>
+              <option value="zh-TW">中文 (TW)</option>
+              <option value="ko-KR">한국어 (KR)</option>
+              <option value="fr-FR">Français (FR)</option>
+              <option value="de-DE">Deutsch (DE)</option>
+              <option value="es-ES">Español (ES)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <div class="field-label">
+            <span data-text="pasteLabel">One card per line (comma, Tab, or colon)</span>
+            <button type="button" class="sample-fill-btn" id="btnFillSample" data-text="fillSampleBtn">Fill sample</button>
+          </div>
+          <textarea id="inputBulkText" class="textarea-input" placeholder="ubiquitous, omnipresent&#10;pragmatic, practical&#10;resilient, able to recover quickly"></textarea>
+        </div>
+
+        <div class="parse-preview">
+          <span id="parseCountText">0 valid cards detected</span>
+          <span data-text="formatTip">Front, Back (optional , Example)</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <label class="import-label" for="inputImportJson">
+          <span data-text="importJsonLink">Restore from JSON backup</span>
+          <input type="file" id="inputImportJson" accept=".json,application/json" hidden>
+        </label>
+        <div class="modal-footer-btns">
+          <button type="button" class="btn-outline" id="btnCancelCreate" data-text="cancelBtn">Cancel</button>
+          <button type="button" class="btn-primary-sm" id="btnConfirmCreate" data-text="createNowBtn">Create &amp; Study</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage / Edit Deck Modal -->
+  <div class="modal-backdrop" id="manageModal" role="dialog" aria-modal="true" aria-labelledby="modalManageTitle" hidden>
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalManageTitle" data-text="modalManageTitle">Manage Deck</h2>
+        <button type="button" class="modal-close" id="btnCloseManage" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-row">
+          <div>
+            <label class="field-label" for="manageDeckName" data-text="deckNameLabel">Deck name</label>
+            <input type="text" id="manageDeckName" class="text-input" maxlength="60">
+          </div>
+          <div>
+            <label class="field-label" for="manageDeckLang" data-text="deckLangLabel">Speech language</label>
+            <select id="manageDeckLang" class="select-input">
+              <option value="en-US">English (US)</option>
+              <option value="ja-JP">日本語 (JP)</option>
+              <option value="zh-TW">中文 (TW)</option>
+              <option value="ko-KR">한국어 (KR)</option>
+              <option value="fr-FR">Français (FR)</option>
+              <option value="de-DE">Deutsch (DE)</option>
+              <option value="es-ES">Español (ES)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="quick-add-box">
+          <div class="field-label" data-text="addCardTitle">Add a card to this deck</div>
+          <div class="quick-add-grid">
+            <input type="text" id="addCardTerm" class="text-input" maxlength="120" placeholder="Front / Term">
+            <input type="text" id="addCardMeaning" class="text-input" maxlength="160" placeholder="Back / Meaning">
+            <button type="button" class="btn-primary-sm" id="btnAddCard" data-text="addCardBtn">Add</button>
+          </div>
+          <input type="text" id="addCardExample" class="text-input" maxlength="240" placeholder="Optional example or note">
+        </div>
+
+        <div class="card-list-wrap">
+          <div class="field-label">
+            <span id="manageCardsCount">0 cards</span>
+            <div class="inline-actions">
+              <button type="button" class="text-link-btn" id="btnResetProgress" data-text="resetProgressBtn">Reset progress</button>
+              <button type="button" class="text-link-btn" id="btnRestoreSamples" data-text="restoreSamplesBtn">Restore defaults</button>
+            </div>
+          </div>
+          <ul class="manage-card-list" id="manageCardList"></ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-danger-outline" id="btnDeleteDeck" data-text="deleteDeckBtn">Delete deck</button>
+        <div class="modal-footer-btns">
+          <button type="button" class="btn-outline" id="btnCloseManageFoot" data-text="close">Close</button>
+          <button type="button" class="btn-primary-sm" id="btnSaveDeckMeta" data-text="saveDeckBtn">Save changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help Dialog (webapp-kit standard) -->
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="help-section">
+      <h3 data-text="helpQuickTitle">Quick guide</h3>
+      <p data-text="helpQuickBody"></p>
+      <p data-text="helpModesBody"></p>
+      <p data-text="helpDataBody"></p>
+    </div>
+
+    <div class="help-section">
+      <h3 data-text="helpKeysTitle">Keyboard shortcuts</h3>
+      <p data-text="helpKeysBody"></p>
+    </div>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      <a class="other-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" id="otherAppsLink" data-text="otherApps">Explore more apps by TaiOne ↗</a>
+    </footer>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// 18-language base labels from webapp-kit (all locales keep identical keys).
+const messages = {
+  "en": {
+    "name": "English",
+    "appName": "FlashDeck",
+    "otherApps": "Explore more apps by TaiOne ↗",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "appName": "FlashDeck 記憶閃卡盒",
+    "otherApps": "查看 TaiOne 的其他應用程式 ↗",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "appName": "FlashDeck 记忆闪卡盒",
+    "otherApps": "查看 TaiOne 的其他应用 ↗",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "正在检查…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。"
+  },
+  "ja": {
+    "name": "日本語",
+    "appName": "FlashDeck 単語カード",
+    "otherApps": "TaiOne の他のアプリを見る ↗",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+  },
+  "ko": {
+    "name": "한국어",
+    "appName": "FlashDeck 플래시카드",
+    "otherApps": "TaiOne의 다른 앱 보기 ↗",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다。",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+  },
+  "es": {
+    "name": "Español",
+    "appName": "FlashDeck Tarjetas",
+    "otherApps": "Ver más apps de TaiOne ↗",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+  },
+  "pt": {
+    "name": "Português",
+    "appName": "FlashDeck Cartões",
+    "otherApps": "Ver mais apps de TaiOne ↗",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+  },
+  "fr": {
+    "name": "Français",
+    "appName": "FlashDeck Fiches",
+    "otherApps": "Voir d’autres applis de TaiOne ↗",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+  },
+  "de": {
+    "name": "Deutsch",
+    "appName": "FlashDeck Karteikarten",
+    "otherApps": "Weitere Apps von TaiOne ansehen ↗",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+  },
+  "it": {
+    "name": "Italiano",
+    "appName": "FlashDeck Schede",
+    "otherApps": "Scopri altre app di TaiOne ↗",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+  },
+  "ru": {
+    "name": "Русский",
+    "appName": "FlashDeck Карточки",
+    "otherApps": "Другие приложения TaiOne ↗",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "appName": "FlashDeck Bilgi Kartı",
+    "otherApps": "TaiOne’ın diğer uygulamaları ↗",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+  },
+  "ar": {
+    "name": "العربية",
+    "appName": "FlashDeck بطاقات تعليمية",
+    "otherApps": "استكشف تطبيقات TaiOne الأخرى ↗",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "appName": "FlashDeck फ़्लैशकार्ड",
+    "otherApps": "TaiOne के अन्य ऐप देखें ↗",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "appName": "FlashDeck ফ্ল্যাশকার্ড",
+    "otherApps": "TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "appName": "FlashDeck Kartu Hafalan",
+    "otherApps": "Lihat aplikasi TaiOne lainnya ↗",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "appName": "FlashDeck Thẻ ghi nhớ",
+    "otherApps": "Xem thêm ứng dụng của TaiOne ↗",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+  },
+  "th": {
+    "name": "ไทย",
+    "appName": "FlashDeck บัตรคำศัพท์",
+    "otherApps": "ดูแอปอื่น ๆ ของ TaiOne ↗",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  }
+};
+
+// Beta-stage FlashDeck UI copy (full Traditional Chinese & English; other locales fall back to English).
+const appCopy = {
+  "en": {
+    "otherAppsLabel": "Explore more apps by TaiOne (opens in a new tab)",
+    "backupBtn": "JSON Backup",
+    "createDeckBtn": "+ Paste Deck",
+    "manageBtn": "Edit",
+    "shareBtn": "Share",
+    "modeFlash": "3D Cards",
+    "modeQuiz": "4-Choice",
+    "modeMatch": "Pair Match",
+    "speakBtn": "Speak",
+    "flipHint": "Tap card or press",
+    "flipHint2": "to flip",
+    "rateHint": "Rate recall below to schedule with SM-2",
+    "showAnswerBtn": "Show Answer",
+    "gradeAgain": "Again",
+    "gradeGood": "Good",
+    "gradeEasy": "Easy",
+    "intAgain": "1 min",
+    "intGood": "1 day",
+    "intEasy": "4 days",
+    "intDays": "days",
+    "scFlip": "Flip",
+    "scRate": "SM-2 Rate",
+    "scSpeak": "Pronounce",
+    "statusNew": "New",
+    "statusAgain": "Relearning",
+    "statusMastered": "Mastered",
+    "statusReview": "Review",
+    "masteredStat": "Mastered",
+    "remainingStat": "Left",
+    "comboStat": "Combo",
+    "accStat": "Acc",
+    "pairsLeft": "Pairs left",
+    "sessionDoneTitle": "Deck session complete!",
+    "sessionDoneSub": "Your SM-2 memory intervals are saved locally. Ready for a quick quiz?",
+    "reviewedLbl": "Reviewed",
+    "easyLbl": "Easy recall",
+    "masteryLbl": "Mastery",
+    "reviewAgainBtn": "Study again",
+    "goQuizBtn": "Take 4-choice quiz",
+    "quizDoneTitle": "Quiz finished!",
+    "quizDoneSub": "Unlimited free practice — switch back to flashcards anytime.",
+    "scoreLbl": "Score",
+    "maxComboLbl": "Max combo",
+    "accuracyLbl": "Accuracy",
+    "retryQuizBtn": "Retry quiz",
+    "backFlashBtn": "Back to cards",
+    "matchDoneTitle": "Board cleared!",
+    "matchDoneSub": "Sharp recall! Your word-meaning reflexes are locked in.",
+    "timeSpentLbl": "Time",
+    "pairsLbl": "Pairs",
+    "mistakesLbl": "Mistakes",
+    "playMatchAgain": "Play again",
+    "modalCreateTitle": "Paste text to build a deck",
+    "deckNameLabel": "Deck name",
+    "deckLangLabel": "Speech language",
+    "pasteLabel": "One card per line (comma, Tab, or colon)",
+    "fillSampleBtn": "Fill sample",
+    "formatTip": "Front, Back (optional , Example)",
+    "importJsonLink": "Restore from JSON backup",
+    "cancelBtn": "Cancel",
+    "createNowBtn": "Create & study",
+    "modalManageTitle": "Manage deck",
+    "addCardTitle": "Add a card to this deck",
+    "addCardBtn": "Add",
+    "resetProgressBtn": "Reset progress",
+    "restoreSamplesBtn": "Restore defaults",
+    "deleteDeckBtn": "Delete deck",
+    "saveDeckBtn": "Save changes",
+    "quizPromptHint": "Choose the correct meaning",
+    "defaultNewDeck": "My custom deck",
+    "helpQuickTitle": "Quick guide",
+    "helpQuickBody": "FlashDeck is a paywall-free, ad-free flashcard box that runs 100% in your browser. Start right away with two preloaded decks or paste any list of terms to build a deck in seconds.",
+    "helpModesBody": "Switch freely between 3D Flashcards (with simplified SM-2 scheduling: Again / Good / Easy), 4-Choice Quiz (combo & accuracy tracking), and Pair Match (timed elimination game). Click Edit to add, remove, or reset cards.",
+    "helpDataBody": "All decks and progress stay on your device. Use JSON Backup in the header to save a copy (recommended on iOS Safari), and Share to copy a zero-backend link that classmates can open to import the deck instantly.",
+    "helpKeysTitle": "Keyboard shortcuts",
+    "helpKeysBody": "3D Cards: Space flips the card, 1 / 2 / 3 rates recall after flipping, and S reads the term aloud. 4-Choice Quiz: press 1–4 or A–D to answer.",
+    "helpUpdateTitle": "Updates & offline",
+    "deckNamePh": "e.g. Business Phrases",
+    "bulkPh": "ubiquitous, omnipresent\npragmatic, practical\nresilient, able to recover quickly",
+    "addTermPh": "Front / Term",
+    "addMeaningPh": "Back / Meaning",
+    "addExamplePh": "Optional example or note",
+    "toastBackup": "FlashDeck JSON backup downloaded",
+    "toastShareCopied": "Share link copied! Open it anywhere to import this deck",
+    "toastShareError": "Could not copy share link — please copy it manually",
+    "toastShareInvalid": "Shared deck link could not be read",
+    "toastCreated": "Created “{name}” ({n} cards)",
+    "toastShareImport": "Imported shared deck “{name}” ({n} cards)",
+    "toastImported": "Restored JSON backup ({n} decks)",
+    "toastImportError": "Invalid JSON backup file",
+    "toastNeedCards": "Paste at least 2 valid “Front, Back” lines",
+    "toastNoSpeech": "Speech synthesis is unavailable in this browser",
+    "toastSavedMeta": "Deck details saved",
+    "toastCardAdded": "Card added",
+    "toastCardFields": "Enter both front and back text",
+    "toastProgressReset": "Study progress reset for this deck",
+    "toastSamplesRestored": "Preloaded sample decks restored",
+    "toastDeckDeleted": "Deck deleted",
+    "toastKeepOneDeck": "Keep at least one deck",
+    "toastKeepOneCard": "A deck needs at least one card",
+    "confirmDeleteDeck": "Delete “{name}” and all its cards?",
+    "detectedCards": "{n} valid cards detected",
+    "cardsCount": "{n} cards",
+    "distractorFallbackA": "Unrelated concept",
+    "distractorFallbackB": "Opposite meaning",
+    "distractorFallbackC": "Different context",
+    "promptShareFallback": "Copy this deck share link:"
+  },
+  "zh-TW": {
+    "otherAppsLabel": "查看 TaiOne 的其他應用程式（另開分頁）",
+    "backupBtn": "JSON 備份",
+    "createDeckBtn": "＋ 貼上文字建牌組",
+    "manageBtn": "編輯",
+    "shareBtn": "分享",
+    "modeFlash": "3D 翻卡",
+    "modeQuiz": "四選一",
+    "modeMatch": "配對消消樂",
+    "speakBtn": "朗讀",
+    "flipHint": "點擊卡片或按",
+    "flipHint2": "翻面看答案",
+    "rateHint": "依記憶程度點選下方 SM-2 排程",
+    "showAnswerBtn": "翻開看答案",
+    "gradeAgain": "忘記",
+    "gradeGood": "模糊",
+    "gradeEasy": "熟練",
+    "intAgain": "1 分鐘後",
+    "intGood": "1 天後",
+    "intEasy": "4 天後",
+    "intDays": "天後",
+    "scFlip": "翻面",
+    "scRate": "SM-2 評分",
+    "scSpeak": "語音朗讀",
+    "statusNew": "新卡片",
+    "statusAgain": "加強複習",
+    "statusMastered": "已熟練",
+    "statusReview": "複習中",
+    "masteredStat": "已熟練",
+    "remainingStat": "剩餘",
+    "comboStat": "連擊",
+    "accStat": "正確率",
+    "pairsLeft": "剩餘配對",
+    "sessionDoneTitle": "本輪刷卡完成！",
+    "sessionDoneSub": "SM-2 記憶排程已自動保存在本機，趁熱挑戰四選一測驗吧。",
+    "reviewedLbl": "本輪複習",
+    "easyLbl": "秒答熟練",
+    "masteryLbl": "牌組熟練度",
+    "reviewAgainBtn": "再刷一輪",
+    "goQuizBtn": "挑戰四選一測驗",
+    "quizDoneTitle": "測驗完成！",
+    "quizDoneSub": "零付費牆無限刷題，錯題隨時回到翻卡複習。",
+    "scoreLbl": "答對題數",
+    "maxComboLbl": "最高連擊",
+    "accuracyLbl": "正確率",
+    "retryQuizBtn": "再測一次",
+    "backFlashBtn": "回 3D 翻卡",
+    "matchDoneTitle": "全部消除通關！",
+    "matchDoneSub": "眼明手快！這副牌組的字義連結已經很穩固了。",
+    "timeSpentLbl": "通關耗時",
+    "pairsLbl": "配對數",
+    "mistakesLbl": "失誤次數",
+    "playMatchAgain": "再玩一局",
+    "modalCreateTitle": "3 秒貼上文字建新牌組",
+    "deckNameLabel": "牌組名稱",
+    "deckLangLabel": "朗讀語系",
+    "pasteLabel": "每行一張卡（支援逗號、Tab 或冒號分隔）",
+    "fillSampleBtn": "填入範例",
+    "formatTip": "格式：正面, 背面（可選 , 例句）",
+    "importJsonLink": "或從 JSON 備份還原",
+    "cancelBtn": "取消",
+    "createNowBtn": "立即建立並開刷",
+    "modalManageTitle": "編輯與管理牌組",
+    "addCardTitle": "新增一張卡片到此牌組",
+    "addCardBtn": "新增",
+    "resetProgressBtn": "重設進度",
+    "restoreSamplesBtn": "恢復示範牌組",
+    "deleteDeckBtn": "刪除牌組",
+    "saveDeckBtn": "儲存變更",
+    "quizPromptHint": "選出正確的意思",
+    "defaultNewDeck": "我的自建牌組",
+    "helpQuickTitle": "快速上手",
+    "helpQuickBody": "FlashDeck 是免註冊、零廣告、無付費牆的純前端記憶閃卡盒。開箱預載 2 副精選牌組，也可貼上多行文字 3 秒建新牌組。",
+    "helpModesBody": "無限制一鍵切換「3D 翻卡」（簡化版 SM-2 三鍵排程：忘記／模糊／熟練）、「四選一測驗」（即時連擊與正確率）與「配對消消樂」（計時消除）。點「編輯」可增刪單張卡片或重設學習進度。",
+    "helpDataBody": "所有牌組與進度都只存在這台裝置上。建議定期按頂部「JSON 備份」留存副本（特別是 iOS Safari）；點「分享」會產生免後端的連結，同學點開就能直接匯入整副牌組。",
+    "helpKeysTitle": "鍵盤快捷鍵",
+    "helpKeysBody": "3D 翻卡：Space 翻面，翻面後按 1 / 2 / 3 進行 SM-2 評分，S 朗讀發音。四選一測驗：可按 1–4 或 A–D 快速作答。",
+    "helpUpdateTitle": "更新與離線使用",
+    "deckNamePh": "例如：商務英文常用片語",
+    "bulkPh": "ubiquitous, 無所不在的\npragmatic, 務實的\nresilient, 有韌性的",
+    "addTermPh": "正面／單字或問題",
+    "addMeaningPh": "背面／解釋或答案",
+    "addExamplePh": "選填例句或補充說明",
+    "toastBackup": "已下載 FlashDeck JSON 備份檔",
+    "toastShareCopied": "已複製分享連結！同學點開即可直接匯入這副牌組",
+    "toastShareError": "無法自動複製，請手動複製連結",
+    "toastShareInvalid": "無法解析分享連結中的牌組資料",
+    "toastCreated": "已建立「{name}」（{n} 張卡）",
+    "toastShareImport": "已從分享連結匯入「{name}」（{n} 張卡）",
+    "toastImported": "已還原 JSON 備份（共 {n} 副牌組）",
+    "toastImportError": "JSON 備份格式無法解析",
+    "toastNeedCards": "請至少貼上 2 行「正面, 背面」格式文字",
+    "toastNoSpeech": "此瀏覽器不支援語音朗讀，已切換靜音模式",
+    "toastSavedMeta": "已更新牌組設定",
+    "toastCardAdded": "已新增卡片",
+    "toastCardFields": "請同時填寫正面與背面內容",
+    "toastProgressReset": "已重設此牌組的學習進度",
+    "toastSamplesRestored": "已恢復預載示範牌組",
+    "toastDeckDeleted": "已刪除牌組",
+    "toastKeepOneDeck": "至少須保留 1 副牌組",
+    "toastKeepOneCard": "每副牌組至少須保留 1 張卡片",
+    "confirmDeleteDeck": "確定要刪除「{name}」及其所有卡片嗎？",
+    "detectedCards": "偵測到 {n} 張有效卡片",
+    "cardsCount": "共 {n} 張卡",
+    "distractorFallbackA": "暫無其他干擾項 A",
+    "distractorFallbackB": "暫無其他干擾項 B",
+    "distractorFallbackC": "暫無其他干擾項 C",
+    "promptShareFallback": "請複製此牌組分享連結："
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+(() => {
+  const LANG_KEY = 'flash-deck.language';
+  const STATE_KEY = 'flash-deck.state';
+  const MAX_IMPORT_CARDS = 200;
+  const MAX_DECKS = 50;
+
+  const el = id => document.getElementById(id);
+  const languageSelect = el('language');
+  const helpDialog = el('helpDialog');
+
+  // --- Language detection (languages.md priority) ---
+  let langChoice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { langChoice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
+  let currentLang = langChoice || detectLanguage(navigator.languages, navigator.language);
+
+  function t(key, vars) {
+    const ui = (typeof appCopy !== 'undefined' && appCopy[currentLang]) || null;
+    const dict = messages[currentLang] || messages.en;
+    const enUi = typeof appCopy !== 'undefined' ? appCopy.en : {};
+    let out = (ui && Object.hasOwn(ui, key) ? ui[key] : null)
+      || (Object.hasOwn(dict, key) ? dict[key] : null)
+      || (Object.hasOwn(enUi, key) ? enUi[key] : null)
+      || messages.en[key]
+      || key;
+    if (vars && typeof out === 'string') {
+      for (const [k, v] of Object.entries(vars)) out = out.replaceAll('{' + k + '}', String(v));
+    }
+    return out;
+  }
+
+  // --- Default curated decks ---
+  function getDefaultDecks() {
+    return [
+      {
+        id: 'deck-toeic',
+        name: '多益/托福高頻單字',
+        nameEn: 'TOEIC / TOEFL High-Freq',
+        lang: 'en-US',
+        cards: [
+          { id: 't1', term: 'ubiquitous', phonetic: '/juːˈbɪk.wɪ.təs/ · adj.', meaning: '無所不在的、普遍存在的', meaningEn: 'present, appearing, or found everywhere', example: 'Smartphones have become ubiquitous in modern daily life.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
+          { id: 't2', term: 'mitigate', phonetic: '/ˈmɪt.ɪ.ɡeɪt/ · v.', meaning: '減輕、緩和（風險或傷害）', meaningEn: 'make less severe, serious, or painful', example: 'We implemented regular backups to mitigate data loss.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
+          { id: 't3', term: 'pragmatic', phonetic: '/præɡˈmæt.ɪk/ · adj.', meaning: '務實的、講求實效的', meaningEn: 'dealing with things sensibly and practically', example: 'She took a pragmatic approach to solving the budget issue.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
+          { id: 't4', term: 'unprecedented', phonetic: '/ʌnˈpres.ɪ.den.tɪd/ · adj.', meaning: '史無前例的、空前的', meaningEn: 'never done or known before', example: 'The launch achieved unprecedented demand within hours.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
+          { id: 't5', term: 'streamline', phonetic: '/ˈstriːm.laɪn/ · v.', meaning: '精簡、優化流程', meaningEn: 'make a process more efficient and simpler', example: 'The new tool helps teams streamline weekly reporting.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
+          { id: 't6', term: 'resilient', phonetic: '/rɪˈzɪl.jənt/ · adj.', meaning: '有韌性的、能迅速復原的', meaningEn: 'able to recover quickly from difficulties', example: 'A resilient supply chain adapts quickly to disruptions.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
+          { id: 't7', term: 'discrepancy', phonetic: '/dɪˈskrep.ən.si/ · n.', meaning: '差異、出入、不一致', meaningEn: 'a lack of compatibility or similarity', example: 'Accounting flagged a minor discrepancy in the invoice.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
+          { id: 't8', term: 'feasible', phonetic: '/ˈfiː.zə.bəl/ · adj.', meaning: '可行的、切實可行的', meaningEn: 'possible and practical to do easily', example: 'Shipping the first version in two weeks is feasible.', ef: 2.5, interval: 0, reps: 0, status: 'new' }
+        ]
+      },
+      {
+        id: 'deck-jp',
+        name: '日本旅遊必背短句',
+        nameEn: 'Japan Travel Phrases',
+        lang: 'ja-JP',
+        cards: [
+          { id: 'j1', term: 'すみません、メニューをください', phonetic: 'Sumimasen, menyū o kudasai', meaning: '不好意思，請給我菜單', meaningEn: 'Excuse me, may I see the menu?', example: 'Useful when seated at a restaurant.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
+          { id: 'j2', term: 'お会計をお願いします', phonetic: 'Okaikei o onegaishimasu', meaning: '麻煩請幫我結帳', meaningEn: 'Check, please.', example: 'Say this when ready to pay after dining.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
+          { id: 'j3', term: 'クレジットカードは使えますか？', phonetic: 'Kurejitto kādo wa tsukaemasu ka?', meaning: '請問可以刷信用卡嗎？', meaningEn: 'Do you accept credit cards?', example: 'Confirm payment method before checkout.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
+          { id: 'j4', term: 'おすすめは何ですか？', phonetic: 'Osusume wa nan desu ka?', meaning: '請問有什麼推薦的嗎？', meaningEn: 'What do you recommend?', example: 'Great for izakayas and ramen shops.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
+          { id: 'j5', term: '免税はできますか？', phonetic: 'Menzei wa dekimasu ka?', meaning: '請問可以辦理退稅嗎？', meaningEn: 'Is tax-free shopping available?', example: 'Handy at drugstores and department stores.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
+          { id: 'j6', term: '駅はどこですか？', phonetic: 'Eki wa doko desu ka?', meaning: '請問車站在哪裡？', meaningEn: 'Where is the station?', example: 'Add “sumimasen” in front when asking directions.', ef: 2.5, interval: 0, reps: 0, status: 'new' }
+        ]
+      }
+    ];
+  }
+
+  // --- Runtime state ---
+  const state = {
+    activeDeckId: 'deck-toeic',
+    mode: 'flashcard',
+    decks: getDefaultDecks()
+  };
+
+  let flashSession = { queue: [], totalInitial: 0, reviewedCount: 0, easyCount: 0, isFlipped: false };
+  let quizSession = { questions: [], index: 0, score: 0, combo: 0, maxCombo: 0, answered: false, nextTimer: null };
+  let matchSession = { tiles: [], totalPairs: 0, selected: null, matchedIds: new Set(), mistakes: 0, startTime: 0, elapsedSec: 0, locked: false, timerId: null };
+  let toastTimer = null;
+
+  // Exposed for site.js manual update guard
+  window.flashDeckIsBusy = () => {
+    const createOpen = !el('createModal').hidden;
+    const manageOpen = !el('manageModal').hidden;
+    const quizActive = state.mode === 'quiz' && quizSession.index > 0 && quizSession.index < quizSession.questions.length;
+    const matchActive = state.mode === 'match' && matchSession.matchedIds.size > 0 && matchSession.matchedIds.size < matchSession.totalPairs;
+    return createOpen || manageOpen || quizActive || matchActive;
+  };
+
+  // --- Helpers ---
+  function showToast(msg) {
+    const node = el('toast');
+    node.textContent = msg;
+    node.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => node.classList.remove('show'), 2900);
+  }
+
+  function sanitizeText(val, maxLen) {
+    return typeof val === 'string' ? val.trim().slice(0, maxLen) : '';
+  }
+
+  function sanitizeDeck(raw, fallbackId) {
+    if (!raw || typeof raw !== 'object') return null;
+    const name = sanitizeText(raw.name, 60);
+    if (!name || !Array.isArray(raw.cards)) return null;
+    const allowedLangs = ['en-US', 'ja-JP', 'zh-TW', 'ko-KR', 'fr-FR', 'de-DE', 'es-ES'];
+    const lang = allowedLangs.includes(raw.lang) ? raw.lang : 'en-US';
+    const deckId = sanitizeText(raw.id, 64) || fallbackId || ('deck-' + Date.now());
+    const cards = [];
+    for (let i = 0; i < Math.min(raw.cards.length, MAX_IMPORT_CARDS); i++) {
+      const c = raw.cards[i];
+      if (!c || typeof c !== 'object') continue;
+      const term = sanitizeText(c.term, 140);
+      const meaning = sanitizeText(c.meaning, 200);
+      if (!term || !meaning) continue;
+      cards.push({
+        id: sanitizeText(c.id, 64) || (deckId + '-c' + i),
+        term,
+        phonetic: sanitizeText(c.phonetic, 120),
+        meaning,
+        meaningEn: sanitizeText(c.meaningEn, 200),
+        example: sanitizeText(c.example, 260),
+        ef: typeof c.ef === 'number' && Number.isFinite(c.ef) ? Math.min(3.0, Math.max(1.3, c.ef)) : 2.5,
+        interval: typeof c.interval === 'number' && Number.isFinite(c.interval) && c.interval >= 0 ? Math.round(c.interval) : 0,
+        reps: typeof c.reps === 'number' && Number.isFinite(c.reps) && c.reps >= 0 ? Math.round(c.reps) : 0,
+        status: ['new', 'again', 'good', 'mastered'].includes(c.status) ? c.status : 'new'
+      });
+    }
+    if (cards.length === 0) return null;
+    return {
+      id: deckId,
+      name,
+      nameEn: sanitizeText(raw.nameEn, 60),
+      lang,
+      cards
+    };
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STATE_KEY, JSON.stringify({
+        activeDeckId: state.activeDeckId,
+        decks: state.decks
+      }));
+    } catch {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STATE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.decks)) return;
+      const cleanDecks = parsed.decks.slice(0, MAX_DECKS).map((d, i) => sanitizeDeck(d, 'saved-' + i)).filter(Boolean);
+      if (cleanDecks.length > 0) {
+        state.decks = cleanDecks;
+        state.activeDeckId = cleanDecks.some(d => d.id === parsed.activeDeckId) ? parsed.activeDeckId : cleanDecks[0].id;
+      }
+    } catch {}
+  }
+
+  function getActiveDeck() {
+    return state.decks.find(d => d.id === state.activeDeckId) || state.decks[0];
+  }
+
+  function getDeckDisplayName(deck) {
+    if (currentLang !== 'zh-TW' && currentLang !== 'zh-CN' && deck.nameEn) return deck.nameEn;
+    return deck.name;
+  }
+
+  function getCardMeaning(card) {
+    if (currentLang !== 'zh-TW' && currentLang !== 'zh-CN' && card.meaningEn) return card.meaningEn;
+    return card.meaning;
+  }
+
+  function shuffle(arr) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
+  }
+
+  function makeNode(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  // --- Zero-backend URL Hash deck sharing ---
+  function encodeDeckToHash(deck) {
+    const payload = {
+      n: deck.name,
+      e: deck.nameEn || '',
+      l: deck.lang || 'en-US',
+      c: deck.cards.slice(0, MAX_IMPORT_CARDS).map(c => [c.term, c.meaning, c.example || '', c.phonetic || '', c.meaningEn || ''])
+    };
+    const bytes = new TextEncoder().encode(JSON.stringify(payload));
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return '#deck=' + encodeURIComponent(btoa(bin));
+  }
+
+  function checkSharedHash() {
+    const hash = location.hash || '';
+    if (!hash.startsWith('#deck=')) return;
+    try {
+      const b64 = decodeURIComponent(hash.slice(6));
+      if (b64.length > 60000) throw Error('payload-too-large');
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const payload = JSON.parse(new TextDecoder().decode(bytes));
+      if (!payload || !payload.n || !Array.isArray(payload.c)) throw Error('invalid');
+      const newId = 'shared-' + Date.now();
+      const rawDeck = {
+        id: newId,
+        name: payload.n,
+        nameEn: payload.e || '',
+        lang: payload.l || 'en-US',
+        cards: payload.c.map((row, idx) => ({
+          id: newId + '-' + idx,
+          term: Array.isArray(row) ? row[0] : '',
+          meaning: Array.isArray(row) ? row[1] : '',
+          example: Array.isArray(row) ? row[2] : '',
+          phonetic: Array.isArray(row) ? row[3] : '',
+          meaningEn: Array.isArray(row) ? row[4] : ''
+        }))
+      };
+      const clean = sanitizeDeck(rawDeck, newId);
+      if (!clean) throw Error('empty');
+      state.decks.push(clean);
+      state.activeDeckId = clean.id;
+      saveState();
+      history.replaceState(null, '', location.pathname + location.search);
+      setTimeout(() => showToast(t('toastShareImport', { name: clean.name, n: clean.cards.length })), 260);
+    } catch {
+      history.replaceState(null, '', location.pathname + location.search);
+      setTimeout(() => showToast(t('toastShareInvalid')), 260);
+    }
+  }
+
+  // --- Web Speech API ---
+  function speakText(text, lang, btnEl) {
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+      showToast(t('toastNoSpeech'));
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = lang || 'en-US';
+      utter.rate = lang === 'ja-JP' ? 0.92 : 0.96;
+      if (btnEl) {
+        btnEl.classList.add('speaking');
+        const clear = () => btnEl.classList.remove('speaking');
+        utter.onend = clear;
+        utter.onerror = clear;
+      }
+      window.speechSynthesis.speak(utter);
+    } catch {
+      if (btnEl) btnEl.classList.remove('speaking');
+      showToast(t('toastNoSpeech'));
+    }
+  }
+
+  // --- Translation ---
+  function translate() {
+    currentLang = langChoice || detectLanguage(navigator.languages, navigator.language);
+    const dict = messages[currentLang] || messages.en;
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+    document.title = t('appName');
+    const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (appleTitle) appleTitle.setAttribute('content', t('appName'));
+
+    languageSelect.options[0].textContent = dict.auto;
+    languageSelect.value = langChoice || 'auto';
+    el('language').setAttribute('aria-label', dict.language);
+    el('help').setAttribute('aria-label', dict.help);
+    el('close').setAttribute('aria-label', dict.close);
+    el('btnCloseCreate').setAttribute('aria-label', dict.close);
+    el('btnCloseManage').setAttribute('aria-label', dict.close);
+    el('btnBackup').setAttribute('aria-label', t('backupBtn'));
+    el('btnBackup').title = t('backupBtn');
+    el('btnManageDeck').setAttribute('aria-label', t('manageBtn'));
+    el('btnManageDeck').title = t('manageBtn');
+    el('btnShareDeck').setAttribute('aria-label', t('shareBtn'));
+    el('btnShareDeck').title = t('shareBtn');
+    el('btnSpeakFront').setAttribute('aria-label', t('speakBtn'));
+    el('btnSpeakBack').setAttribute('aria-label', t('speakBtn'));
+    const otherLink = el('otherAppsLink');
+    if (otherLink) otherLink.setAttribute('aria-label', t('otherAppsLabel'));
+
+    el('inputDeckName').placeholder = t('deckNamePh');
+    el('inputBulkText').placeholder = t('bulkPh');
+    el('addCardTerm').placeholder = t('addTermPh');
+    el('addCardMeaning').placeholder = t('addMeaningPh');
+    el('addCardExample').placeholder = t('addExamplePh');
+
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (key === 'browserUpdates' && typeof installedMode !== 'undefined' && installedMode) {
+        node.textContent = dict.updates;
+      } else {
+        node.textContent = t(key);
+      }
+    }
+
+    renderDeckList();
+    renderCurrentMode();
+    if (!el('createModal').hidden) updateParsePreview();
+    if (!el('manageModal').hidden) renderManageModalList();
+  }
+
+  // --- Deck bar ---
+  function renderDeckList() {
+    const list = el('deckList');
+    list.replaceChildren();
+    for (const deck of state.decks) {
+      const btn = makeNode('button', 'deck-chip' + (deck.id === state.activeDeckId ? ' active' : ''));
+      btn.type = 'button';
+      btn.setAttribute('role', 'listitem');
+      btn.setAttribute('aria-pressed', String(deck.id === state.activeDeckId));
+      const label = makeNode('span', '', getDeckDisplayName(deck));
+      const count = makeNode('span', 'deck-count', String(deck.cards.length));
+      btn.append(label, count);
+      btn.addEventListener('click', () => {
+        if (state.activeDeckId === deck.id) return;
+        state.activeDeckId = deck.id;
+        saveState();
+        initActiveMode();
+        renderDeckList();
+      });
+      list.appendChild(btn);
+    }
+  }
+
+  function clearStatsAndAppend(items) {
+    const row = el('statsRow');
+    row.replaceChildren();
+    for (const item of items) {
+      const pill = makeNode('span', 'stat-pill' + (item.cls ? ' ' + item.cls : ''), item.text);
+      row.appendChild(pill);
+    }
+  }
+
+  // --- Mode 1: 3D Flashcards + SM-2 ---
+  function computeNextInterval(card, grade) {
+    let ef = card.ef || 2.5;
+    let reps = card.reps || 0;
+    let interval = card.interval || 0;
+    if (grade === 'again') {
+      reps = 0;
+      interval = 0;
+      ef = Math.max(1.3, ef - 0.2);
+    } else if (grade === 'good') {
+      reps += 1;
+      interval = reps === 1 ? 1 : reps === 2 ? 3 : Math.round(Math.max(1, interval) * ef);
+    } else if (grade === 'easy') {
+      reps += 1;
+      ef = Math.min(3.0, ef + 0.15);
+      interval = reps === 1 ? 4 : Math.round(Math.max(2, interval) * ef * 1.3);
+    }
+    return { ef, reps, interval };
+  }
+
+  function initFlashcardSession() {
+    const deck = getActiveDeck();
+    flashSession = {
+      queue: deck.cards.map(c => c.id),
+      totalInitial: deck.cards.length,
+      reviewedCount: 0,
+      easyCount: 0,
+      isFlipped: false
+    };
+    renderFlashcard();
+  }
+
+  function renderCompleteCard(container, badgeText, title, sub, metrics, actions) {
+    container.replaceChildren();
+    const card = makeNode('div', 'complete-card');
+    card.appendChild(makeNode('div', 'complete-badge', badgeText));
+    card.appendChild(makeNode('div', 'complete-title', title));
+    card.appendChild(makeNode('div', 'complete-sub', sub));
+    const grid = makeNode('div', 'complete-metrics');
+    for (const m of metrics) {
+      const box = makeNode('div', 'metric-box');
+      box.appendChild(makeNode('div', 'metric-val', m.val));
+      box.appendChild(makeNode('div', 'metric-lbl', m.lbl));
+      grid.appendChild(box);
+    }
+    card.appendChild(grid);
+    const act = makeNode('div', 'complete-actions');
+    for (const a of actions) {
+      const btn = makeNode('button', a.cls, a.label);
+      btn.type = 'button';
+      if (a.id) btn.id = a.id;
+      btn.addEventListener('click', a.onClick);
+      act.appendChild(btn);
+    }
+    card.appendChild(act);
+    container.appendChild(card);
+  }
+
+  function renderFlashcard() {
+    const deck = getActiveDeck();
+    const masteredCount = deck.cards.filter(c => c.status === 'mastered').length;
+    const remaining = flashSession.queue.length;
+    const done = Math.max(0, flashSession.totalInitial - remaining);
+    const pct = flashSession.totalInitial ? Math.round((done / flashSession.totalInitial) * 100) : 100;
+    el('progressFill').style.width = pct + '%';
+
+    clearStatsAndAppend([
+      { text: t('remainingStat') + ' ' + remaining + ' / ' + flashSession.totalInitial },
+      { cls: 'mastered', text: '✓ ' + t('masteredStat') + ' ' + masteredCount + '/' + deck.cards.length }
+    ]);
+
+    if (remaining === 0) {
+      el('flashcardWorkspace').hidden = true;
+      const doneWrap = el('flashcardComplete');
+      doneWrap.hidden = false;
+      const masteryPct = Math.round((masteredCount / Math.max(1, deck.cards.length)) * 100);
+      renderCompleteCard(
+        doneWrap,
+        '✓',
+        t('sessionDoneTitle'),
+        t('sessionDoneSub'),
+        [
+          { val: String(flashSession.reviewedCount), lbl: t('reviewedLbl') },
+          { val: String(flashSession.easyCount), lbl: t('easyLbl') },
+          { val: masteryPct + '%', lbl: t('masteryLbl') }
+        ],
+        [
+          { cls: 'btn-outline', id: 'btnReviewAgain', label: t('reviewAgainBtn'), onClick: initFlashcardSession },
+          { cls: 'btn-primary-sm', id: 'btnGoQuiz', label: t('goQuizBtn'), onClick: () => switchMode('quiz') }
+        ]
+      );
+      return;
+    }
+
+    el('flashcardWorkspace').hidden = false;
+    el('flashcardComplete').hidden = true;
+
+    const card = deck.cards.find(c => c.id === flashSession.queue[0]) || deck.cards[0];
+    flashSession.isFlipped = false;
+    el('flashcard').classList.remove('flipped');
+    el('flipCtaWrap').hidden = false;
+    el('sm2Grid').hidden = true;
+
+    const tag = el('cardStatusTag');
+    tag.className = 'card-tag';
+    if (card.status === 'again') {
+      tag.classList.add('status-again');
+      tag.textContent = t('statusAgain');
+    } else if (card.status === 'mastered') {
+      tag.classList.add('status-mastered');
+      tag.textContent = t('statusMastered');
+    } else if (card.status === 'good') {
+      tag.classList.add('status-due');
+      tag.textContent = t('statusReview');
+    } else {
+      tag.textContent = t('statusNew');
+    }
+
+    el('cardTerm').textContent = card.term;
+    el('cardPhonetic').textContent = card.phonetic || '';
+    el('cardPhonetic').hidden = !card.phonetic;
+    el('cardBackTerm').textContent = card.term;
+    el('cardMeaning').textContent = getCardMeaning(card);
+    el('cardExample').textContent = card.example || '';
+    el('cardExample').hidden = !card.example;
+
+    const nextGood = computeNextInterval(card, 'good');
+    const nextEasy = computeNextInterval(card, 'easy');
+    el('sm2AgainHint').textContent = t('intAgain');
+    el('sm2GoodHint').textContent = nextGood.interval === 1 ? t('intGood') : nextGood.interval + ' ' + t('intDays');
+    el('sm2EasyHint').textContent = nextEasy.interval === 4 ? t('intEasy') : nextEasy.interval + ' ' + t('intDays');
+  }
+
+  function flipFlashcard() {
+    if (flashSession.queue.length === 0) return;
+    flashSession.isFlipped = !flashSession.isFlipped;
+    el('flashcard').classList.toggle('flipped', flashSession.isFlipped);
+    if (flashSession.isFlipped) {
+      el('flipCtaWrap').hidden = true;
+      el('sm2Grid').hidden = false;
+    }
+  }
+
+  function gradeCurrentCard(grade) {
+    if (flashSession.queue.length === 0) return;
+    const deck = getActiveDeck();
+    const cardId = flashSession.queue.shift();
+    const card = deck.cards.find(c => c.id === cardId);
+    if (!card) return;
+    const next = computeNextInterval(card, grade);
+    card.ef = next.ef;
+    card.reps = next.reps;
+    card.interval = next.interval;
+    flashSession.reviewedCount += 1;
+
+    if (grade === 'again') {
+      card.status = 'again';
+      const pos = Math.min(2, flashSession.queue.length);
+      flashSession.queue.splice(pos, 0, cardId);
+    } else if (grade === 'good') {
+      card.status = 'good';
+    } else if (grade === 'easy') {
+      card.status = 'mastered';
+      flashSession.easyCount += 1;
+    }
+    saveState();
+    renderFlashcard();
+  }
+
+  // --- Mode 2: 4-Choice Quiz ---
+  function clearQuizTimer() {
+    if (quizSession.nextTimer) {
+      clearTimeout(quizSession.nextTimer);
+      quizSession.nextTimer = null;
+    }
+  }
+
+  function initQuizSession() {
+    clearQuizTimer();
+    const deck = getActiveDeck();
+    const otherPool = [];
+    for (const d of state.decks) {
+      if (d.id === deck.id) continue;
+      for (const c of d.cards) otherPool.push({ id: 'other-' + c.id, meaning: getCardMeaning(c) });
+    }
+    const cards = shuffle(deck.cards);
+    const questions = cards.map(card => {
+      const targetMeaning = getCardMeaning(card);
+      const seen = new Set([targetMeaning]);
+      const distractors = [];
+      const localCandidates = shuffle(deck.cards.filter(c => c.id !== card.id)).map(c => ({ id: c.id, meaning: getCardMeaning(c) }));
+      for (const cand of [...localCandidates, ...shuffle(otherPool)]) {
+        if (distractors.length >= 3) break;
+        if (!seen.has(cand.meaning)) {
+          seen.add(cand.meaning);
+          distractors.push(cand);
+        }
+      }
+      const fallbacks = [t('distractorFallbackA'), t('distractorFallbackB'), t('distractorFallbackC')];
+      let fi = 0;
+      while (distractors.length < 3 && fi < fallbacks.length) {
+        distractors.push({ id: 'fb-' + fi, meaning: fallbacks[fi] });
+        fi++;
+      }
+      return {
+        card,
+        options: shuffle([{ id: card.id, meaning: targetMeaning }, ...distractors])
+      };
+    });
+
+    quizSession = { questions, index: 0, score: 0, combo: 0, maxCombo: 0, answered: false, nextTimer: null };
+    renderQuiz();
+  }
+
+  function updateQuizStats() {
+    const total = quizSession.questions.length;
+    const idx = quizSession.index;
+    const done = idx + (quizSession.answered ? 1 : 0);
+    const acc = done > 0 ? Math.round((quizSession.score / done) * 100) : 100;
+    const pct = total ? Math.round(((idx >= total ? total : idx) / total) * 100) : 100;
+    el('progressFill').style.width = pct + '%';
+    clearStatsAndAppend([
+      { text: Math.min(idx + 1, total) + ' / ' + total },
+      { cls: 'combo', text: t('comboStat') + ' ×' + quizSession.combo },
+      { text: t('accStat') + ' ' + acc + '%' }
+    ]);
+  }
+
+  function renderQuiz() {
+    const deck = getActiveDeck();
+    const total = quizSession.questions.length;
+    const ws = el('quizWorkspace');
+    ws.replaceChildren();
+    updateQuizStats();
+
+    if (quizSession.index >= total) {
+      const finalAcc = total ? Math.round((quizSession.score / total) * 100) : 0;
+      renderCompleteCard(
+        ws,
+        finalAcc >= 80 ? '★' : '↻',
+        t('quizDoneTitle'),
+        t('quizDoneSub'),
+        [
+          { val: quizSession.score + '/' + total, lbl: t('scoreLbl') },
+          { val: '×' + quizSession.maxCombo, lbl: t('maxComboLbl') },
+          { val: finalAcc + '%', lbl: t('accuracyLbl') }
+        ],
+        [
+          { cls: 'btn-outline', id: 'btnBackFlash', label: t('backFlashBtn'), onClick: () => switchMode('flashcard') },
+          { cls: 'btn-primary-sm', id: 'btnRetryQuiz', label: t('retryQuizBtn'), onClick: initQuizSession }
+        ]
+      );
+      return;
+    }
+
+    const q = quizSession.questions[quizSession.index];
+    const prompt = makeNode('div', 'quiz-prompt');
+    const head = makeNode('div', 'quiz-prompt-head');
+    head.appendChild(makeNode('span', 'card-tag', t('quizPromptHint')));
+    const speakBtn = makeNode('button', 'speak-btn', t('speakBtn'));
+    speakBtn.type = 'button';
+    speakBtn.addEventListener('click', () => speakText(q.card.term, deck.lang, speakBtn));
+    head.appendChild(speakBtn);
+    prompt.appendChild(head);
+    const term = makeNode('div', 'card-term', q.card.term);
+    term.dir = 'auto';
+    prompt.appendChild(term);
+    if (q.card.phonetic) {
+      const ph = makeNode('div', 'card-phonetic', q.card.phonetic);
+      ph.dir = 'auto';
+      prompt.appendChild(ph);
+    }
+    ws.appendChild(prompt);
+
+    const optWrap = makeNode('div', 'quiz-options');
+    optWrap.id = 'quizOptions';
+    const letters = ['A', 'B', 'C', 'D'];
+    q.options.forEach((opt, i) => {
+      const btn = makeNode('button', 'quiz-opt');
+      btn.type = 'button';
+      btn.dataset.optIdx = String(i);
+      btn.appendChild(makeNode('span', 'opt-key', letters[i]));
+      const textSpan = makeNode('span', '', opt.meaning);
+      textSpan.dir = 'auto';
+      btn.appendChild(textSpan);
+      btn.addEventListener('click', () => handleQuizAnswer(i));
+      optWrap.appendChild(btn);
+    });
+    ws.appendChild(optWrap);
+  }
+
+  function handleQuizAnswer(optIdx) {
+    if (quizSession.answered || quizSession.index >= quizSession.questions.length) return;
+    const q = quizSession.questions[quizSession.index];
+    if (!q || !q.options[optIdx]) return;
+    quizSession.answered = true;
+    const isRight = q.options[optIdx].id === q.card.id;
+
+    const buttons = document.querySelectorAll('#quizOptions .quiz-opt');
+    buttons.forEach((btn, i) => {
+      btn.disabled = true;
+      if (q.options[i].id === q.card.id) btn.classList.add('correct');
+      else if (i === optIdx && !isRight) btn.classList.add('wrong');
+    });
+
+    if (isRight) {
+      quizSession.score += 1;
+      quizSession.combo += 1;
+      if (quizSession.combo > quizSession.maxCombo) quizSession.maxCombo = quizSession.combo;
+    } else {
+      quizSession.combo = 0;
+    }
+    updateQuizStats();
+
+    quizSession.nextTimer = setTimeout(() => {
+      quizSession.index += 1;
+      quizSession.answered = false;
+      quizSession.nextTimer = null;
+      renderQuiz();
+    }, isRight ? 580 : 980);
+  }
+
+  // --- Mode 3: Pair Match ---
+  function stopMatchTimer() {
+    if (matchSession.timerId) {
+      clearInterval(matchSession.timerId);
+      matchSession.timerId = null;
+    }
+  }
+
+  function formatTime(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return m + ':' + s;
+  }
+
+  function initMatchSession() {
+    stopMatchTimer();
+    const deck = getActiveDeck();
+    const subset = shuffle(deck.cards).slice(0, 6);
+    const tiles = [];
+    for (const card of subset) {
+      tiles.push({ uid: 't-' + card.id, pairId: card.id, type: 'term', text: card.term });
+      tiles.push({ uid: 'm-' + card.id, pairId: card.id, type: 'meaning', text: getCardMeaning(card) });
+    }
+    matchSession = {
+      tiles: shuffle(tiles),
+      totalPairs: subset.length,
+      selected: null,
+      matchedIds: new Set(),
+      mistakes: 0,
+      startTime: Date.now(),
+      elapsedSec: 0,
+      locked: false,
+      timerId: null
+    };
+    matchSession.timerId = setInterval(() => {
+      if (state.mode !== 'match') {
+        stopMatchTimer();
+        return;
+      }
+      matchSession.elapsedSec = Math.floor((Date.now() - matchSession.startTime) / 1000);
+      updateMatchStats();
+    }, 500);
+    renderMatchBoard();
+  }
+
+  function updateMatchStats() {
+    const pairsLeft = matchSession.totalPairs - matchSession.matchedIds.size;
+    const pct = matchSession.totalPairs ? Math.round((matchSession.matchedIds.size / matchSession.totalPairs) * 100) : 100;
+    el('progressFill').style.width = pct + '%';
+    clearStatsAndAppend([
+      { text: t('pairsLeft') + ' ' + pairsLeft },
+      { cls: 'combo', text: formatTime(matchSession.elapsedSec) }
+    ]);
+  }
+
+  function renderMatchBoard() {
+    updateMatchStats();
+    const ws = el('matchWorkspace');
+    ws.replaceChildren();
+    if (matchSession.matchedIds.size >= matchSession.totalPairs) {
+      stopMatchTimer();
+      renderCompleteCard(
+        ws,
+        '✓',
+        t('matchDoneTitle'),
+        t('matchDoneSub'),
+        [
+          { val: formatTime(matchSession.elapsedSec), lbl: t('timeSpentLbl') },
+          { val: String(matchSession.totalPairs), lbl: t('pairsLbl') },
+          { val: String(matchSession.mistakes), lbl: t('mistakesLbl') }
+        ],
+        [
+          { cls: 'btn-outline', id: 'btnMatchBack', label: t('backFlashBtn'), onClick: () => switchMode('flashcard') },
+          { cls: 'btn-primary-sm', id: 'btnMatchAgain', label: t('playMatchAgain'), onClick: initMatchSession }
+        ]
+      );
+      return;
+    }
+
+    const grid = makeNode('div', 'match-grid');
+    for (const tile of matchSession.tiles) {
+      const matched = matchSession.matchedIds.has(tile.pairId);
+      const selected = matchSession.selected && matchSession.selected.uid === tile.uid;
+      const btn = makeNode('button', 'match-tile type-' + tile.type + (matched ? ' matched' : '') + (selected ? ' selected' : ''), tile.text);
+      btn.type = 'button';
+      btn.dir = 'auto';
+      btn.dataset.uid = tile.uid;
+      btn.disabled = matched;
+      btn.addEventListener('click', () => handleMatchTap(tile.uid, btn));
+      grid.appendChild(btn);
+    }
+    ws.appendChild(grid);
+  }
+
+  function handleMatchTap(uid, btnEl) {
+    if (matchSession.locked) return;
+    const tile = matchSession.tiles.find(x => x.uid === uid);
+    if (!tile || matchSession.matchedIds.has(tile.pairId)) return;
+
+    if (!matchSession.selected) {
+      matchSession.selected = tile;
+      btnEl.classList.add('selected');
+      return;
+    }
+    if (matchSession.selected.uid === tile.uid) {
+      matchSession.selected = null;
+      btnEl.classList.remove('selected');
+      return;
+    }
+
+    const first = matchSession.selected;
+    if (first.pairId === tile.pairId && first.type !== tile.type) {
+      matchSession.matchedIds.add(tile.pairId);
+      matchSession.selected = null;
+      renderMatchBoard();
+    } else {
+      matchSession.mistakes += 1;
+      matchSession.locked = true;
+      const firstBtn = document.querySelector('.match-tile[data-uid="' + CSS.escape(first.uid) + '"]');
+      btnEl.classList.add('wrong');
+      if (firstBtn) {
+        firstBtn.classList.remove('selected');
+        firstBtn.classList.add('wrong');
+      }
+      setTimeout(() => {
+        btnEl.classList.remove('wrong');
+        if (firstBtn) firstBtn.classList.remove('wrong');
+        matchSession.selected = null;
+        matchSession.locked = false;
+      }, 400);
+    }
+  }
+
+  // --- Mode switching ---
+  function switchMode(mode) {
+    stopMatchTimer();
+    clearQuizTimer();
+    state.mode = mode;
+    document.querySelectorAll('.mode-tab').forEach(tab => {
+      const active = tab.dataset.mode === mode;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+    el('panelFlashcard').classList.toggle('active', mode === 'flashcard');
+    el('panelQuiz').classList.toggle('active', mode === 'quiz');
+    el('panelMatch').classList.toggle('active', mode === 'match');
+    initActiveMode();
+  }
+
+  function initActiveMode() {
+    if (state.mode === 'flashcard') initFlashcardSession();
+    else if (state.mode === 'quiz') initQuizSession();
+    else if (state.mode === 'match') initMatchSession();
+  }
+
+  function renderCurrentMode() {
+    if (state.mode === 'flashcard') renderFlashcard();
+    else if (state.mode === 'quiz') renderQuiz();
+    else if (state.mode === 'match') renderMatchBoard();
+  }
+
+  // --- Bulk paste parser ---
+  function parseBulkText(raw) {
+    const lines = String(raw || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const cards = [];
+    for (let i = 0; i < Math.min(lines.length, MAX_IMPORT_CARDS); i++) {
+      const line = lines[i];
+      let parts = null;
+      if (line.includes('\t')) parts = line.split('\t');
+      else if (line.includes(',')) parts = line.split(',');
+      else if (line.includes('，')) parts = line.split('，');
+      else if (line.includes('：')) parts = line.split('：');
+      else if (line.includes(':')) parts = line.split(':');
+      if (!parts) continue;
+      const term = sanitizeText(parts[0], 140);
+      const meaning = sanitizeText(parts[1], 200);
+      const example = sanitizeText(parts.slice(2).join(', '), 260);
+      if (term && meaning) {
+        cards.push({ id: 'c-' + Date.now() + '-' + i, term, phonetic: '', meaning, meaningEn: '', example, ef: 2.5, interval: 0, reps: 0, status: 'new' });
+      }
+    }
+    return cards;
+  }
+
+  function updateParsePreview() {
+    const n = parseBulkText(el('inputBulkText').value).length;
+    el('parseCountText').textContent = t('detectedCards', { n });
+  }
+
+  function openCreateModal() {
+    el('createModal').hidden = false;
+    updateParsePreview();
+    setTimeout(() => el('inputDeckName').focus(), 40);
+  }
+
+  function closeCreateModal() {
+    el('createModal').hidden = true;
+  }
+
+  // --- Manage / Edit Deck Modal ---
+  function renderManageModalList() {
+    const deck = getActiveDeck();
+    el('manageDeckName').value = deck.name;
+    el('manageDeckLang').value = deck.lang;
+    el('manageCardsCount').textContent = t('cardsCount', { n: deck.cards.length });
+    el('btnDeleteDeck').disabled = state.decks.length <= 1;
+
+    const list = el('manageCardList');
+    list.replaceChildren();
+    deck.cards.forEach(card => {
+      const li = makeNode('li', 'manage-card-item');
+      const wrap = makeNode('div', 'manage-card-text');
+      const term = makeNode('div', 'manage-card-term', card.term);
+      term.dir = 'auto';
+      const meaning = makeNode('div', 'manage-card-meaning', card.meaning);
+      meaning.dir = 'auto';
+      wrap.append(term, meaning);
+
+      const del = makeNode('button', 'manage-del-btn', '×');
+      del.type = 'button';
+      del.setAttribute('aria-label', t('clear') + ' ' + card.term);
+      del.addEventListener('click', () => {
+        if (deck.cards.length <= 1) {
+          showToast(t('toastKeepOneCard'));
+          return;
+        }
+        deck.cards = deck.cards.filter(c => c.id !== card.id);
+        saveState();
+        renderDeckList();
+        renderManageModalList();
+        initActiveMode();
+      });
+
+      li.append(wrap, del);
+      list.appendChild(li);
+    });
+  }
+
+  function openManageModal() {
+    el('manageModal').hidden = false;
+    renderManageModalList();
+    setTimeout(() => el('manageDeckName').focus(), 40);
+  }
+
+  function closeManageModal() {
+    el('manageModal').hidden = true;
+  }
+
+  // --- JSON Backup & Restore ---
+  function downloadJsonBackup() {
+    const payload = {
+      app: 'FlashDeck',
+      version: typeof RELEASE !== 'undefined' ? RELEASE : 'v001',
+      exportedAt: new Date().toISOString(),
+      decks: state.decks
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.setAttribute('href', url);
+    a.download = 'flashdeck-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(t('toastBackup'));
+  }
+
+  function handleImportJson(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        const rawList = Array.isArray(parsed?.decks) ? parsed.decks : Array.isArray(parsed) ? parsed : null;
+        if (!rawList) throw Error('invalid');
+        const cleanDecks = rawList.slice(0, MAX_DECKS).map((d, i) => sanitizeDeck(d, 'imp-' + Date.now() + '-' + i)).filter(Boolean);
+        if (cleanDecks.length === 0) throw Error('empty');
+        state.decks = cleanDecks;
+        state.activeDeckId = cleanDecks[0].id;
+        saveState();
+        closeCreateModal();
+        renderDeckList();
+        initActiveMode();
+        showToast(t('toastImported', { n: cleanDecks.length }));
+      } catch {
+        showToast(t('toastImportError'));
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // --- Event binding ---
+  function bindEvents() {
+    if (typeof RELEASE !== 'undefined') el('version').textContent = RELEASE;
+
+    languageSelect.add(new Option('', 'auto'));
+    for (const [code, text] of Object.entries(messages)) {
+      languageSelect.add(new Option(text.name, code));
+    }
+    languageSelect.onchange = () => {
+      langChoice = matchLanguage(languageSelect.value);
+      try {
+        if (langChoice) localStorage.setItem(LANG_KEY, langChoice);
+        else localStorage.removeItem(LANG_KEY);
+      } catch {}
+      if (location.protocol !== 'file:') {
+        const url = new URL(location.href);
+        url.searchParams.delete('lang');
+        history.replaceState(null, '', url);
+      }
+      translate();
+    };
+    window.addEventListener('languagechange', () => {
+      if (!langChoice) translate();
+    });
+
+    el('help').onclick = () => helpDialog.showModal();
+    el('btnBackup').addEventListener('click', downloadJsonBackup);
+
+    document.querySelectorAll('.mode-tab').forEach(tab => {
+      tab.addEventListener('click', () => switchMode(tab.dataset.mode));
+    });
+
+    el('flashcard').addEventListener('click', flipFlashcard);
+    el('btnFlipCard').addEventListener('click', flipFlashcard);
+
+    ['btnSpeakFront', 'btnSpeakBack'].forEach(id => {
+      el(id).addEventListener('click', e => {
+        e.stopPropagation();
+        const deck = getActiveDeck();
+        const card = deck.cards.find(c => c.id === flashSession.queue[0]);
+        if (card) speakText(card.term, deck.lang, e.currentTarget);
+      });
+    });
+
+    document.querySelectorAll('.sm2-btn').forEach(btn => {
+      btn.addEventListener('click', () => gradeCurrentCard(btn.dataset.grade));
+    });
+
+    el('btnShareDeck').addEventListener('click', async () => {
+      const deck = getActiveDeck();
+      const shareUrl = location.href.split('#')[0] + encodeDeckToHash(deck);
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(shareUrl);
+          showToast(t('toastShareCopied'));
+          return;
+        }
+        throw Error('no-clipboard');
+      } catch {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = shareUrl;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          ta.remove();
+          if (ok) { showToast(t('toastShareCopied')); return; }
+        } catch {}
+        window.prompt(t('promptShareFallback'), shareUrl);
+        showToast(t('toastShareError'));
+      }
+    });
+
+    // Create modal events
+    el('btnOpenCreate').addEventListener('click', openCreateModal);
+    el('btnCloseCreate').addEventListener('click', closeCreateModal);
+    el('btnCancelCreate').addEventListener('click', closeCreateModal);
+    el('createModal').addEventListener('click', e => {
+      if (e.target === el('createModal')) closeCreateModal();
+    });
+    el('inputBulkText').addEventListener('input', updateParsePreview);
+    el('btnFillSample').addEventListener('click', () => {
+      el('inputDeckName').value = currentLang === 'zh-TW' || currentLang === 'zh-CN' ? '新創與產品常用字' : 'Startup & Product Vocab';
+      el('inputDeckLang').value = 'en-US';
+      el('inputBulkText').value = currentLang === 'zh-TW' || currentLang === 'zh-CN'
+        ? [
+          'iterate, 快速迭代, We iterate on user feedback every week.',
+          'retention, 留存率, High retention proves lasting value.',
+          'friction, 使用阻力, Remove sign-up friction to welcome users.',
+          'bottleneck, 瓶頸, Manual review became the main bottleneck.',
+          'leverage, 善用槓桿, Leverage local tools for instant speed.'
+        ].join('\n')
+        : [
+          'iterate, repeat to improve quickly, We iterate every week.',
+          'retention, keeping users coming back, High retention proves value.',
+          'friction, obstacle slowing users down, Remove sign-up friction.',
+          'bottleneck, step limiting throughput, Fix the main bottleneck.',
+          'leverage, use an advantage effectively, Leverage offline speed.'
+        ].join('\n');
+      updateParsePreview();
+    });
+    el('btnConfirmCreate').addEventListener('click', () => {
+      const cards = parseBulkText(el('inputBulkText').value);
+      if (cards.length < 2) {
+        showToast(t('toastNeedCards'));
+        return;
+      }
+      const name = sanitizeText(el('inputDeckName').value, 60) || t('defaultNewDeck');
+      const newDeck = { id: 'deck-' + Date.now(), name, nameEn: '', lang: el('inputDeckLang').value, cards };
+      state.decks.push(newDeck);
+      state.activeDeckId = newDeck.id;
+      saveState();
+      el('inputDeckName').value = '';
+      el('inputBulkText').value = '';
+      closeCreateModal();
+      renderDeckList();
+      switchMode('flashcard');
+      showToast(t('toastCreated', { name, n: cards.length }));
+    });
+    el('inputImportJson').addEventListener('change', e => {
+      handleImportJson(e.target.files?.[0]);
+      e.target.value = '';
+    });
+
+    // Manage modal events
+    el('btnManageDeck').addEventListener('click', openManageModal);
+    el('btnCloseManage').addEventListener('click', closeManageModal);
+    el('btnCloseManageFoot').addEventListener('click', closeManageModal);
+    el('manageModal').addEventListener('click', e => {
+      if (e.target === el('manageModal')) closeManageModal();
+    });
+    el('btnSaveDeckMeta').addEventListener('click', () => {
+      const deck = getActiveDeck();
+      const nextName = sanitizeText(el('manageDeckName').value, 60);
+      if (nextName) {
+        deck.name = nextName;
+        deck.nameEn = '';
+      }
+      deck.lang = el('manageDeckLang').value;
+      saveState();
+      renderDeckList();
+      closeManageModal();
+      showToast(t('toastSavedMeta'));
+    });
+    el('btnAddCard').addEventListener('click', () => {
+      const term = sanitizeText(el('addCardTerm').value, 140);
+      const meaning = sanitizeText(el('addCardMeaning').value, 200);
+      const example = sanitizeText(el('addCardExample').value, 260);
+      if (!term || !meaning) {
+        showToast(t('toastCardFields'));
+        return;
+      }
+      const deck = getActiveDeck();
+      deck.cards.push({ id: 'c-' + Date.now(), term, phonetic: '', meaning, meaningEn: '', example, ef: 2.5, interval: 0, reps: 0, status: 'new' });
+      el('addCardTerm').value = '';
+      el('addCardMeaning').value = '';
+      el('addCardExample').value = '';
+      saveState();
+      renderDeckList();
+      renderManageModalList();
+      initActiveMode();
+      showToast(t('toastCardAdded'));
+    });
+    el('btnResetProgress').addEventListener('click', () => {
+      const deck = getActiveDeck();
+      for (const c of deck.cards) {
+        c.ef = 2.5;
+        c.interval = 0;
+        c.reps = 0;
+        c.status = 'new';
+      }
+      saveState();
+      initActiveMode();
+      showToast(t('toastProgressReset'));
+    });
+    el('btnRestoreSamples').addEventListener('click', () => {
+      const samples = getDefaultDecks();
+      for (const s of samples) {
+        if (!state.decks.some(d => d.id === s.id)) state.decks.unshift(s);
+      }
+      saveState();
+      renderDeckList();
+      renderManageModalList();
+      showToast(t('toastSamplesRestored'));
+    });
+    el('btnDeleteDeck').addEventListener('click', () => {
+      if (state.decks.length <= 1) {
+        showToast(t('toastKeepOneDeck'));
+        return;
+      }
+      const deck = getActiveDeck();
+      if (!window.confirm(t('confirmDeleteDeck', { name: getDeckDisplayName(deck) }))) return;
+      state.decks = state.decks.filter(d => d.id !== deck.id);
+      state.activeDeckId = state.decks[0].id;
+      saveState();
+      closeManageModal();
+      renderDeckList();
+      initActiveMode();
+      showToast(t('toastDeckDeleted'));
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', e => {
+      if (!el('createModal').hidden) {
+        if (e.key === 'Escape') closeCreateModal();
+        return;
+      }
+      if (!el('manageModal').hidden) {
+        if (e.key === 'Escape') closeManageModal();
+        return;
+      }
+      if (helpDialog.open) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (state.mode === 'flashcard' && flashSession.queue.length > 0) {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          flipFlashcard();
+        } else if (flashSession.isFlipped && e.key === '1') {
+          gradeCurrentCard('again');
+        } else if (flashSession.isFlipped && e.key === '2') {
+          gradeCurrentCard('good');
+        } else if (flashSession.isFlipped && e.key === '3') {
+          gradeCurrentCard('easy');
+        } else if (e.key.toLowerCase() === 's') {
+          const deck = getActiveDeck();
+          const card = deck.cards.find(c => c.id === flashSession.queue[0]);
+          if (card) speakText(card.term, deck.lang, el(flashSession.isFlipped ? 'btnSpeakBack' : 'btnSpeakFront'));
+        }
+      } else if (state.mode === 'quiz' && !quizSession.answered && quizSession.index < quizSession.questions.length) {
+        const keyMap = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };
+        const idx = keyMap[e.key.toLowerCase()];
+        if (idx !== undefined) handleQuizAnswer(idx);
+      }
+    });
+  }
+
+  // --- Boot ---
+  loadState();
+  checkSharedHash();
+  bindEvents();
+  translate();
+  initActiveMode();
+})();
+</script>
+</body>
+</html>

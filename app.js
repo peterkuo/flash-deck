@@ -1,0 +1,1214 @@
+'use strict';
+
+(() => {
+  const LANG_KEY = 'flash-deck.language';
+  const STATE_KEY = 'flash-deck.state';
+  const MAX_IMPORT_CARDS = 200;
+  const MAX_DECKS = 50;
+
+  const el = id => document.getElementById(id);
+  const languageSelect = el('language');
+  const helpDialog = el('helpDialog');
+
+  // --- Language detection (languages.md priority) ---
+  let langChoice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { langChoice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
+  let currentLang = langChoice || detectLanguage(navigator.languages, navigator.language);
+
+  function t(key, vars) {
+    const ui = (typeof appCopy !== 'undefined' && appCopy[currentLang]) || null;
+    const dict = messages[currentLang] || messages.en;
+    const enUi = typeof appCopy !== 'undefined' ? appCopy.en : {};
+    let out = (ui && Object.hasOwn(ui, key) ? ui[key] : null)
+      || (Object.hasOwn(dict, key) ? dict[key] : null)
+      || (Object.hasOwn(enUi, key) ? enUi[key] : null)
+      || messages.en[key]
+      || key;
+    if (vars && typeof out === 'string') {
+      for (const [k, v] of Object.entries(vars)) out = out.replaceAll('{' + k + '}', String(v));
+    }
+    return out;
+  }
+
+  // --- Default curated decks ---
+  function getDefaultDecks() {
+    return [
+      {
+        id: 'deck-toeic',
+        name: '多益/托福高頻單字',
+        nameEn: 'TOEIC / TOEFL High-Freq',
+        lang: 'en-US',
+        cards: [
+          { id: 't1', term: 'ubiquitous', phonetic: '/juːˈbɪk.wɪ.təs/ · adj.', meaning: '無所不在的、普遍存在的', meaningEn: 'present, appearing, or found everywhere', example: 'Smartphones have become ubiquitous in modern daily life.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
+          { id: 't2', term: 'mitigate', phonetic: '/ˈmɪt.ɪ.ɡeɪt/ · v.', meaning: '減輕、緩和（風險或傷害）', meaningEn: 'make less severe, serious, or painful', example: 'We implemented regular backups to mitigate data loss.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
+          { id: 't3', term: 'pragmatic', phonetic: '/præɡˈmæt.ɪk/ · adj.', meaning: '務實的、講求實效的', meaningEn: 'dealing with things sensibly and practically', example: 'She took a pragmatic approach to solving the budget issue.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
+          { id: 't4', term: 'unprecedented', phonetic: '/ʌnˈpres.ɪ.den.tɪd/ · adj.', meaning: '史無前例的、空前的', meaningEn: 'never done or known before', example: 'The launch achieved unprecedented demand within hours.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
+          { id: 't5', term: 'streamline', phonetic: '/ˈstriːm.laɪn/ · v.', meaning: '精簡、優化流程', meaningEn: 'make a process more efficient and simpler', example: 'The new tool helps teams streamline weekly reporting.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
+          { id: 't6', term: 'resilient', phonetic: '/rɪˈzɪl.jənt/ · adj.', meaning: '有韌性的、能迅速復原的', meaningEn: 'able to recover quickly from difficulties', example: 'A resilient supply chain adapts quickly to disruptions.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
+          { id: 't7', term: 'discrepancy', phonetic: '/dɪˈskrep.ən.si/ · n.', meaning: '差異、出入、不一致', meaningEn: 'a lack of compatibility or similarity', example: 'Accounting flagged a minor discrepancy in the invoice.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
+          { id: 't8', term: 'feasible', phonetic: '/ˈfiː.zə.bəl/ · adj.', meaning: '可行的、切實可行的', meaningEn: 'possible and practical to do easily', example: 'Shipping the first version in two weeks is feasible.', ef: 2.5, interval: 0, reps: 0, status: 'new' }
+        ]
+      },
+      {
+        id: 'deck-jp',
+        name: '日本旅遊必背短句',
+        nameEn: 'Japan Travel Phrases',
+        lang: 'ja-JP',
+        cards: [
+          { id: 'j1', term: 'すみません、メニューをください', phonetic: 'Sumimasen, menyū o kudasai', meaning: '不好意思，請給我菜單', meaningEn: 'Excuse me, may I see the menu?', example: 'Useful when seated at a restaurant.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
+          { id: 'j2', term: 'お会計をお願いします', phonetic: 'Okaikei o onegaishimasu', meaning: '麻煩請幫我結帳', meaningEn: 'Check, please.', example: 'Say this when ready to pay after dining.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
+          { id: 'j3', term: 'クレジットカードは使えますか？', phonetic: 'Kurejitto kādo wa tsukaemasu ka?', meaning: '請問可以刷信用卡嗎？', meaningEn: 'Do you accept credit cards?', example: 'Confirm payment method before checkout.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
+          { id: 'j4', term: 'おすすめは何ですか？', phonetic: 'Osusume wa nan desu ka?', meaning: '請問有什麼推薦的嗎？', meaningEn: 'What do you recommend?', example: 'Great for izakayas and ramen shops.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
+          { id: 'j5', term: '免税はできますか？', phonetic: 'Menzei wa dekimasu ka?', meaning: '請問可以辦理退稅嗎？', meaningEn: 'Is tax-free shopping available?', example: 'Handy at drugstores and department stores.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
+          { id: 'j6', term: '駅はどこですか？', phonetic: 'Eki wa doko desu ka?', meaning: '請問車站在哪裡？', meaningEn: 'Where is the station?', example: 'Add “sumimasen” in front when asking directions.', ef: 2.5, interval: 0, reps: 0, status: 'new' }
+        ]
+      }
+    ];
+  }
+
+  // --- Runtime state ---
+  const state = {
+    activeDeckId: 'deck-toeic',
+    mode: 'flashcard',
+    decks: getDefaultDecks()
+  };
+
+  let flashSession = { queue: [], totalInitial: 0, reviewedCount: 0, easyCount: 0, isFlipped: false };
+  let quizSession = { questions: [], index: 0, score: 0, combo: 0, maxCombo: 0, answered: false, nextTimer: null };
+  let matchSession = { tiles: [], totalPairs: 0, selected: null, matchedIds: new Set(), mistakes: 0, startTime: 0, elapsedSec: 0, locked: false, timerId: null };
+  let toastTimer = null;
+
+  // Exposed for site.js manual update guard
+  window.flashDeckIsBusy = () => {
+    const createOpen = !el('createModal').hidden;
+    const manageOpen = !el('manageModal').hidden;
+    const quizActive = state.mode === 'quiz' && quizSession.index > 0 && quizSession.index < quizSession.questions.length;
+    const matchActive = state.mode === 'match' && matchSession.matchedIds.size > 0 && matchSession.matchedIds.size < matchSession.totalPairs;
+    return createOpen || manageOpen || quizActive || matchActive;
+  };
+
+  // --- Helpers ---
+  function showToast(msg) {
+    const node = el('toast');
+    node.textContent = msg;
+    node.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => node.classList.remove('show'), 2900);
+  }
+
+  function sanitizeText(val, maxLen) {
+    return typeof val === 'string' ? val.trim().slice(0, maxLen) : '';
+  }
+
+  function sanitizeDeck(raw, fallbackId) {
+    if (!raw || typeof raw !== 'object') return null;
+    const name = sanitizeText(raw.name, 60);
+    if (!name || !Array.isArray(raw.cards)) return null;
+    const allowedLangs = ['en-US', 'ja-JP', 'zh-TW', 'ko-KR', 'fr-FR', 'de-DE', 'es-ES'];
+    const lang = allowedLangs.includes(raw.lang) ? raw.lang : 'en-US';
+    const deckId = sanitizeText(raw.id, 64) || fallbackId || ('deck-' + Date.now());
+    const cards = [];
+    for (let i = 0; i < Math.min(raw.cards.length, MAX_IMPORT_CARDS); i++) {
+      const c = raw.cards[i];
+      if (!c || typeof c !== 'object') continue;
+      const term = sanitizeText(c.term, 140);
+      const meaning = sanitizeText(c.meaning, 200);
+      if (!term || !meaning) continue;
+      cards.push({
+        id: sanitizeText(c.id, 64) || (deckId + '-c' + i),
+        term,
+        phonetic: sanitizeText(c.phonetic, 120),
+        meaning,
+        meaningEn: sanitizeText(c.meaningEn, 200),
+        example: sanitizeText(c.example, 260),
+        ef: typeof c.ef === 'number' && Number.isFinite(c.ef) ? Math.min(3.0, Math.max(1.3, c.ef)) : 2.5,
+        interval: typeof c.interval === 'number' && Number.isFinite(c.interval) && c.interval >= 0 ? Math.round(c.interval) : 0,
+        reps: typeof c.reps === 'number' && Number.isFinite(c.reps) && c.reps >= 0 ? Math.round(c.reps) : 0,
+        status: ['new', 'again', 'good', 'mastered'].includes(c.status) ? c.status : 'new'
+      });
+    }
+    if (cards.length === 0) return null;
+    return {
+      id: deckId,
+      name,
+      nameEn: sanitizeText(raw.nameEn, 60),
+      lang,
+      cards
+    };
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STATE_KEY, JSON.stringify({
+        activeDeckId: state.activeDeckId,
+        decks: state.decks
+      }));
+    } catch {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STATE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.decks)) return;
+      const cleanDecks = parsed.decks.slice(0, MAX_DECKS).map((d, i) => sanitizeDeck(d, 'saved-' + i)).filter(Boolean);
+      if (cleanDecks.length > 0) {
+        state.decks = cleanDecks;
+        state.activeDeckId = cleanDecks.some(d => d.id === parsed.activeDeckId) ? parsed.activeDeckId : cleanDecks[0].id;
+      }
+    } catch {}
+  }
+
+  function getActiveDeck() {
+    return state.decks.find(d => d.id === state.activeDeckId) || state.decks[0];
+  }
+
+  function getDeckDisplayName(deck) {
+    if (currentLang !== 'zh-TW' && currentLang !== 'zh-CN' && deck.nameEn) return deck.nameEn;
+    return deck.name;
+  }
+
+  function getCardMeaning(card) {
+    if (currentLang !== 'zh-TW' && currentLang !== 'zh-CN' && card.meaningEn) return card.meaningEn;
+    return card.meaning;
+  }
+
+  function shuffle(arr) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
+  }
+
+  function makeNode(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  // --- Zero-backend URL Hash deck sharing ---
+  function encodeDeckToHash(deck) {
+    const payload = {
+      n: deck.name,
+      e: deck.nameEn || '',
+      l: deck.lang || 'en-US',
+      c: deck.cards.slice(0, MAX_IMPORT_CARDS).map(c => [c.term, c.meaning, c.example || '', c.phonetic || '', c.meaningEn || ''])
+    };
+    const bytes = new TextEncoder().encode(JSON.stringify(payload));
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return '#deck=' + encodeURIComponent(btoa(bin));
+  }
+
+  function checkSharedHash() {
+    const hash = location.hash || '';
+    if (!hash.startsWith('#deck=')) return;
+    try {
+      const b64 = decodeURIComponent(hash.slice(6));
+      if (b64.length > 60000) throw Error('payload-too-large');
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const payload = JSON.parse(new TextDecoder().decode(bytes));
+      if (!payload || !payload.n || !Array.isArray(payload.c)) throw Error('invalid');
+      const newId = 'shared-' + Date.now();
+      const rawDeck = {
+        id: newId,
+        name: payload.n,
+        nameEn: payload.e || '',
+        lang: payload.l || 'en-US',
+        cards: payload.c.map((row, idx) => ({
+          id: newId + '-' + idx,
+          term: Array.isArray(row) ? row[0] : '',
+          meaning: Array.isArray(row) ? row[1] : '',
+          example: Array.isArray(row) ? row[2] : '',
+          phonetic: Array.isArray(row) ? row[3] : '',
+          meaningEn: Array.isArray(row) ? row[4] : ''
+        }))
+      };
+      const clean = sanitizeDeck(rawDeck, newId);
+      if (!clean) throw Error('empty');
+      state.decks.push(clean);
+      state.activeDeckId = clean.id;
+      saveState();
+      history.replaceState(null, '', location.pathname + location.search);
+      setTimeout(() => showToast(t('toastShareImport', { name: clean.name, n: clean.cards.length })), 260);
+    } catch {
+      history.replaceState(null, '', location.pathname + location.search);
+      setTimeout(() => showToast(t('toastShareInvalid')), 260);
+    }
+  }
+
+  // --- Web Speech API ---
+  function speakText(text, lang, btnEl) {
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+      showToast(t('toastNoSpeech'));
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = lang || 'en-US';
+      utter.rate = lang === 'ja-JP' ? 0.92 : 0.96;
+      if (btnEl) {
+        btnEl.classList.add('speaking');
+        const clear = () => btnEl.classList.remove('speaking');
+        utter.onend = clear;
+        utter.onerror = clear;
+      }
+      window.speechSynthesis.speak(utter);
+    } catch {
+      if (btnEl) btnEl.classList.remove('speaking');
+      showToast(t('toastNoSpeech'));
+    }
+  }
+
+  // --- Translation ---
+  function translate() {
+    currentLang = langChoice || detectLanguage(navigator.languages, navigator.language);
+    const dict = messages[currentLang] || messages.en;
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+    document.title = t('appName');
+    const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (appleTitle) appleTitle.setAttribute('content', t('appName'));
+
+    languageSelect.options[0].textContent = dict.auto;
+    languageSelect.value = langChoice || 'auto';
+    el('language').setAttribute('aria-label', dict.language);
+    el('help').setAttribute('aria-label', dict.help);
+    el('close').setAttribute('aria-label', dict.close);
+    el('btnCloseCreate').setAttribute('aria-label', dict.close);
+    el('btnCloseManage').setAttribute('aria-label', dict.close);
+    el('btnBackup').setAttribute('aria-label', t('backupBtn'));
+    el('btnBackup').title = t('backupBtn');
+    el('btnManageDeck').setAttribute('aria-label', t('manageBtn'));
+    el('btnManageDeck').title = t('manageBtn');
+    el('btnShareDeck').setAttribute('aria-label', t('shareBtn'));
+    el('btnShareDeck').title = t('shareBtn');
+    el('btnSpeakFront').setAttribute('aria-label', t('speakBtn'));
+    el('btnSpeakBack').setAttribute('aria-label', t('speakBtn'));
+    const otherLink = el('otherAppsLink');
+    if (otherLink) otherLink.setAttribute('aria-label', t('otherAppsLabel'));
+
+    el('inputDeckName').placeholder = t('deckNamePh');
+    el('inputBulkText').placeholder = t('bulkPh');
+    el('addCardTerm').placeholder = t('addTermPh');
+    el('addCardMeaning').placeholder = t('addMeaningPh');
+    el('addCardExample').placeholder = t('addExamplePh');
+
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (key === 'browserUpdates' && typeof installedMode !== 'undefined' && installedMode) {
+        node.textContent = dict.updates;
+      } else {
+        node.textContent = t(key);
+      }
+    }
+
+    renderDeckList();
+    renderCurrentMode();
+    if (!el('createModal').hidden) updateParsePreview();
+    if (!el('manageModal').hidden) renderManageModalList();
+  }
+
+  // --- Deck bar ---
+  function renderDeckList() {
+    const list = el('deckList');
+    list.replaceChildren();
+    for (const deck of state.decks) {
+      const btn = makeNode('button', 'deck-chip' + (deck.id === state.activeDeckId ? ' active' : ''));
+      btn.type = 'button';
+      btn.setAttribute('role', 'listitem');
+      btn.setAttribute('aria-pressed', String(deck.id === state.activeDeckId));
+      const label = makeNode('span', '', getDeckDisplayName(deck));
+      const count = makeNode('span', 'deck-count', String(deck.cards.length));
+      btn.append(label, count);
+      btn.addEventListener('click', () => {
+        if (state.activeDeckId === deck.id) return;
+        state.activeDeckId = deck.id;
+        saveState();
+        initActiveMode();
+        renderDeckList();
+      });
+      list.appendChild(btn);
+    }
+  }
+
+  function clearStatsAndAppend(items) {
+    const row = el('statsRow');
+    row.replaceChildren();
+    for (const item of items) {
+      const pill = makeNode('span', 'stat-pill' + (item.cls ? ' ' + item.cls : ''), item.text);
+      row.appendChild(pill);
+    }
+  }
+
+  // --- Mode 1: 3D Flashcards + SM-2 ---
+  function computeNextInterval(card, grade) {
+    let ef = card.ef || 2.5;
+    let reps = card.reps || 0;
+    let interval = card.interval || 0;
+    if (grade === 'again') {
+      reps = 0;
+      interval = 0;
+      ef = Math.max(1.3, ef - 0.2);
+    } else if (grade === 'good') {
+      reps += 1;
+      interval = reps === 1 ? 1 : reps === 2 ? 3 : Math.round(Math.max(1, interval) * ef);
+    } else if (grade === 'easy') {
+      reps += 1;
+      ef = Math.min(3.0, ef + 0.15);
+      interval = reps === 1 ? 4 : Math.round(Math.max(2, interval) * ef * 1.3);
+    }
+    return { ef, reps, interval };
+  }
+
+  function initFlashcardSession() {
+    const deck = getActiveDeck();
+    flashSession = {
+      queue: deck.cards.map(c => c.id),
+      totalInitial: deck.cards.length,
+      reviewedCount: 0,
+      easyCount: 0,
+      isFlipped: false
+    };
+    renderFlashcard();
+  }
+
+  function renderCompleteCard(container, badgeText, title, sub, metrics, actions) {
+    container.replaceChildren();
+    const card = makeNode('div', 'complete-card');
+    card.appendChild(makeNode('div', 'complete-badge', badgeText));
+    card.appendChild(makeNode('div', 'complete-title', title));
+    card.appendChild(makeNode('div', 'complete-sub', sub));
+    const grid = makeNode('div', 'complete-metrics');
+    for (const m of metrics) {
+      const box = makeNode('div', 'metric-box');
+      box.appendChild(makeNode('div', 'metric-val', m.val));
+      box.appendChild(makeNode('div', 'metric-lbl', m.lbl));
+      grid.appendChild(box);
+    }
+    card.appendChild(grid);
+    const act = makeNode('div', 'complete-actions');
+    for (const a of actions) {
+      const btn = makeNode('button', a.cls, a.label);
+      btn.type = 'button';
+      if (a.id) btn.id = a.id;
+      btn.addEventListener('click', a.onClick);
+      act.appendChild(btn);
+    }
+    card.appendChild(act);
+    container.appendChild(card);
+  }
+
+  function renderFlashcard() {
+    const deck = getActiveDeck();
+    const masteredCount = deck.cards.filter(c => c.status === 'mastered').length;
+    const remaining = flashSession.queue.length;
+    const done = Math.max(0, flashSession.totalInitial - remaining);
+    const pct = flashSession.totalInitial ? Math.round((done / flashSession.totalInitial) * 100) : 100;
+    el('progressFill').style.width = pct + '%';
+
+    clearStatsAndAppend([
+      { text: t('remainingStat') + ' ' + remaining + ' / ' + flashSession.totalInitial },
+      { cls: 'mastered', text: '✓ ' + t('masteredStat') + ' ' + masteredCount + '/' + deck.cards.length }
+    ]);
+
+    if (remaining === 0) {
+      el('flashcardWorkspace').hidden = true;
+      const doneWrap = el('flashcardComplete');
+      doneWrap.hidden = false;
+      const masteryPct = Math.round((masteredCount / Math.max(1, deck.cards.length)) * 100);
+      renderCompleteCard(
+        doneWrap,
+        '✓',
+        t('sessionDoneTitle'),
+        t('sessionDoneSub'),
+        [
+          { val: String(flashSession.reviewedCount), lbl: t('reviewedLbl') },
+          { val: String(flashSession.easyCount), lbl: t('easyLbl') },
+          { val: masteryPct + '%', lbl: t('masteryLbl') }
+        ],
+        [
+          { cls: 'btn-outline', id: 'btnReviewAgain', label: t('reviewAgainBtn'), onClick: initFlashcardSession },
+          { cls: 'btn-primary-sm', id: 'btnGoQuiz', label: t('goQuizBtn'), onClick: () => switchMode('quiz') }
+        ]
+      );
+      return;
+    }
+
+    el('flashcardWorkspace').hidden = false;
+    el('flashcardComplete').hidden = true;
+
+    const card = deck.cards.find(c => c.id === flashSession.queue[0]) || deck.cards[0];
+    flashSession.isFlipped = false;
+    el('flashcard').classList.remove('flipped');
+    el('flipCtaWrap').hidden = false;
+    el('sm2Grid').hidden = true;
+
+    const tag = el('cardStatusTag');
+    tag.className = 'card-tag';
+    if (card.status === 'again') {
+      tag.classList.add('status-again');
+      tag.textContent = t('statusAgain');
+    } else if (card.status === 'mastered') {
+      tag.classList.add('status-mastered');
+      tag.textContent = t('statusMastered');
+    } else if (card.status === 'good') {
+      tag.classList.add('status-due');
+      tag.textContent = t('statusReview');
+    } else {
+      tag.textContent = t('statusNew');
+    }
+
+    el('cardTerm').textContent = card.term;
+    el('cardPhonetic').textContent = card.phonetic || '';
+    el('cardPhonetic').hidden = !card.phonetic;
+    el('cardBackTerm').textContent = card.term;
+    el('cardMeaning').textContent = getCardMeaning(card);
+    el('cardExample').textContent = card.example || '';
+    el('cardExample').hidden = !card.example;
+
+    const nextGood = computeNextInterval(card, 'good');
+    const nextEasy = computeNextInterval(card, 'easy');
+    el('sm2AgainHint').textContent = t('intAgain');
+    el('sm2GoodHint').textContent = nextGood.interval === 1 ? t('intGood') : nextGood.interval + ' ' + t('intDays');
+    el('sm2EasyHint').textContent = nextEasy.interval === 4 ? t('intEasy') : nextEasy.interval + ' ' + t('intDays');
+  }
+
+  function flipFlashcard() {
+    if (flashSession.queue.length === 0) return;
+    flashSession.isFlipped = !flashSession.isFlipped;
+    el('flashcard').classList.toggle('flipped', flashSession.isFlipped);
+    if (flashSession.isFlipped) {
+      el('flipCtaWrap').hidden = true;
+      el('sm2Grid').hidden = false;
+    }
+  }
+
+  function gradeCurrentCard(grade) {
+    if (flashSession.queue.length === 0) return;
+    const deck = getActiveDeck();
+    const cardId = flashSession.queue.shift();
+    const card = deck.cards.find(c => c.id === cardId);
+    if (!card) return;
+    const next = computeNextInterval(card, grade);
+    card.ef = next.ef;
+    card.reps = next.reps;
+    card.interval = next.interval;
+    flashSession.reviewedCount += 1;
+
+    if (grade === 'again') {
+      card.status = 'again';
+      const pos = Math.min(2, flashSession.queue.length);
+      flashSession.queue.splice(pos, 0, cardId);
+    } else if (grade === 'good') {
+      card.status = 'good';
+    } else if (grade === 'easy') {
+      card.status = 'mastered';
+      flashSession.easyCount += 1;
+    }
+    saveState();
+    renderFlashcard();
+  }
+
+  // --- Mode 2: 4-Choice Quiz ---
+  function clearQuizTimer() {
+    if (quizSession.nextTimer) {
+      clearTimeout(quizSession.nextTimer);
+      quizSession.nextTimer = null;
+    }
+  }
+
+  function initQuizSession() {
+    clearQuizTimer();
+    const deck = getActiveDeck();
+    const otherPool = [];
+    for (const d of state.decks) {
+      if (d.id === deck.id) continue;
+      for (const c of d.cards) otherPool.push({ id: 'other-' + c.id, meaning: getCardMeaning(c) });
+    }
+    const cards = shuffle(deck.cards);
+    const questions = cards.map(card => {
+      const targetMeaning = getCardMeaning(card);
+      const seen = new Set([targetMeaning]);
+      const distractors = [];
+      const localCandidates = shuffle(deck.cards.filter(c => c.id !== card.id)).map(c => ({ id: c.id, meaning: getCardMeaning(c) }));
+      for (const cand of [...localCandidates, ...shuffle(otherPool)]) {
+        if (distractors.length >= 3) break;
+        if (!seen.has(cand.meaning)) {
+          seen.add(cand.meaning);
+          distractors.push(cand);
+        }
+      }
+      const fallbacks = [t('distractorFallbackA'), t('distractorFallbackB'), t('distractorFallbackC')];
+      let fi = 0;
+      while (distractors.length < 3 && fi < fallbacks.length) {
+        distractors.push({ id: 'fb-' + fi, meaning: fallbacks[fi] });
+        fi++;
+      }
+      return {
+        card,
+        options: shuffle([{ id: card.id, meaning: targetMeaning }, ...distractors])
+      };
+    });
+
+    quizSession = { questions, index: 0, score: 0, combo: 0, maxCombo: 0, answered: false, nextTimer: null };
+    renderQuiz();
+  }
+
+  function updateQuizStats() {
+    const total = quizSession.questions.length;
+    const idx = quizSession.index;
+    const done = idx + (quizSession.answered ? 1 : 0);
+    const acc = done > 0 ? Math.round((quizSession.score / done) * 100) : 100;
+    const pct = total ? Math.round(((idx >= total ? total : idx) / total) * 100) : 100;
+    el('progressFill').style.width = pct + '%';
+    clearStatsAndAppend([
+      { text: Math.min(idx + 1, total) + ' / ' + total },
+      { cls: 'combo', text: t('comboStat') + ' ×' + quizSession.combo },
+      { text: t('accStat') + ' ' + acc + '%' }
+    ]);
+  }
+
+  function renderQuiz() {
+    const deck = getActiveDeck();
+    const total = quizSession.questions.length;
+    const ws = el('quizWorkspace');
+    ws.replaceChildren();
+    updateQuizStats();
+
+    if (quizSession.index >= total) {
+      const finalAcc = total ? Math.round((quizSession.score / total) * 100) : 0;
+      renderCompleteCard(
+        ws,
+        finalAcc >= 80 ? '★' : '↻',
+        t('quizDoneTitle'),
+        t('quizDoneSub'),
+        [
+          { val: quizSession.score + '/' + total, lbl: t('scoreLbl') },
+          { val: '×' + quizSession.maxCombo, lbl: t('maxComboLbl') },
+          { val: finalAcc + '%', lbl: t('accuracyLbl') }
+        ],
+        [
+          { cls: 'btn-outline', id: 'btnBackFlash', label: t('backFlashBtn'), onClick: () => switchMode('flashcard') },
+          { cls: 'btn-primary-sm', id: 'btnRetryQuiz', label: t('retryQuizBtn'), onClick: initQuizSession }
+        ]
+      );
+      return;
+    }
+
+    const q = quizSession.questions[quizSession.index];
+    const prompt = makeNode('div', 'quiz-prompt');
+    const head = makeNode('div', 'quiz-prompt-head');
+    head.appendChild(makeNode('span', 'card-tag', t('quizPromptHint')));
+    const speakBtn = makeNode('button', 'speak-btn', t('speakBtn'));
+    speakBtn.type = 'button';
+    speakBtn.addEventListener('click', () => speakText(q.card.term, deck.lang, speakBtn));
+    head.appendChild(speakBtn);
+    prompt.appendChild(head);
+    const term = makeNode('div', 'card-term', q.card.term);
+    term.dir = 'auto';
+    prompt.appendChild(term);
+    if (q.card.phonetic) {
+      const ph = makeNode('div', 'card-phonetic', q.card.phonetic);
+      ph.dir = 'auto';
+      prompt.appendChild(ph);
+    }
+    ws.appendChild(prompt);
+
+    const optWrap = makeNode('div', 'quiz-options');
+    optWrap.id = 'quizOptions';
+    const letters = ['A', 'B', 'C', 'D'];
+    q.options.forEach((opt, i) => {
+      const btn = makeNode('button', 'quiz-opt');
+      btn.type = 'button';
+      btn.dataset.optIdx = String(i);
+      btn.appendChild(makeNode('span', 'opt-key', letters[i]));
+      const textSpan = makeNode('span', '', opt.meaning);
+      textSpan.dir = 'auto';
+      btn.appendChild(textSpan);
+      btn.addEventListener('click', () => handleQuizAnswer(i));
+      optWrap.appendChild(btn);
+    });
+    ws.appendChild(optWrap);
+  }
+
+  function handleQuizAnswer(optIdx) {
+    if (quizSession.answered || quizSession.index >= quizSession.questions.length) return;
+    const q = quizSession.questions[quizSession.index];
+    if (!q || !q.options[optIdx]) return;
+    quizSession.answered = true;
+    const isRight = q.options[optIdx].id === q.card.id;
+
+    const buttons = document.querySelectorAll('#quizOptions .quiz-opt');
+    buttons.forEach((btn, i) => {
+      btn.disabled = true;
+      if (q.options[i].id === q.card.id) btn.classList.add('correct');
+      else if (i === optIdx && !isRight) btn.classList.add('wrong');
+    });
+
+    if (isRight) {
+      quizSession.score += 1;
+      quizSession.combo += 1;
+      if (quizSession.combo > quizSession.maxCombo) quizSession.maxCombo = quizSession.combo;
+    } else {
+      quizSession.combo = 0;
+    }
+    updateQuizStats();
+
+    quizSession.nextTimer = setTimeout(() => {
+      quizSession.index += 1;
+      quizSession.answered = false;
+      quizSession.nextTimer = null;
+      renderQuiz();
+    }, isRight ? 580 : 980);
+  }
+
+  // --- Mode 3: Pair Match ---
+  function stopMatchTimer() {
+    if (matchSession.timerId) {
+      clearInterval(matchSession.timerId);
+      matchSession.timerId = null;
+    }
+  }
+
+  function formatTime(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return m + ':' + s;
+  }
+
+  function initMatchSession() {
+    stopMatchTimer();
+    const deck = getActiveDeck();
+    const subset = shuffle(deck.cards).slice(0, 6);
+    const tiles = [];
+    for (const card of subset) {
+      tiles.push({ uid: 't-' + card.id, pairId: card.id, type: 'term', text: card.term });
+      tiles.push({ uid: 'm-' + card.id, pairId: card.id, type: 'meaning', text: getCardMeaning(card) });
+    }
+    matchSession = {
+      tiles: shuffle(tiles),
+      totalPairs: subset.length,
+      selected: null,
+      matchedIds: new Set(),
+      mistakes: 0,
+      startTime: Date.now(),
+      elapsedSec: 0,
+      locked: false,
+      timerId: null
+    };
+    matchSession.timerId = setInterval(() => {
+      if (state.mode !== 'match') {
+        stopMatchTimer();
+        return;
+      }
+      matchSession.elapsedSec = Math.floor((Date.now() - matchSession.startTime) / 1000);
+      updateMatchStats();
+    }, 500);
+    renderMatchBoard();
+  }
+
+  function updateMatchStats() {
+    const pairsLeft = matchSession.totalPairs - matchSession.matchedIds.size;
+    const pct = matchSession.totalPairs ? Math.round((matchSession.matchedIds.size / matchSession.totalPairs) * 100) : 100;
+    el('progressFill').style.width = pct + '%';
+    clearStatsAndAppend([
+      { text: t('pairsLeft') + ' ' + pairsLeft },
+      { cls: 'combo', text: formatTime(matchSession.elapsedSec) }
+    ]);
+  }
+
+  function renderMatchBoard() {
+    updateMatchStats();
+    const ws = el('matchWorkspace');
+    ws.replaceChildren();
+    if (matchSession.matchedIds.size >= matchSession.totalPairs) {
+      stopMatchTimer();
+      renderCompleteCard(
+        ws,
+        '✓',
+        t('matchDoneTitle'),
+        t('matchDoneSub'),
+        [
+          { val: formatTime(matchSession.elapsedSec), lbl: t('timeSpentLbl') },
+          { val: String(matchSession.totalPairs), lbl: t('pairsLbl') },
+          { val: String(matchSession.mistakes), lbl: t('mistakesLbl') }
+        ],
+        [
+          { cls: 'btn-outline', id: 'btnMatchBack', label: t('backFlashBtn'), onClick: () => switchMode('flashcard') },
+          { cls: 'btn-primary-sm', id: 'btnMatchAgain', label: t('playMatchAgain'), onClick: initMatchSession }
+        ]
+      );
+      return;
+    }
+
+    const grid = makeNode('div', 'match-grid');
+    for (const tile of matchSession.tiles) {
+      const matched = matchSession.matchedIds.has(tile.pairId);
+      const selected = matchSession.selected && matchSession.selected.uid === tile.uid;
+      const btn = makeNode('button', 'match-tile type-' + tile.type + (matched ? ' matched' : '') + (selected ? ' selected' : ''), tile.text);
+      btn.type = 'button';
+      btn.dir = 'auto';
+      btn.dataset.uid = tile.uid;
+      btn.disabled = matched;
+      btn.addEventListener('click', () => handleMatchTap(tile.uid, btn));
+      grid.appendChild(btn);
+    }
+    ws.appendChild(grid);
+  }
+
+  function handleMatchTap(uid, btnEl) {
+    if (matchSession.locked) return;
+    const tile = matchSession.tiles.find(x => x.uid === uid);
+    if (!tile || matchSession.matchedIds.has(tile.pairId)) return;
+
+    if (!matchSession.selected) {
+      matchSession.selected = tile;
+      btnEl.classList.add('selected');
+      return;
+    }
+    if (matchSession.selected.uid === tile.uid) {
+      matchSession.selected = null;
+      btnEl.classList.remove('selected');
+      return;
+    }
+
+    const first = matchSession.selected;
+    if (first.pairId === tile.pairId && first.type !== tile.type) {
+      matchSession.matchedIds.add(tile.pairId);
+      matchSession.selected = null;
+      renderMatchBoard();
+    } else {
+      matchSession.mistakes += 1;
+      matchSession.locked = true;
+      const firstBtn = document.querySelector('.match-tile[data-uid="' + CSS.escape(first.uid) + '"]');
+      btnEl.classList.add('wrong');
+      if (firstBtn) {
+        firstBtn.classList.remove('selected');
+        firstBtn.classList.add('wrong');
+      }
+      setTimeout(() => {
+        btnEl.classList.remove('wrong');
+        if (firstBtn) firstBtn.classList.remove('wrong');
+        matchSession.selected = null;
+        matchSession.locked = false;
+      }, 400);
+    }
+  }
+
+  // --- Mode switching ---
+  function switchMode(mode) {
+    stopMatchTimer();
+    clearQuizTimer();
+    state.mode = mode;
+    document.querySelectorAll('.mode-tab').forEach(tab => {
+      const active = tab.dataset.mode === mode;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+    el('panelFlashcard').classList.toggle('active', mode === 'flashcard');
+    el('panelQuiz').classList.toggle('active', mode === 'quiz');
+    el('panelMatch').classList.toggle('active', mode === 'match');
+    initActiveMode();
+  }
+
+  function initActiveMode() {
+    if (state.mode === 'flashcard') initFlashcardSession();
+    else if (state.mode === 'quiz') initQuizSession();
+    else if (state.mode === 'match') initMatchSession();
+  }
+
+  function renderCurrentMode() {
+    if (state.mode === 'flashcard') renderFlashcard();
+    else if (state.mode === 'quiz') renderQuiz();
+    else if (state.mode === 'match') renderMatchBoard();
+  }
+
+  // --- Bulk paste parser ---
+  function parseBulkText(raw) {
+    const lines = String(raw || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const cards = [];
+    for (let i = 0; i < Math.min(lines.length, MAX_IMPORT_CARDS); i++) {
+      const line = lines[i];
+      let parts = null;
+      if (line.includes('\t')) parts = line.split('\t');
+      else if (line.includes(',')) parts = line.split(',');
+      else if (line.includes('，')) parts = line.split('，');
+      else if (line.includes('：')) parts = line.split('：');
+      else if (line.includes(':')) parts = line.split(':');
+      if (!parts) continue;
+      const term = sanitizeText(parts[0], 140);
+      const meaning = sanitizeText(parts[1], 200);
+      const example = sanitizeText(parts.slice(2).join(', '), 260);
+      if (term && meaning) {
+        cards.push({ id: 'c-' + Date.now() + '-' + i, term, phonetic: '', meaning, meaningEn: '', example, ef: 2.5, interval: 0, reps: 0, status: 'new' });
+      }
+    }
+    return cards;
+  }
+
+  function updateParsePreview() {
+    const n = parseBulkText(el('inputBulkText').value).length;
+    el('parseCountText').textContent = t('detectedCards', { n });
+  }
+
+  function openCreateModal() {
+    el('createModal').hidden = false;
+    updateParsePreview();
+    setTimeout(() => el('inputDeckName').focus(), 40);
+  }
+
+  function closeCreateModal() {
+    el('createModal').hidden = true;
+  }
+
+  // --- Manage / Edit Deck Modal ---
+  function renderManageModalList() {
+    const deck = getActiveDeck();
+    el('manageDeckName').value = deck.name;
+    el('manageDeckLang').value = deck.lang;
+    el('manageCardsCount').textContent = t('cardsCount', { n: deck.cards.length });
+    el('btnDeleteDeck').disabled = state.decks.length <= 1;
+
+    const list = el('manageCardList');
+    list.replaceChildren();
+    deck.cards.forEach(card => {
+      const li = makeNode('li', 'manage-card-item');
+      const wrap = makeNode('div', 'manage-card-text');
+      const term = makeNode('div', 'manage-card-term', card.term);
+      term.dir = 'auto';
+      const meaning = makeNode('div', 'manage-card-meaning', card.meaning);
+      meaning.dir = 'auto';
+      wrap.append(term, meaning);
+
+      const del = makeNode('button', 'manage-del-btn', '×');
+      del.type = 'button';
+      del.setAttribute('aria-label', t('clear') + ' ' + card.term);
+      del.addEventListener('click', () => {
+        if (deck.cards.length <= 1) {
+          showToast(t('toastKeepOneCard'));
+          return;
+        }
+        deck.cards = deck.cards.filter(c => c.id !== card.id);
+        saveState();
+        renderDeckList();
+        renderManageModalList();
+        initActiveMode();
+      });
+
+      li.append(wrap, del);
+      list.appendChild(li);
+    });
+  }
+
+  function openManageModal() {
+    el('manageModal').hidden = false;
+    renderManageModalList();
+    setTimeout(() => el('manageDeckName').focus(), 40);
+  }
+
+  function closeManageModal() {
+    el('manageModal').hidden = true;
+  }
+
+  // --- JSON Backup & Restore ---
+  function downloadJsonBackup() {
+    const payload = {
+      app: 'FlashDeck',
+      version: typeof RELEASE !== 'undefined' ? RELEASE : 'v001',
+      exportedAt: new Date().toISOString(),
+      decks: state.decks
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.setAttribute('href', url);
+    a.download = 'flashdeck-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(t('toastBackup'));
+  }
+
+  function handleImportJson(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        const rawList = Array.isArray(parsed?.decks) ? parsed.decks : Array.isArray(parsed) ? parsed : null;
+        if (!rawList) throw Error('invalid');
+        const cleanDecks = rawList.slice(0, MAX_DECKS).map((d, i) => sanitizeDeck(d, 'imp-' + Date.now() + '-' + i)).filter(Boolean);
+        if (cleanDecks.length === 0) throw Error('empty');
+        state.decks = cleanDecks;
+        state.activeDeckId = cleanDecks[0].id;
+        saveState();
+        closeCreateModal();
+        renderDeckList();
+        initActiveMode();
+        showToast(t('toastImported', { n: cleanDecks.length }));
+      } catch {
+        showToast(t('toastImportError'));
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // --- Event binding ---
+  function bindEvents() {
+    if (typeof RELEASE !== 'undefined') el('version').textContent = RELEASE;
+
+    languageSelect.add(new Option('', 'auto'));
+    for (const [code, text] of Object.entries(messages)) {
+      languageSelect.add(new Option(text.name, code));
+    }
+    languageSelect.onchange = () => {
+      langChoice = matchLanguage(languageSelect.value);
+      try {
+        if (langChoice) localStorage.setItem(LANG_KEY, langChoice);
+        else localStorage.removeItem(LANG_KEY);
+      } catch {}
+      if (location.protocol !== 'file:') {
+        const url = new URL(location.href);
+        url.searchParams.delete('lang');
+        history.replaceState(null, '', url);
+      }
+      translate();
+    };
+    window.addEventListener('languagechange', () => {
+      if (!langChoice) translate();
+    });
+
+    el('help').onclick = () => helpDialog.showModal();
+    el('btnBackup').addEventListener('click', downloadJsonBackup);
+
+    document.querySelectorAll('.mode-tab').forEach(tab => {
+      tab.addEventListener('click', () => switchMode(tab.dataset.mode));
+    });
+
+    el('flashcard').addEventListener('click', flipFlashcard);
+    el('btnFlipCard').addEventListener('click', flipFlashcard);
+
+    ['btnSpeakFront', 'btnSpeakBack'].forEach(id => {
+      el(id).addEventListener('click', e => {
+        e.stopPropagation();
+        const deck = getActiveDeck();
+        const card = deck.cards.find(c => c.id === flashSession.queue[0]);
+        if (card) speakText(card.term, deck.lang, e.currentTarget);
+      });
+    });
+
+    document.querySelectorAll('.sm2-btn').forEach(btn => {
+      btn.addEventListener('click', () => gradeCurrentCard(btn.dataset.grade));
+    });
+
+    el('btnShareDeck').addEventListener('click', async () => {
+      const deck = getActiveDeck();
+      const shareUrl = location.href.split('#')[0] + encodeDeckToHash(deck);
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(shareUrl);
+          showToast(t('toastShareCopied'));
+          return;
+        }
+        throw Error('no-clipboard');
+      } catch {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = shareUrl;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          ta.remove();
+          if (ok) { showToast(t('toastShareCopied')); return; }
+        } catch {}
+        window.prompt(t('promptShareFallback'), shareUrl);
+        showToast(t('toastShareError'));
+      }
+    });
+
+    // Create modal events
+    el('btnOpenCreate').addEventListener('click', openCreateModal);
+    el('btnCloseCreate').addEventListener('click', closeCreateModal);
+    el('btnCancelCreate').addEventListener('click', closeCreateModal);
+    el('createModal').addEventListener('click', e => {
+      if (e.target === el('createModal')) closeCreateModal();
+    });
+    el('inputBulkText').addEventListener('input', updateParsePreview);
+    el('btnFillSample').addEventListener('click', () => {
+      el('inputDeckName').value = currentLang === 'zh-TW' || currentLang === 'zh-CN' ? '新創與產品常用字' : 'Startup & Product Vocab';
+      el('inputDeckLang').value = 'en-US';
+      el('inputBulkText').value = currentLang === 'zh-TW' || currentLang === 'zh-CN'
+        ? [
+          'iterate, 快速迭代, We iterate on user feedback every week.',
+          'retention, 留存率, High retention proves lasting value.',
+          'friction, 使用阻力, Remove sign-up friction to welcome users.',
+          'bottleneck, 瓶頸, Manual review became the main bottleneck.',
+          'leverage, 善用槓桿, Leverage local tools for instant speed.'
+        ].join('\n')
+        : [
+          'iterate, repeat to improve quickly, We iterate every week.',
+          'retention, keeping users coming back, High retention proves value.',
+          'friction, obstacle slowing users down, Remove sign-up friction.',
+          'bottleneck, step limiting throughput, Fix the main bottleneck.',
+          'leverage, use an advantage effectively, Leverage offline speed.'
+        ].join('\n');
+      updateParsePreview();
+    });
+    el('btnConfirmCreate').addEventListener('click', () => {
+      const cards = parseBulkText(el('inputBulkText').value);
+      if (cards.length < 2) {
+        showToast(t('toastNeedCards'));
+        return;
+      }
+      const name = sanitizeText(el('inputDeckName').value, 60) || t('defaultNewDeck');
+      const newDeck = { id: 'deck-' + Date.now(), name, nameEn: '', lang: el('inputDeckLang').value, cards };
+      state.decks.push(newDeck);
+      state.activeDeckId = newDeck.id;
+      saveState();
+      el('inputDeckName').value = '';
+      el('inputBulkText').value = '';
+      closeCreateModal();
+      renderDeckList();
+      switchMode('flashcard');
+      showToast(t('toastCreated', { name, n: cards.length }));
+    });
+    el('inputImportJson').addEventListener('change', e => {
+      handleImportJson(e.target.files?.[0]);
+      e.target.value = '';
+    });
+
+    // Manage modal events
+    el('btnManageDeck').addEventListener('click', openManageModal);
+    el('btnCloseManage').addEventListener('click', closeManageModal);
+    el('btnCloseManageFoot').addEventListener('click', closeManageModal);
+    el('manageModal').addEventListener('click', e => {
+      if (e.target === el('manageModal')) closeManageModal();
+    });
+    el('btnSaveDeckMeta').addEventListener('click', () => {
+      const deck = getActiveDeck();
+      const nextName = sanitizeText(el('manageDeckName').value, 60);
+      if (nextName) {
+        deck.name = nextName;
+        deck.nameEn = '';
+      }
+      deck.lang = el('manageDeckLang').value;
+      saveState();
+      renderDeckList();
+      closeManageModal();
+      showToast(t('toastSavedMeta'));
+    });
+    el('btnAddCard').addEventListener('click', () => {
+      const term = sanitizeText(el('addCardTerm').value, 140);
+      const meaning = sanitizeText(el('addCardMeaning').value, 200);
+      const example = sanitizeText(el('addCardExample').value, 260);
+      if (!term || !meaning) {
+        showToast(t('toastCardFields'));
+        return;
+      }
+      const deck = getActiveDeck();
+      deck.cards.push({ id: 'c-' + Date.now(), term, phonetic: '', meaning, meaningEn: '', example, ef: 2.5, interval: 0, reps: 0, status: 'new' });
+      el('addCardTerm').value = '';
+      el('addCardMeaning').value = '';
+      el('addCardExample').value = '';
+      saveState();
+      renderDeckList();
+      renderManageModalList();
+      initActiveMode();
+      showToast(t('toastCardAdded'));
+    });
+    el('btnResetProgress').addEventListener('click', () => {
+      const deck = getActiveDeck();
+      for (const c of deck.cards) {
+        c.ef = 2.5;
+        c.interval = 0;
+        c.reps = 0;
+        c.status = 'new';
+      }
+      saveState();
+      initActiveMode();
+      showToast(t('toastProgressReset'));
+    });
+    el('btnRestoreSamples').addEventListener('click', () => {
+      const samples = getDefaultDecks();
+      for (const s of samples) {
+        if (!state.decks.some(d => d.id === s.id)) state.decks.unshift(s);
+      }
+      saveState();
+      renderDeckList();
+      renderManageModalList();
+      showToast(t('toastSamplesRestored'));
+    });
+    el('btnDeleteDeck').addEventListener('click', () => {
+      if (state.decks.length <= 1) {
+        showToast(t('toastKeepOneDeck'));
+        return;
+      }
+      const deck = getActiveDeck();
+      if (!window.confirm(t('confirmDeleteDeck', { name: getDeckDisplayName(deck) }))) return;
+      state.decks = state.decks.filter(d => d.id !== deck.id);
+      state.activeDeckId = state.decks[0].id;
+      saveState();
+      closeManageModal();
+      renderDeckList();
+      initActiveMode();
+      showToast(t('toastDeckDeleted'));
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', e => {
+      if (!el('createModal').hidden) {
+        if (e.key === 'Escape') closeCreateModal();
+        return;
+      }
+      if (!el('manageModal').hidden) {
+        if (e.key === 'Escape') closeManageModal();
+        return;
+      }
+      if (helpDialog.open) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (state.mode === 'flashcard' && flashSession.queue.length > 0) {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          flipFlashcard();
+        } else if (flashSession.isFlipped && e.key === '1') {
+          gradeCurrentCard('again');
+        } else if (flashSession.isFlipped && e.key === '2') {
+          gradeCurrentCard('good');
+        } else if (flashSession.isFlipped && e.key === '3') {
+          gradeCurrentCard('easy');
+        } else if (e.key.toLowerCase() === 's') {
+          const deck = getActiveDeck();
+          const card = deck.cards.find(c => c.id === flashSession.queue[0]);
+          if (card) speakText(card.term, deck.lang, el(flashSession.isFlipped ? 'btnSpeakBack' : 'btnSpeakFront'));
+        }
+      } else if (state.mode === 'quiz' && !quizSession.answered && quizSession.index < quizSession.questions.length) {
+        const keyMap = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };
+        const idx = keyMap[e.key.toLowerCase()];
+        if (idx !== undefined) handleQuizAnswer(idx);
+      }
+    });
+  }
+
+  // --- Boot ---
+  loadState();
+  checkSharedHash();
+  bindEvents();
+  translate();
+  initActiveMode();
+})();
