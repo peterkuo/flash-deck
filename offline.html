@@ -15,7 +15,7 @@
   <meta name="robots" content="noindex">
   <style>
 :root {
-  --top-gap: 40px;
+  --top-gap: 12px;
   --bg: #FBFBF9;
   --surface: #FFFFFF;
   --surface-subtle: #F3F2EE;
@@ -52,11 +52,11 @@
 }
 
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px, 6svh, 72px); }
+  :root { --top-gap: clamp(12px, 2svh, 24px); }
 }
 
 @media (max-height: 500px) {
-  :root { --top-gap: 28px; }
+  :root { --top-gap: 8px; }
 }
 
 *, *::before, *::after {
@@ -77,8 +77,6 @@ html, body {
 body {
   font-family: var(--font-sans);
   background-color: var(--bg);
-  background-image: radial-gradient(rgba(79, 70, 229, 0.055) 1px, transparent 1px);
-  background-size: 24px 24px;
   color: var(--ink);
   min-height: 100vh;
   min-height: 100dvh;
@@ -146,20 +144,22 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 
 .brand-icon {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 9px;
-  background: linear-gradient(135deg, #4F46E5, #6366F1);
+  background: var(--primary);
   color: #FFFFFF;
   display: grid;
   place-items: center;
-  box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
   flex-shrink: 0;
 }
 
 .brand-text {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
   min-width: 0;
   line-height: 1.25;
 }
@@ -264,7 +264,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .container {
   max-width: 820px;
   margin: 0 auto;
-  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 40px max(16px, env(safe-area-inset-right, 0px));
+  padding: 14px max(16px, env(safe-area-inset-left, 0px)) 36px max(16px, env(safe-area-inset-right, 0px));
 }
 
 /* Deck Bar */
@@ -273,7 +273,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 16px;
+  margin-bottom: 10px;
   flex-wrap: wrap;
 }
 
@@ -395,7 +395,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
   flex-wrap: wrap;
 }
 
@@ -473,7 +473,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
   flex-wrap: wrap;
 }
 
@@ -540,7 +540,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   background: var(--surface-subtle);
   border-radius: var(--radius-pill);
   overflow: hidden;
-  margin-bottom: 22px;
+  margin-bottom: 16px;
 }
 
 .progress-fill {
@@ -643,13 +643,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .card-face.back {
   transform: rotateY(180deg);
   background-color: #FFFFFF;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0px,
-    transparent 31px,
-    rgba(79, 70, 229, 0.045) 31px,
-    rgba(79, 70, 229, 0.045) 32px
-  );
   border-color: var(--primary-border);
 }
 
@@ -1002,8 +995,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   color: var(--again);
 }
 
-.btn-danger-outline:hover:not(:disabled) {
+.btn-danger-outline:hover:not(:disabled),
+.btn-danger-outline.confirm-active {
   background: var(--again);
+  border-color: var(--again);
   color: #FFFFFF;
 }
 
@@ -1588,6 +1583,36 @@ dialog::backdrop {
   line-height: 1.55;
 }
 
+.help-backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.help-action-btn {
+  flex: 1 1 140px;
+  min-height: var(--tap-min);
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-strong);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+}
+
+.help-action-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
 #update[hidden] { display: none }
 
 #update {
@@ -1825,8 +1850,9 @@ dialog pre {
 /* Toast */
 .toast {
   position: fixed;
-  bottom: max(22px, env(safe-area-inset-bottom, 0px));
-  left: 50%;
+  inset: auto auto max(22px, env(safe-area-inset-bottom, 0px)) 50%;
+  margin: 0;
+  border: 0;
   transform: translateX(-50%) translateY(20px);
   background: #0F172A;
   color: #FFFFFF;
@@ -1850,16 +1876,16 @@ dialog pre {
 
 /* Responsive (Mobile 390px target) */
 @media (max-width: 640px) {
-  .topbar-inner { gap: 6px; padding-block: 8px; }
-  .brand-icon { width: 28px; height: 28px; }
+  .topbar-inner { gap: 6px; padding-block: 7px; }
+  .brand-icon { width: 26px; height: 26px; }
   .brand-title { font-size: 15px; }
   .meta-inline { font-size: 11px; }
   .hide-sm { display: none; }
   .icon-pill { padding: 0; }
   #language { min-width: 82px; max-width: 106px; padding: 0 6px; font-size: 12px; }
-  .container { padding: 14px 14px 36px; }
+  .container { padding: 10px 14px 32px; }
   .card-face { padding: 18px 16px; }
-  .flashcard { min-height: 290px; }
+  .flashcard { min-height: 280px; }
   .mode-tab { padding: 6px 11px; }
   .sm2-grid { gap: 8px; }
   .sm2-btn { padding: 10px 6px; }
@@ -1902,19 +1928,11 @@ dialog pre {
         </div>
         <div class="brand-text">
           <strong class="brand-title" data-text="appName">FlashDeck</strong>
-          <span class="meta-inline" dir="ltr"><span id="version">v003</span><span class="beta-tag"> · Beta</span> <span class="author-tag">by TaiOne</span></span>
+          <span class="meta-inline" dir="ltr"><span id="version">v004</span><span class="beta-tag"> · Beta</span> <span class="author-tag">by TaiOne</span></span>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <button type="button" class="icon-pill" id="btnBackup" aria-label="Export JSON backup" title="Export JSON backup">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          <span class="hide-sm" data-text="backupBtn">JSON Backup</span>
-        </button>
         <select id="language" aria-label="Language"></select>
         <button type="button" id="help" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
@@ -2019,7 +2037,7 @@ dialog pre {
                 <div class="card-meaning" id="cardMeaning" dir="auto">—</div>
                 <div class="card-example" id="cardExample" dir="auto"></div>
               </div>
-              <div class="card-footer-hint" data-text="rateHint">Rate recall below to schedule with SM-2</div>
+              <div class="card-footer-hint" data-text="rateHint">Tap card to flip back, or rate recall below</div>
             </div>
           </div>
         </div>
@@ -2109,10 +2127,6 @@ dialog pre {
         </div>
       </div>
       <div class="modal-footer">
-        <label class="import-label" for="inputImportJson">
-          <span data-text="importJsonLink">Restore from JSON backup</span>
-          <input type="file" id="inputImportJson" accept=".json,application/json" hidden>
-        </label>
         <div class="modal-footer-btns">
           <button type="button" class="btn-outline" id="btnCancelCreate" data-text="cancelBtn">Cancel</button>
           <button type="button" class="btn-primary-sm" id="btnConfirmCreate" data-text="createNowBtn">Create &amp; Study</button>
@@ -2172,8 +2186,7 @@ dialog pre {
       <div class="modal-footer">
         <button type="button" class="btn-danger-outline" id="btnDeleteDeck" data-text="deleteDeckBtn">Delete deck</button>
         <div class="modal-footer-btns">
-          <button type="button" class="btn-outline" id="btnCloseManageFoot" data-text="close">Close</button>
-          <button type="button" class="btn-primary-sm" id="btnSaveDeckMeta" data-text="saveDeckBtn">Save changes</button>
+          <button type="button" class="btn-primary-sm" id="btnCloseManageFoot" data-text="close">Close</button>
         </div>
       </div>
     </div>
@@ -2196,6 +2209,17 @@ dialog pre {
     <div class="help-section">
       <h3 data-text="helpKeysTitle">Keyboard shortcuts</h3>
       <p data-text="helpKeysBody"></p>
+    </div>
+
+    <div class="help-section">
+      <h3 data-text="helpBackupTitle">Backup &amp; restore</h3>
+      <div class="help-backup-actions">
+        <button type="button" class="help-action-btn" id="btnBackup" data-text="backupBtn">Export backup</button>
+        <label class="help-action-btn" for="inputImportJson">
+          <span data-text="importJsonLink">Restore from backup</span>
+          <input type="file" id="inputImportJson" accept=".json,application/json" hidden>
+        </label>
+      </div>
     </div>
 
     <p data-text="fixedVersion"></p>
@@ -2236,9 +2260,9 @@ SOFTWARE.</pre></details>
     </div>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" popover="manual"></div>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
@@ -2827,7 +2851,7 @@ const messages = {
 const appCopy = {
   "en": {
     "otherAppsLabel": "Explore more apps by TaiOne (opens in a new tab)",
-    "backupBtn": "JSON Backup",
+    "backupBtn": "Export backup",
     "createDeckBtn": "+ Paste Deck",
     "manageBtn": "Edit",
     "shareBtn": "Share",
@@ -2845,7 +2869,7 @@ const appCopy = {
     "speakBtn": "Speak",
     "flipHint": "Tap card or press",
     "flipHint2": "to flip",
-    "rateHint": "Rate recall below to schedule with SM-2",
+    "rateHint": "Tap card to flip back, or rate recall below",
     "showAnswerBtn": "Show Answer",
     "gradeAgain": "Again",
     "gradeGood": "Good",
@@ -2892,7 +2916,7 @@ const appCopy = {
     "pasteLabel": "One card per line (comma, Tab, or colon)",
     "fillSampleBtn": "Fill sample",
     "formatTip": "Front, Back (optional , Example)",
-    "importJsonLink": "Restore from JSON backup",
+    "importJsonLink": "Restore from backup",
     "cancelBtn": "Cancel",
     "createNowBtn": "Create & study",
     "modalManageTitle": "Manage deck",
@@ -2910,7 +2934,7 @@ const appCopy = {
     "helpQuickTitle": "Quick guide",
     "helpQuickBody": "FlashDeck is a paywall-free, ad-free flashcard box that runs 100% in your browser. Start right away with two preloaded decks or paste any list of terms to build a deck in seconds.",
     "helpModesBody": "Switch freely between 3D Flashcards (SM-2 scheduling: Again / Good / Easy), 4-Choice Quiz (combo & accuracy), and Pair Match (timed elimination). Filter to only New & Relearning cards or tap Swap to reverse front/back. Click Edit to add, edit, remove, or reset cards.",
-    "helpDataBody": "All decks and progress stay on your device. Use JSON Backup in the header to save a copy (recommended on iOS Safari), and Share to copy a zero-backend link that classmates can open to import the deck instantly.",
+    "helpDataBody": "All decks and progress stay on your device. Use Export backup or Restore from backup below to save or load a copy (recommended on iOS Safari), and Share to send a zero-backend deck link.",
     "helpKeysTitle": "Keyboard shortcuts",
     "helpKeysBody": "3D Cards: Space flips the card, 1 / 2 / 3 rates recall after flipping, and S reads the term aloud. 4-Choice Quiz: press 1–4 or A–D to answer. Global: ? opens Help, Esc closes dialogs, Ctrl/⌘+S saves offline HTML.",
     "helpUpdateTitle": "Updates & offline",
@@ -2951,11 +2975,14 @@ const appCopy = {
     "errorTitle": "Something unexpected went wrong.",
     "errorResetBtn": "Reset settings",
     "errorReloadBtn": "Reload",
-    "errorDismissBtn": "Dismiss"
+    "errorDismissBtn": "Dismiss",
+    "helpBackupTitle": "Backup & restore",
+    "confirmDeleteAgainBtn": "Tap again to delete",
+    "toastShareDuplicate": "Switched to existing deck “{name}”"
   },
   "zh-TW": {
     "otherAppsLabel": "查看 TaiOne 的其他應用程式（另開分頁）",
-    "backupBtn": "JSON 備份",
+    "backupBtn": "匯出備份檔",
     "createDeckBtn": "＋ 貼上文字建牌組",
     "manageBtn": "編輯",
     "shareBtn": "分享",
@@ -2973,7 +3000,7 @@ const appCopy = {
     "speakBtn": "朗讀",
     "flipHint": "點擊卡片或按",
     "flipHint2": "翻面看答案",
-    "rateHint": "依記憶程度點選下方 SM-2 排程",
+    "rateHint": "點卡片翻回正面，或依記憶程度評分",
     "showAnswerBtn": "翻開看答案",
     "gradeAgain": "忘記",
     "gradeGood": "模糊",
@@ -3020,7 +3047,7 @@ const appCopy = {
     "pasteLabel": "每行一張卡（支援逗號、Tab 或冒號分隔）",
     "fillSampleBtn": "填入範例",
     "formatTip": "格式：正面, 背面（可選 , 例句）",
-    "importJsonLink": "或從 JSON 備份還原",
+    "importJsonLink": "從備份還原",
     "cancelBtn": "取消",
     "createNowBtn": "立即建立並開刷",
     "modalManageTitle": "編輯與管理牌組",
@@ -3038,7 +3065,7 @@ const appCopy = {
     "helpQuickTitle": "快速上手",
     "helpQuickBody": "FlashDeck 是免註冊、零廣告、無付費牆的純前端記憶閃卡盒。開箱預載 2 副精選牌組，也可貼上多行文字 3 秒建新牌組。",
     "helpModesBody": "無限制一鍵切換「3D 翻卡」（SM-2 三鍵排程：忘記／模糊／熟練）、「四選一測驗」（即時連擊與正確率）與「配對消消樂」（計時消除）。可篩選只刷「加強／新卡」或開啟「正反互換」練習反查。點「編輯」可直接修改、新增、刪除單張卡片或重設學習進度。",
-    "helpDataBody": "所有牌組與進度都只存在這台裝置上。建議定期按頂部「JSON 備份」留存副本（特別是 iOS Safari）；點「分享」會產生免後端的連結，同學點開就能直接匯入整副牌組。",
+    "helpDataBody": "所有牌組與進度都只存在這台裝置上。建議定期使用下方「匯出備份檔」留存副本（特別是 iOS Safari）；點「分享」可產生免後端連結，讓同學一鍵匯入整副牌組。",
     "helpKeysTitle": "鍵盤快捷鍵",
     "helpKeysBody": "3D 翻卡：Space 翻面，翻面後按 1 / 2 / 3 進行 SM-2 評分，S 朗讀發音。四選一測驗：按 1–4 或 A–D 作答。全域：? 開啟說明、Esc 關閉彈窗、Ctrl/⌘+S 下載離線版 HTML。",
     "helpUpdateTitle": "更新與離線使用",
@@ -3079,11 +3106,14 @@ const appCopy = {
     "errorTitle": "發生未預期的錯誤，可嘗試重設或重新載入。",
     "errorResetBtn": "重設設定",
     "errorReloadBtn": "重新載入",
-    "errorDismissBtn": "關閉提示"
+    "errorDismissBtn": "關閉提示",
+    "helpBackupTitle": "資料備份與還原",
+    "confirmDeleteAgainBtn": "再按一次確認刪除",
+    "toastShareDuplicate": "已切換至現有牌組「{name}」"
   },
   "zh-CN": {
     "otherAppsLabel": "查看 TaiOne 的其他应用（新标签页打开）",
-    "backupBtn": "JSON 备份",
+    "backupBtn": "导出备份文件",
     "createDeckBtn": "＋ 粘贴文字建卡组",
     "manageBtn": "编辑",
     "shareBtn": "分享",
@@ -3101,7 +3131,7 @@ const appCopy = {
     "speakBtn": "朗读",
     "flipHint": "点击卡片或按",
     "flipHint2": "翻面看答案",
-    "rateHint": "按记忆程度选择下方 SM-2 排程",
+    "rateHint": "点击卡片翻回正面，或按记忆程度评分",
     "showAnswerBtn": "翻开看答案",
     "gradeAgain": "忘记",
     "gradeGood": "模糊",
@@ -3148,7 +3178,7 @@ const appCopy = {
     "pasteLabel": "每行一张卡（支持逗号、Tab 或冒号分隔）",
     "fillSampleBtn": "填入示例",
     "formatTip": "格式：正面, 背面（可选 , 例句）",
-    "importJsonLink": "或从 JSON 备份恢复",
+    "importJsonLink": "从备份恢复",
     "cancelBtn": "取消",
     "createNowBtn": "立即创建并开刷",
     "modalManageTitle": "编辑与管理卡组",
@@ -3166,7 +3196,7 @@ const appCopy = {
     "helpQuickTitle": "快速上手",
     "helpQuickBody": "FlashDeck 是免注册、零广告、无付费墙的纯前端记忆闪卡盒。开箱预载 2 组精选卡组，也可粘贴多行文字 3 秒建新卡组。",
     "helpModesBody": "无限制一键切换“3D 翻卡”（SM-2 三键排程：忘记／模糊／熟练）、“四选一测验”（实时连击与正确率）和“配对消消乐”（计时消除）。可筛选只刷“加强／新卡”或开启“正反互换”反向练习。点击“编辑”可直接修改、添加、删除单张卡片或重置进度。",
-    "helpDataBody": "所有卡组与进度仅保存在本机。建议定期点击顶部“JSON 备份”留存副本（特别是 iOS Safari）；点击“分享”会生成免后端链接，同学打开即可直接导入整组卡片。",
+    "helpDataBody": "所有卡组和进度仅保存在本机。建议使用下方“导出备份文件”定期留存副本（特别是 iOS Safari）；点击“分享”可生成免后端链接，一键分享整副卡组。",
     "helpKeysTitle": "键盘快捷键",
     "helpKeysBody": "3D 翻卡：Space 翻面，翻面后按 1 / 2 / 3 进行 SM-2 评分，S 朗读发音。四选一测验：按 1–4 或 A–D 作答。全局：? 打开说明、Esc 关闭弹窗、Ctrl/⌘+S 下载离线版 HTML。",
     "helpUpdateTitle": "更新与离线使用",
@@ -3207,11 +3237,14 @@ const appCopy = {
     "errorTitle": "发生意外错误，可尝试重置或重新加载。",
     "errorResetBtn": "重置设置",
     "errorReloadBtn": "重新加载",
-    "errorDismissBtn": "关闭提示"
+    "errorDismissBtn": "关闭提示",
+    "helpBackupTitle": "数据备份与恢复",
+    "confirmDeleteAgainBtn": "再按一次确认删除",
+    "toastShareDuplicate": "已切换至现有卡组“{name}”"
   },
   "ja": {
     "otherAppsLabel": "TaiOne の他のアプリを見る（新しいタブ）",
-    "backupBtn": "JSON バックアップ",
+    "backupBtn": "バックアップを書き出す",
     "createDeckBtn": "＋ 貼り付けて作成",
     "manageBtn": "編集",
     "shareBtn": "共有",
@@ -3229,7 +3262,7 @@ const appCopy = {
     "speakBtn": "読み上げ",
     "flipHint": "タップまたは",
     "flipHint2": "で裏返す",
-    "rateHint": "記憶度を選んで SM-2 で間隔を調整",
+    "rateHint": "カードをタップして表に戻すか、下で記憶度を評価",
     "showAnswerBtn": "答えを見る",
     "gradeAgain": "忘れた",
     "gradeGood": "あいまい",
@@ -3276,7 +3309,7 @@ const appCopy = {
     "pasteLabel": "1行に1枚（カンマ・Tab・コロン区切り）",
     "fillSampleBtn": "サンプル入力",
     "formatTip": "表, 裏（任意で , 例文）",
-    "importJsonLink": "JSON バックアップから復元",
+    "importJsonLink": "バックアップから復元",
     "cancelBtn": "キャンセル",
     "createNowBtn": "作成して学習",
     "modalManageTitle": "デッキの管理",
@@ -3294,7 +3327,7 @@ const appCopy = {
     "helpQuickTitle": "クイックガイド",
     "helpQuickBody": "FlashDeck は登録不要・広告なし・完全無料のブラウザ単語カードです。初期デッキですぐ始めるか、テキストを貼り付けて数秒で作成できます。",
     "helpModesBody": "3D カード（SM-2 評価）、4択クイズ（連続・正答率）、ペアマッチ（タイム計測）を自由に切替可能。「要復習・新規」の絞り込みや「表裏入替」、編集画面での直接編集・追加・削除に対応しています。",
-    "helpDataBody": "デッキと進捗は端末内にのみ保存されます。iOS Safari では定期的な JSON バックアップがおすすめです。共有ボタンでサーバー不要のリンクを作成できます。",
+    "helpDataBody": "すべてのデッキと学習履歴はこの端末内に保存されます。下の「バックアップを書き出す」で定期保存でき（iOS Safari 推奨）、「共有」でデッキリンクを送れます。",
     "helpKeysTitle": "キーボード操作",
     "helpKeysBody": "3D カード：Space で裏返し、1 / 2 / 3 で SM-2 評価、S で読み上げ。4択クイズ：1–4 または A–D で回答。共通：? でヘルプ、Esc で閉じる、Ctrl/⌘+S でオフライン HTML 保存。",
     "helpUpdateTitle": "更新とオフライン",
@@ -3335,11 +3368,14 @@ const appCopy = {
     "errorTitle": "予期しないエラーが発生しました。",
     "errorResetBtn": "設定をリセット",
     "errorReloadBtn": "再読み込み",
-    "errorDismissBtn": "閉じる"
+    "errorDismissBtn": "閉じる",
+    "helpBackupTitle": "バックアップと復元",
+    "confirmDeleteAgainBtn": "もう一度押して削除",
+    "toastShareDuplicate": "既存のデッキ「{name}」に切り替えました"
   },
   "ko": {
     "otherAppsLabel": "TaiOne의 다른 앱 보기(새 탭)",
-    "backupBtn": "JSON 백업",
+    "backupBtn": "백업 내보내기",
     "createDeckBtn": "+ 붙여넣어 만들기",
     "manageBtn": "편집",
     "shareBtn": "공유",
@@ -3357,7 +3393,7 @@ const appCopy = {
     "speakBtn": "발음",
     "flipHint": "카드를 탭하거나",
     "flipHint2": "키로 뒤집기",
-    "rateHint": "기억 정도로 아래 SM-2 일정을 선택하세요",
+    "rateHint": "카드를 눌러 앞면으로 돌리거나 아래에서 기억도 평가",
     "showAnswerBtn": "정답 보기",
     "gradeAgain": "다시",
     "gradeGood": "보통",
@@ -3404,7 +3440,7 @@ const appCopy = {
     "pasteLabel": "한 줄에 한 장(쉼표, Tab, 콜론)",
     "fillSampleBtn": "예시 채우기",
     "formatTip": "앞면, 뒷면 (선택: , 예문)",
-    "importJsonLink": "JSON 백업에서 복원",
+    "importJsonLink": "백업에서 복원",
     "cancelBtn": "취소",
     "createNowBtn": "만들고 학습",
     "modalManageTitle": "덱 관리",
@@ -3422,7 +3458,7 @@ const appCopy = {
     "helpQuickTitle": "빠른 안내",
     "helpQuickBody": "FlashDeck은 가입·광고·유료 장벽 없이 브라우저에서 바로 작동하는 플래시카드입니다. 기본 덱으로 시작하거나 텍스트를 붙여넣어 3초 만에 만드세요.",
     "helpModesBody": "3D 카드(SM-2 평가), 4지선다(콤보·정확도), 짝 맞추기를 자유롭게 전환하세요. 재학습·새 카드 필터, 앞뒤 바꾸기, 편집 창에서 카드 직접 수정을 지원합니다.",
-    "helpDataBody": "모든 덱과 진도는 기기 안에만 저장됩니다. iOS Safari에서는 주기적인 JSON 백업을 권장하며, 공유 버튼으로 서버 없는 링크를 복사할 수 있습니다.",
+    "helpDataBody": "모든 덱과 학습 기록은 이 기기에만 저장됩니다. 아래 백업 내보내기·복원으로 사본을 관리하고(iOS Safari 권장), 공유 버튼으로 링크를 보낼 수 있습니다.",
     "helpKeysTitle": "키보드 단축키",
     "helpKeysBody": "3D 카드: Space 뒤집기, 1 / 2 / 3 SM-2 평가, S 발음 듣기. 4지선다: 1–4 또는 A–D. 공통: ? 도움말, Esc 닫기, Ctrl/⌘+S 오프라인 HTML 저장.",
     "helpUpdateTitle": "업데이트 및 오프라인",
@@ -3463,11 +3499,14 @@ const appCopy = {
     "errorTitle": "예기치 않은 오류가 발생했습니다.",
     "errorResetBtn": "설정 초기화",
     "errorReloadBtn": "새로고침",
-    "errorDismissBtn": "닫기"
+    "errorDismissBtn": "닫기",
+    "helpBackupTitle": "백업 및 복원",
+    "confirmDeleteAgainBtn": "한 번 더 눌러 삭제",
+    "toastShareDuplicate": "기존 덱 “{name}”(으)로 전환했습니다"
   },
   "es": {
     "otherAppsLabel": "Ver más apps de TaiOne (nueva pestaña)",
-    "backupBtn": "Copia JSON",
+    "backupBtn": "Exportar copia",
     "createDeckBtn": "+ Pegar mazo",
     "manageBtn": "Editar",
     "shareBtn": "Compartir",
@@ -3485,7 +3524,7 @@ const appCopy = {
     "speakBtn": "Escuchar",
     "flipHint": "Toca la tarjeta o pulsa",
     "flipHint2": "para girar",
-    "rateHint": "Valora tu recuerdo con SM-2 abajo",
+    "rateHint": "Toca la tarjeta para volver o evalúa tu recuerdo abajo",
     "showAnswerBtn": "Ver respuesta",
     "gradeAgain": "Otra vez",
     "gradeGood": "Bien",
@@ -3532,7 +3571,7 @@ const appCopy = {
     "pasteLabel": "Una tarjeta por línea (coma, Tab o dos puntos)",
     "fillSampleBtn": "Poner ejemplo",
     "formatTip": "Frente, Dorso (opcional , Ejemplo)",
-    "importJsonLink": "Restaurar copia JSON",
+    "importJsonLink": "Restaurar copia",
     "cancelBtn": "Cancelar",
     "createNowBtn": "Crear y estudiar",
     "modalManageTitle": "Gestionar mazo",
@@ -3550,7 +3589,7 @@ const appCopy = {
     "helpQuickTitle": "Guía rápida",
     "helpQuickBody": "FlashDeck funciona 100 % en tu navegador, sin anuncios ni muros de pago. Empieza con dos mazos de ejemplo o pega una lista en segundos.",
     "helpModesBody": "Cambia entre Tarjetas 3D (SM-2), Test de 4 opciones y Emparejar. Filtra solo tarjetas nuevas o de refuerzo, usa Invertir para practicar al revés y edita cada tarjeta desde Editar.",
-    "helpDataBody": "Todo se guarda solo en tu dispositivo. Usa Copia JSON para guardar un respaldo (recomendado en iOS Safari) y Compartir para copiar un enlace sin servidor.",
+    "helpDataBody": "Todos tus mazos y progreso permanecen en tu dispositivo. Usa Exportar copia o Restaurar copia abajo (recomendado en iOS Safari) y Compartir para enviar un enlace sin servidor.",
     "helpKeysTitle": "Atajos de teclado",
     "helpKeysBody": "Tarjetas 3D: Espacio gira, 1 / 2 / 3 evalúa con SM-2 y S pronuncia. Test: 1–4 o A–D. General: ? ayuda, Esc cierra, Ctrl/⌘+S guarda HTML sin conexión.",
     "helpUpdateTitle": "Actualizaciones y sin conexión",
@@ -3591,11 +3630,14 @@ const appCopy = {
     "errorTitle": "Ocurrió un error inesperado.",
     "errorResetBtn": "Restablecer ajustes",
     "errorReloadBtn": "Recargar",
-    "errorDismissBtn": "Cerrar"
+    "errorDismissBtn": "Cerrar",
+    "helpBackupTitle": "Copia de seguridad y restauración",
+    "confirmDeleteAgainBtn": "Pulsa otra vez para eliminar",
+    "toastShareDuplicate": "Cambiado al mazo existente «{name}»"
   },
   "pt": {
     "otherAppsLabel": "Ver mais apps de TaiOne (nova aba)",
-    "backupBtn": "Backup JSON",
+    "backupBtn": "Exportar backup",
     "createDeckBtn": "+ Colar baralho",
     "manageBtn": "Editar",
     "shareBtn": "Compartilhar",
@@ -3613,7 +3655,7 @@ const appCopy = {
     "speakBtn": "Ouvir",
     "flipHint": "Toque ou pressione",
     "flipHint2": "para virar",
-    "rateHint": "Avalie sua memória com SM-2 abaixo",
+    "rateHint": "Toque no cartão para voltar ou avalie sua memória abaixo",
     "showAnswerBtn": "Ver resposta",
     "gradeAgain": "De novo",
     "gradeGood": "Bom",
@@ -3660,7 +3702,7 @@ const appCopy = {
     "pasteLabel": "Um cartão por linha (vírgula, Tab ou dois pontos)",
     "fillSampleBtn": "Preencher exemplo",
     "formatTip": "Frente, Verso (opcional , Exemplo)",
-    "importJsonLink": "Restaurar backup JSON",
+    "importJsonLink": "Restaurar backup",
     "cancelBtn": "Cancelar",
     "createNowBtn": "Criar e estudar",
     "modalManageTitle": "Gerenciar baralho",
@@ -3678,7 +3720,7 @@ const appCopy = {
     "helpQuickTitle": "Guia rápido",
     "helpQuickBody": "O FlashDeck roda 100% no navegador, sem anúncios ou assinaturas. Comece com dois baralhos prontos ou cole uma lista em segundos.",
     "helpModesBody": "Alterne entre Cartões 3D (SM-2), Quiz de 4 opções e Combinar. Filtre apenas cartões novos ou de reforço, use Inverter para trocar frente e verso e edite cartões em Editar.",
-    "helpDataBody": "Tudo fica salvo apenas no seu dispositivo. Faça Backup JSON regularmente (recomendado no iOS Safari) e use Compartilhar para gerar um link sem servidor.",
+    "helpDataBody": "Todos os baralhos e o progresso ficam no seu dispositivo. Use Exportar backup ou Restaurar backup abaixo (recomendado no iOS Safari) e Compartilhar para enviar um link sem servidor.",
     "helpKeysTitle": "Atalhos",
     "helpKeysBody": "Cartões 3D: Espaço vira, 1 / 2 / 3 avalia com SM-2 e S lê em voz alta. Quiz: 1–4 ou A–D. Geral: ? ajuda, Esc fecha, Ctrl/⌘+S baixa HTML offline.",
     "helpUpdateTitle": "Atualizações e offline",
@@ -3719,11 +3761,14 @@ const appCopy = {
     "errorTitle": "Ocorreu um erro inesperado.",
     "errorResetBtn": "Redefinir ajustes",
     "errorReloadBtn": "Recarregar",
-    "errorDismissBtn": "Fechar"
+    "errorDismissBtn": "Fechar",
+    "helpBackupTitle": "Backup e restauração",
+    "confirmDeleteAgainBtn": "Toque novamente para excluir",
+    "toastShareDuplicate": "Alternado para o baralho existente “{name}”"
   },
   "fr": {
     "otherAppsLabel": "Voir d’autres applis de TaiOne (nouvel onglet)",
-    "backupBtn": "Sauvegarde JSON",
+    "backupBtn": "Exporter la sauvegarde",
     "createDeckBtn": "+ Coller un paquet",
     "manageBtn": "Modifier",
     "shareBtn": "Partager",
@@ -3741,7 +3786,7 @@ const appCopy = {
     "speakBtn": "Écouter",
     "flipHint": "Touchez ou appuyez sur",
     "flipHint2": "pour retourner",
-    "rateHint": "Évaluez votre rappel avec SM-2 ci-dessous",
+    "rateHint": "Touchez la carte pour la retourner ou évaluez ci-dessous",
     "showAnswerBtn": "Voir la réponse",
     "gradeAgain": "Encore",
     "gradeGood": "Bien",
@@ -3788,7 +3833,7 @@ const appCopy = {
     "pasteLabel": "Une carte par ligne (virgule, Tab ou deux-points)",
     "fillSampleBtn": "Exemple",
     "formatTip": "Recto, Verso (optionnel , Exemple)",
-    "importJsonLink": "Restaurer une sauvegarde JSON",
+    "importJsonLink": "Restaurer une sauvegarde",
     "cancelBtn": "Annuler",
     "createNowBtn": "Créer et réviser",
     "modalManageTitle": "Gérer le paquet",
@@ -3806,7 +3851,7 @@ const appCopy = {
     "helpQuickTitle": "Guide rapide",
     "helpQuickBody": "FlashDeck fonctionne 100 % dans le navigateur, sans pub ni abonnement. Commencez avec deux paquets fournis ou collez une liste en quelques secondes.",
     "helpModesBody": "Passez librement entre Cartes 3D (SM-2), Quiz 4 choix et Associations. Filtrez les cartes nouvelles ou à revoir, utilisez Inverser et modifiez les cartes depuis Modifier.",
-    "helpDataBody": "Toutes vos données restent sur votre appareil. Utilisez Sauvegarde JSON (recommandé sur iOS Safari) et Partager pour copier un lien sans serveur.",
+    "helpDataBody": "Tous les paquets et progrès restent sur votre appareil. Utilisez Exporter ou Restaurer ci-dessous (recommandé sur iOS Safari) et Partager pour envoyer un lien sans serveur.",
     "helpKeysTitle": "Raccourcis clavier",
     "helpKeysBody": "Cartes 3D : Espace retourne, 1 / 2 / 3 note avec SM-2 et S prononce. Quiz : 1–4 ou A–D. Global : ? aide, Échap ferme, Ctrl/⌘+S enregistre le HTML hors ligne.",
     "helpUpdateTitle": "Mises à jour et hors ligne",
@@ -3847,11 +3892,14 @@ const appCopy = {
     "errorTitle": "Une erreur inattendue est survenue.",
     "errorResetBtn": "Réinitialiser",
     "errorReloadBtn": "Recharger",
-    "errorDismissBtn": "Fermer"
+    "errorDismissBtn": "Fermer",
+    "helpBackupTitle": "Sauvegarde et restauration",
+    "confirmDeleteAgainBtn": "Appuyez encore pour supprimer",
+    "toastShareDuplicate": "Basculé vers le paquet existant « {name} »"
   },
   "de": {
     "otherAppsLabel": "Weitere Apps von TaiOne ansehen (neuer Tab)",
-    "backupBtn": "JSON-Backup",
+    "backupBtn": "Sicherung exportieren",
     "createDeckBtn": "+ Stapel einfügen",
     "manageBtn": "Bearbeiten",
     "shareBtn": "Teilen",
@@ -3869,7 +3917,7 @@ const appCopy = {
     "speakBtn": "Vorlesen",
     "flipHint": "Tippen oder",
     "flipHint2": "zum Umdrehen",
-    "rateHint": "Erinnerung unten mit SM-2 bewerten",
+    "rateHint": "Karte zum Zurückdrehen tippen oder unten bewerten",
     "showAnswerBtn": "Antwort zeigen",
     "gradeAgain": "Nochmal",
     "gradeGood": "Gut",
@@ -3916,7 +3964,7 @@ const appCopy = {
     "pasteLabel": "Eine Karte pro Zeile (Komma, Tab oder Doppelpunkt)",
     "fillSampleBtn": "Beispiel",
     "formatTip": "Vorderseite, Rückseite (optional , Beispiel)",
-    "importJsonLink": "JSON-Backup wiederherstellen",
+    "importJsonLink": "Aus Sicherung wiederherstellen",
     "cancelBtn": "Abbrechen",
     "createNowBtn": "Erstellen & lernen",
     "modalManageTitle": "Stapel verwalten",
@@ -3934,7 +3982,7 @@ const appCopy = {
     "helpQuickTitle": "Kurzanleitung",
     "helpQuickBody": "FlashDeck läuft komplett im Browser – ohne Werbung oder Bezahlschranke. Starte direkt mit zwei Beispielstapeln oder füge eine Liste ein.",
     "helpModesBody": "Wechsle zwischen 3D-Karten (SM-2), 4-Auswahl-Quiz und Paare finden. Filtere neue/zu wiederholende Karten, tausche Vorder- und Rückseite und bearbeite Karten direkt unter Bearbeiten.",
-    "helpDataBody": "Alle Daten bleiben lokal auf deinem Gerät. Nutze JSON-Backup zur Sicherung (empfohlen unter iOS Safari) und Teilen für einen serverlosen Link.",
+    "helpDataBody": "Alle Stapel und Fortschritte bleiben lokal auf deinem Gerät. Nutze unten Exportieren oder Wiederherstellen (empfohlen für iOS Safari) und Teilen für einen Link ohne Server.",
     "helpKeysTitle": "Tastaturkürzel",
     "helpKeysBody": "3D-Karten: Leertaste dreht um, 1 / 2 / 3 bewertet mit SM-2, S liest vor. Quiz: 1–4 oder A–D. Allgemein: ? Hilfe, Esc schließt, Ctrl/⌘+S speichert Offline-HTML.",
     "helpUpdateTitle": "Updates & Offline",
@@ -3975,11 +4023,14 @@ const appCopy = {
     "errorTitle": "Ein unerwarteter Fehler ist aufgetreten.",
     "errorResetBtn": "Einstellungen zurücksetzen",
     "errorReloadBtn": "Neu laden",
-    "errorDismissBtn": "Schließen"
+    "errorDismissBtn": "Schließen",
+    "helpBackupTitle": "Sicherung & Wiederherstellung",
+    "confirmDeleteAgainBtn": "Zum Löschen erneut tippen",
+    "toastShareDuplicate": "Zum bestehenden Stapel „{name}“ gewechselt"
   },
   "it": {
     "otherAppsLabel": "Scopri altre app di TaiOne (nuova scheda)",
-    "backupBtn": "Backup JSON",
+    "backupBtn": "Esporta backup",
     "createDeckBtn": "+ Incolla mazzo",
     "manageBtn": "Modifica",
     "shareBtn": "Condividi",
@@ -3997,7 +4048,7 @@ const appCopy = {
     "speakBtn": "Ascolta",
     "flipHint": "Tocca o premi",
     "flipHint2": "per girare",
-    "rateHint": "Valuta il ricordo con SM-2 qui sotto",
+    "rateHint": "Tocca la carta per girarla o valuta il ricordo sotto",
     "showAnswerBtn": "Mostra risposta",
     "gradeAgain": "Di nuovo",
     "gradeGood": "Bene",
@@ -4044,7 +4095,7 @@ const appCopy = {
     "pasteLabel": "Una scheda per riga (virgola, Tab o due punti)",
     "fillSampleBtn": "Esempio",
     "formatTip": "Fronte, Retro (opzionale , Esempio)",
-    "importJsonLink": "Ripristina backup JSON",
+    "importJsonLink": "Ripristina da backup",
     "cancelBtn": "Annulla",
     "createNowBtn": "Crea e studia",
     "modalManageTitle": "Gestisci mazzo",
@@ -4062,7 +4113,7 @@ const appCopy = {
     "helpQuickTitle": "Guida rapida",
     "helpQuickBody": "FlashDeck gira al 100% nel browser, senza pubblicità né abbonamenti. Inizia con due mazzi inclusi o incolla una lista in pochi secondi.",
     "helpModesBody": "Passa tra Schede 3D (SM-2), Quiz a 4 scelte e Abbinamenti. Filtra schede nuove o da ripassare, inverti fronte e retro e modifica le singole schede da Modifica.",
-    "helpDataBody": "Tutti i dati restano sul dispositivo. Usa Backup JSON (consigliato su iOS Safari) e Condividi per copiare un link senza server.",
+    "helpDataBody": "Tutti i mazzi e i progressi restano sul dispositivo. Usa Esporta o Ripristina backup qui sotto (consigliato su iOS Safari) e Condividi per inviare un link senza server.",
     "helpKeysTitle": "Scorciatoie",
     "helpKeysBody": "Schede 3D: Spazio gira, 1 / 2 / 3 valuta con SM-2 e S legge. Quiz: 1–4 o A–D. Globale: ? guida, Esc chiude, Ctrl/⌘+S salva HTML offline.",
     "helpUpdateTitle": "Aggiornamenti e offline",
@@ -4103,11 +4154,14 @@ const appCopy = {
     "errorTitle": "Si è verificato un errore imprevisto.",
     "errorResetBtn": "Ripristina impostazioni",
     "errorReloadBtn": "Ricarica",
-    "errorDismissBtn": "Chiudi"
+    "errorDismissBtn": "Chiudi",
+    "helpBackupTitle": "Backup e ripristino",
+    "confirmDeleteAgainBtn": "Tocca ancora per eliminare",
+    "toastShareDuplicate": "Passato al mazzo esistente «{name}»"
   },
   "ru": {
     "otherAppsLabel": "Другие приложения TaiOne (новая вкладка)",
-    "backupBtn": "JSON-копия",
+    "backupBtn": "Экспорт резервной копии",
     "createDeckBtn": "+ Вставить колоду",
     "manageBtn": "Правка",
     "shareBtn": "Поделиться",
@@ -4125,7 +4179,7 @@ const appCopy = {
     "speakBtn": "Озвучить",
     "flipHint": "Нажмите или",
     "flipHint2": "чтобы перевернуть",
-    "rateHint": "Оцените память по SM-2 ниже",
+    "rateHint": "Нажмите на карточку, чтобы перевернуть обратно, или оцените ниже",
     "showAnswerBtn": "Показать ответ",
     "gradeAgain": "Снова",
     "gradeGood": "Хорошо",
@@ -4172,7 +4226,7 @@ const appCopy = {
     "pasteLabel": "По карточке на строку (запятая, Tab, двоеточие)",
     "fillSampleBtn": "Пример",
     "formatTip": "Лицо, Оборот (опц. , Пример)",
-    "importJsonLink": "Восстановить JSON-копию",
+    "importJsonLink": "Восстановить из копии",
     "cancelBtn": "Отмена",
     "createNowBtn": "Создать и учить",
     "modalManageTitle": "Управление колодой",
@@ -4190,7 +4244,7 @@ const appCopy = {
     "helpQuickTitle": "Краткая справка",
     "helpQuickBody": "FlashDeck работает прямо в браузере без рекламы и подписок. Начните с готовых колод или вставьте список за секунды.",
     "helpModesBody": "Переключайте 3D-карточки (SM-2), тест 1 из 4 и пары. Доступны фильтр новых и сложных карточек, смена сторон и правка карточек.",
-    "helpDataBody": "Все данные хранятся только на устройстве. Сохраняйте JSON-копию (особенно в iOS Safari) и делитесь колодами через ссылку без сервера.",
+    "helpDataBody": "Все колоды и прогресс хранятся локально на устройстве. Используйте экспорт и восстановление ниже (рекомендуется для iOS Safari) и «Поделиться» для отправки ссылки.",
     "helpKeysTitle": "Горячие клавиши",
     "helpKeysBody": "Карточки: Пробел — переворот, 1 / 2 / 3 — оценка SM-2, S — озвучка. Тест: 1–4 или A–D. Общие: ? — справка, Esc — закрыть, Ctrl/⌘+S — офлайн HTML.",
     "helpUpdateTitle": "Обновления и офлайн",
@@ -4231,11 +4285,14 @@ const appCopy = {
     "errorTitle": "Произошла непредвиденная ошибка.",
     "errorResetBtn": "Сбросить настройки",
     "errorReloadBtn": "Перезагрузить",
-    "errorDismissBtn": "Закрыть"
+    "errorDismissBtn": "Закрыть",
+    "helpBackupTitle": "Резервная копия и восстановление",
+    "confirmDeleteAgainBtn": "Нажмите ещё раз для удаления",
+    "toastShareDuplicate": "Открыта существующая колода «{name}»"
   },
   "tr": {
     "otherAppsLabel": "TaiOne’ın diğer uygulamaları (yeni sekme)",
-    "backupBtn": "JSON Yedek",
+    "backupBtn": "Yedeği dışa aktar",
     "createDeckBtn": "+ Deste yapıştır",
     "manageBtn": "Düzenle",
     "shareBtn": "Paylaş",
@@ -4253,7 +4310,7 @@ const appCopy = {
     "speakBtn": "Seslendir",
     "flipHint": "Dokunun veya",
     "flipHint2": "ile çevirin",
-    "rateHint": "Aşağıda SM-2 ile hatırlamayı puanlayın",
+    "rateHint": "Ön yüze dönmek için karta dokunun veya aşağıdan puanlayın",
     "showAnswerBtn": "Cevabı göster",
     "gradeAgain": "Tekrar",
     "gradeGood": "İyi",
@@ -4300,7 +4357,7 @@ const appCopy = {
     "pasteLabel": "Her satıra bir kart (virgül, Tab, iki nokta)",
     "fillSampleBtn": "Örnek doldur",
     "formatTip": "Ön, Arka (isteğe bağlı , Örnek)",
-    "importJsonLink": "JSON yedekten geri yükle",
+    "importJsonLink": "Yedekten geri yükle",
     "cancelBtn": "İptal",
     "createNowBtn": "Oluştur ve çalış",
     "modalManageTitle": "Desteyi yönet",
@@ -4318,7 +4375,7 @@ const appCopy = {
     "helpQuickTitle": "Hızlı rehber",
     "helpQuickBody": "FlashDeck reklamsız ve ücretsiz olarak tarayıcınızda çalışır. Hazır destelerle başlayın veya saniyeler içinde liste yapıştırın.",
     "helpModesBody": "3B Kartlar (SM-2), 4 Seçenek ve Eşleştirme arasında geçin. Yeni/tekrar filtreleyin, ön-arkayı değiştirin ve kartları Düzenle içinde güncelleyin.",
-    "helpDataBody": "Tüm veriler yalnızca cihazınızda kalır. JSON Yedek ile kopya alın (iOS Safari için önerilir) ve Paylaş ile sunucusuz bağlantı kopyalayın.",
+    "helpDataBody": "Tüm desteler ve ilerleme cihazınızda kalır. Aşağıdan yedek alıp geri yükleyebilir (iOS Safari’de önerilir) ve Paylaş ile sunucusuz bağlantı gönderebilirsiniz.",
     "helpKeysTitle": "Klavye kısayolları",
     "helpKeysBody": "3B Kartlar: Boşluk çevirir, 1 / 2 / 3 SM-2 puanı verir, S okur. Test: 1–4 veya A–D. Genel: ? yardım, Esc kapatır, Ctrl/⌘+S çevrimdışı HTML kaydeder.",
     "helpUpdateTitle": "Güncellemeler ve çevrimdışı",
@@ -4359,11 +4416,14 @@ const appCopy = {
     "errorTitle": "Beklenmeyen bir hata oluştu.",
     "errorResetBtn": "Ayarları sıfırla",
     "errorReloadBtn": "Yeniden yükle",
-    "errorDismissBtn": "Kapat"
+    "errorDismissBtn": "Kapat",
+    "helpBackupTitle": "Yedekleme ve geri yükleme",
+    "confirmDeleteAgainBtn": "Silmek için tekrar dokunun",
+    "toastShareDuplicate": "Mevcut “{name}” destesine geçildi"
   },
   "ar": {
     "otherAppsLabel": "استكشف تطبيقات TaiOne الأخرى (تبويب جديد)",
-    "backupBtn": "نسخة JSON",
+    "backupBtn": "تصدير نسخة احتياطية",
     "createDeckBtn": "+ لصق مجموعة",
     "manageBtn": "تعديل",
     "shareBtn": "مشاركة",
@@ -4381,7 +4441,7 @@ const appCopy = {
     "speakBtn": "نطق",
     "flipHint": "المس البطاقة أو اضغط",
     "flipHint2": "للقلب",
-    "rateHint": "قيّم تذكرك بنظام SM-2 بالأسفل",
+    "rateHint": "اضغط على البطاقة للعودة أو قيّم تذكّرك بالأسفل",
     "showAnswerBtn": "إظهار الإجابة",
     "gradeAgain": "مجددًا",
     "gradeGood": "جيد",
@@ -4428,7 +4488,7 @@ const appCopy = {
     "pasteLabel": "بطاقة لكل سطر (فاصلة، Tab أو نقطتان)",
     "fillSampleBtn": "مثال",
     "formatTip": "الأمام، الخلف (اختياري ، مثال)",
-    "importJsonLink": "استعادة نسخة JSON",
+    "importJsonLink": "الاستعادة من نسخة احتياطية",
     "cancelBtn": "إلغاء",
     "createNowBtn": "إنشاء ودراسة",
     "modalManageTitle": "إدارة المجموعة",
@@ -4446,7 +4506,7 @@ const appCopy = {
     "helpQuickTitle": "دليل سريع",
     "helpQuickBody": "يعمل FlashDeck بالكامل داخل المتصفح دون إعلانات أو اشتراكات. ابدأ بالمجموعات الجاهزة أو الصق قائمتك خلال ثوانٍ.",
     "helpModesBody": "تنقّل بين البطاقات ثلاثية الأبعاد (SM-2) والاختبار ومطابقة الأزواج. صفّ البطاقات الجديدة أو للمراجعة، اعكس الوجهين، وعدّل البطاقات من زر تعديل.",
-    "helpDataBody": "تبقى جميع البيانات على جهازك فقط. استخدم نسخة JSON للحفظ (موصى به في iOS Safari) ومشاركة لنسخ رابط دون خادم.",
+    "helpDataBody": "تبقى جميع المجموعات والتقدم على جهازك فقط. استخدم التصدير والاستعادة أدناه لحفظ نسخة (يُنصح به على iOS Safari)، وشارك رابط المجموعة بدون خادم.",
     "helpKeysTitle": "اختصارات لوحة المفاتيح",
     "helpKeysBody": "البطاقات: المسافة للقلب، 1 / 2 / 3 للتقييم، S للنطق. الاختبار: 1–4 أو A–D. عام: ? للمساعدة، Esc للإغلاق، Ctrl/⌘+S لحفظ HTML دون اتصال.",
     "helpUpdateTitle": "التحديثات والعمل دون اتصال",
@@ -4487,11 +4547,14 @@ const appCopy = {
     "errorTitle": "حدث خطأ غير متوقع.",
     "errorResetBtn": "إعادة ضبط الإعدادات",
     "errorReloadBtn": "إعادة تحميل",
-    "errorDismissBtn": "إغلاق"
+    "errorDismissBtn": "إغلاق",
+    "helpBackupTitle": "النسخ الاحتياطي والاستعادة",
+    "confirmDeleteAgainBtn": "اضغط مجددًا للحذف",
+    "toastShareDuplicate": "تم التبديل إلى المجموعة الموجودة «{name}»"
   },
   "hi": {
     "otherAppsLabel": "TaiOne के अन्य ऐप देखें (नया टैब)",
-    "backupBtn": "JSON बैकअप",
+    "backupBtn": "बैकअप निर्यात करें",
     "createDeckBtn": "+ डेक पेस्ट करें",
     "manageBtn": "संपादित करें",
     "shareBtn": "साझा करें",
@@ -4509,7 +4572,7 @@ const appCopy = {
     "speakBtn": "सुनें",
     "flipHint": "टैप करें या",
     "flipHint2": "दबाएँ",
-    "rateHint": "नीचे SM-2 से याददाश्त रेट करें",
+    "rateHint": "वापस पलटने के लिए कार्ड टैप करें, या नीचे याददाश्त रेट करें",
     "showAnswerBtn": "उत्तर दिखाएँ",
     "gradeAgain": "फिर से",
     "gradeGood": "अच्छा",
@@ -4556,7 +4619,7 @@ const appCopy = {
     "pasteLabel": "हर पंक्ति में एक कार्ड (कॉमा, Tab या कोलन)",
     "fillSampleBtn": "उदाहरण",
     "formatTip": "आगे, पीछे (वैकल्पिक , उदाहरण)",
-    "importJsonLink": "JSON बैकअप बहाल करें",
+    "importJsonLink": "बैकअप से पुनर्स्थापित करें",
     "cancelBtn": "रद्द करें",
     "createNowBtn": "बनाएँ और पढ़ें",
     "modalManageTitle": "डेक प्रबंधित करें",
@@ -4574,7 +4637,7 @@ const appCopy = {
     "helpQuickTitle": "त्वरित गाइड",
     "helpQuickBody": "FlashDeck बिना विज्ञापन और सदस्यता के ब्राउज़र में चलता है। तैयार डेक से शुरू करें या सूची पेस्ट कर सेकंडों में डेक बनाएँ।",
     "helpModesBody": "3D कार्ड (SM-2), 4-विकल्प क्विज़ और जोड़ी मिलान के बीच बदलें। नए/दोहराने वाले कार्ड फ़िल्टर करें, आगे-पीछे पलटें और संपादित करें में कार्ड सुधारें।",
-    "helpDataBody": "सारा डेटा केवल आपके डिवाइस पर रहता है। JSON बैकअप लें (iOS Safari पर ज़रूरी) और बिना सर्वर लिंक साझा करें।",
+    "helpDataBody": "सभी डेक और प्रगति आपके डिवाइस पर ही रहते हैं। नीचे दिए गए बैकअप विकल्पों से कॉपी सहेजें या लोड करें (iOS Safari पर अनुशंसित), और शेयर से लिंक भेजें।",
     "helpKeysTitle": "कीबोर्ड शॉर्टकट",
     "helpKeysBody": "3D कार्ड: Space पलटें, 1 / 2 / 3 SM-2 रेटिंग, S उच्चारण। क्विज़: 1–4 या A–D। सामान्य: ? सहायता, Esc बंद करें, Ctrl/⌘+S ऑफ़लाइन HTML सहेजें।",
     "helpUpdateTitle": "अपडेट और ऑफ़लाइन",
@@ -4615,11 +4678,14 @@ const appCopy = {
     "errorTitle": "एक अप्रत्याशित त्रुटि हुई।",
     "errorResetBtn": "सेटिंग्स रीसेट करें",
     "errorReloadBtn": "पुनः लोड करें",
-    "errorDismissBtn": "बंद करें"
+    "errorDismissBtn": "बंद करें",
+    "helpBackupTitle": "बैकअप और पुनर्स्थापना",
+    "confirmDeleteAgainBtn": "हटाने के लिए फिर टैप करें",
+    "toastShareDuplicate": "मौजूदा डेक “{name}” पर स्विच किया गया"
   },
   "bn": {
     "otherAppsLabel": "TaiOne-এর অন্যান্য অ্যাপ দেখুন (নতুন ট্যাব)",
-    "backupBtn": "JSON ব্যাকআপ",
+    "backupBtn": "ব্যাকআপ এক্সপোর্ট করুন",
     "createDeckBtn": "+ ডেক পেস্ট করুন",
     "manageBtn": "সম্পাদনা",
     "shareBtn": "শেয়ার",
@@ -4637,7 +4703,7 @@ const appCopy = {
     "speakBtn": "উচ্চারণ",
     "flipHint": "ট্যাপ করুন বা",
     "flipHint2": "চাপুন",
-    "rateHint": "নিচে SM-2 অনুযায়ী রেটিং দিন",
+    "rateHint": "উল্টাতে কার্ডে ট্যাপ করুন, অথবা নিচে স্মৃতি রেট করুন",
     "showAnswerBtn": "উত্তর দেখুন",
     "gradeAgain": "আবার",
     "gradeGood": "ভালো",
@@ -4684,7 +4750,7 @@ const appCopy = {
     "pasteLabel": "প্রতি লাইনে একটি কার্ড (কমা, Tab, কোলন)",
     "fillSampleBtn": "উদাহরণ",
     "formatTip": "সামনে, পেছন (ঐচ্ছিক , উদাহরণ)",
-    "importJsonLink": "JSON ব্যাকআপ ফেরান",
+    "importJsonLink": "ব্যাকআপ থেকে পুনরুদ্ধার",
     "cancelBtn": "বাতিল",
     "createNowBtn": "বানান ও পড়ুন",
     "modalManageTitle": "ডেক পরিচালনা",
@@ -4702,7 +4768,7 @@ const appCopy = {
     "helpQuickTitle": "সংক্ষিপ্ত নির্দেশিকা",
     "helpQuickBody": "FlashDeck বিজ্ঞাপন ও ফি ছাড়াই ব্রাউজারে চলে। নমুনা ডেক দিয়ে শুরু করুন বা তালিকা পেস্ট করে মুহূর্তে ডেক বানান।",
     "helpModesBody": "3D কার্ড (SM-2), ৪-পছন্দ কুইজ ও জোড়া মেলানো ব্যবহার করুন। নতুন/ঝালাই ফিল্টার, সামনে-পেছন বদল ও সরাসরি কার্ড সম্পাদনা সুবিধা আছে।",
-    "helpDataBody": "সব তথ্য শুধু আপনার ডিভাইসে থাকে। JSON ব্যাকআপ রাখুন (iOS Safari-তে জরুরি) এবং শেয়ার দিয়ে লিংক কপি করুন।",
+    "helpDataBody": "সব ডেক ও অগ্রগতি আপনার ডিভাইসেই থাকে। নিচের ব্যাকআপ এক্সপোর্ট বা পুনরুদ্ধার ব্যবহার করুন (iOS Safari-তে প্রস্তাবিত) এবং শেয়ার দিয়ে লিংক পাঠান।",
     "helpKeysTitle": "কীবোর্ড শর্টকাট",
     "helpKeysBody": "3D কার্ড: Space উল্টায়, 1 / 2 / 3 রেটিং দেয়, S উচ্চারণ করে। কুইজ: 1–4 বা A–D। সাধারণ: ? সহায়তা, Esc বন্ধ করে, Ctrl/⌘+S অফলাইন HTML সংরক্ষণ।",
     "helpUpdateTitle": "আপডেট ও অফলাইন",
@@ -4743,11 +4809,14 @@ const appCopy = {
     "errorTitle": "একটি অপ্রত্যাশিত ত্রুটি ঘটেছে।",
     "errorResetBtn": "সেটিংস রিসেট করুন",
     "errorReloadBtn": "পুনরায় লোড করুন",
-    "errorDismissBtn": "বন্ধ করুন"
+    "errorDismissBtn": "বন্ধ করুন",
+    "helpBackupTitle": "ব্যাকআপ ও পুনরুদ্ধার",
+    "confirmDeleteAgainBtn": "মুছতে আবার ট্যাপ করুন",
+    "toastShareDuplicate": "বিদ্যমান ডেক “{name}”-এ যাওয়া হয়েছে"
   },
   "id": {
     "otherAppsLabel": "Lihat aplikasi TaiOne lainnya (tab baru)",
-    "backupBtn": "Cadangan JSON",
+    "backupBtn": "Ekspor cadangan",
     "createDeckBtn": "+ Tempel dek",
     "manageBtn": "Edit",
     "shareBtn": "Bagikan",
@@ -4765,7 +4834,7 @@ const appCopy = {
     "speakBtn": "Ucapkan",
     "flipHint": "Ketuk atau tekan",
     "flipHint2": "untuk membalik",
-    "rateHint": "Nilai daya ingat dengan SM-2 di bawah",
+    "rateHint": "Ketuk kartu untuk membalik, atau nilai ingatan di bawah",
     "showAnswerBtn": "Lihat jawaban",
     "gradeAgain": "Lagi",
     "gradeGood": "Bagus",
@@ -4812,7 +4881,7 @@ const appCopy = {
     "pasteLabel": "Satu kartu per baris (koma, Tab, titik dua)",
     "fillSampleBtn": "Isi contoh",
     "formatTip": "Depan, Belakang (opsional , Contoh)",
-    "importJsonLink": "Pulihkan cadangan JSON",
+    "importJsonLink": "Pulihkan dari cadangan",
     "cancelBtn": "Batal",
     "createNowBtn": "Buat & belajar",
     "modalManageTitle": "Kelola dek",
@@ -4830,7 +4899,7 @@ const appCopy = {
     "helpQuickTitle": "Panduan cepat",
     "helpQuickBody": "FlashDeck berjalan 100% di browser tanpa iklan dan langganan. Mulai dengan dek bawaan atau tempel daftar dalam hitungan detik.",
     "helpModesBody": "Pilih Kartu 3D (SM-2), Kuis 4 Pilihan, atau Cocokkan. Saring kartu baru/ulangan, tukar sisi depan-belakang, dan edit kartu di menu Edit.",
-    "helpDataBody": "Semua data hanya tersimpan di perangkat Anda. Gunakan Cadangan JSON (disarankan di iOS Safari) dan Bagikan untuk tautan tanpa server.",
+    "helpDataBody": "Semua dek dan progres tersimpan di perangkat Anda. Gunakan Ekspor atau Pulihkan cadangan di bawah (disarankan di iOS Safari) dan Bagikan untuk mengirim tautan dek.",
     "helpKeysTitle": "Pintasan keyboard",
     "helpKeysBody": "Kartu 3D: Spasi membalik, 1 / 2 / 3 nilai SM-2, S mengucapkan. Kuis: 1–4 atau A–D. Umum: ? bantuan, Esc tutup, Ctrl/⌘+S simpan HTML luring.",
     "helpUpdateTitle": "Pembaruan & luring",
@@ -4871,11 +4940,14 @@ const appCopy = {
     "errorTitle": "Terjadi kesalahan tak terduga.",
     "errorResetBtn": "Reset pengaturan",
     "errorReloadBtn": "Muat ulang",
-    "errorDismissBtn": "Tutup"
+    "errorDismissBtn": "Tutup",
+    "helpBackupTitle": "Cadangan & pemulihan",
+    "confirmDeleteAgainBtn": "Ketuk lagi untuk menghapus",
+    "toastShareDuplicate": "Beralih ke dek yang sudah ada “{name}”"
   },
   "vi": {
     "otherAppsLabel": "Xem thêm ứng dụng của TaiOne (thẻ mới)",
-    "backupBtn": "Sao lưu JSON",
+    "backupBtn": "Xuất bản sao lưu",
     "createDeckBtn": "+ Dán bộ thẻ",
     "manageBtn": "Sửa",
     "shareBtn": "Chia sẻ",
@@ -4893,7 +4965,7 @@ const appCopy = {
     "speakBtn": "Đọc",
     "flipHint": "Chạm hoặc nhấn",
     "flipHint2": "để lật",
-    "rateHint": "Đánh giá mức nhớ theo SM-2 bên dưới",
+    "rateHint": "Chạm thẻ để lật lại, hoặc đánh giá mức độ nhớ bên dưới",
     "showAnswerBtn": "Xem đáp án",
     "gradeAgain": "Lại",
     "gradeGood": "Tốt",
@@ -4940,7 +5012,7 @@ const appCopy = {
     "pasteLabel": "Mỗi dòng một thẻ (phẩy, Tab hoặc hai chấm)",
     "fillSampleBtn": "Điền mẫu",
     "formatTip": "Trước, Sau (tùy chọn , Ví dụ)",
-    "importJsonLink": "Khôi phục bản sao lưu JSON",
+    "importJsonLink": "Khôi phục từ sao lưu",
     "cancelBtn": "Hủy",
     "createNowBtn": "Tạo và học",
     "modalManageTitle": "Quản lý bộ thẻ",
@@ -4958,7 +5030,7 @@ const appCopy = {
     "helpQuickTitle": "Hướng dẫn nhanh",
     "helpQuickBody": "FlashDeck chạy 100% trên trình duyệt, không quảng cáo, không thu phí. Học ngay với 2 bộ mẫu hoặc dán danh sách trong vài giây.",
     "helpModesBody": "Chuyển đổi Thẻ 3D (SM-2), Trắc nghiệm 4 lựa chọn và Ghép cặp. Lọc thẻ mới/cần ôn, đảo mặt trước-sau và sửa thẻ trực tiếp trong mục Sửa.",
-    "helpDataBody": "Mọi dữ liệu chỉ lưu trên thiết bị. Hãy Sao lưu JSON định kỳ (nhất là trên iOS Safari) và dùng Chia sẻ để tạo liên kết không cần máy chủ.",
+    "helpDataBody": "Mọi bộ thẻ và tiến độ chỉ lưu trên thiết bị của bạn. Dùng Xuất hoặc Khôi phục bản sao lưu bên dưới (khuyên dùng trên iOS Safari) và Chia sẻ để gửi liên kết bộ thẻ.",
     "helpKeysTitle": "Phím tắt",
     "helpKeysBody": "Thẻ 3D: Space lật, 1 / 2 / 3 chấm SM-2, S đọc. Trắc nghiệm: 1–4 hoặc A–D. Chung: ? trợ giúp, Esc đóng, Ctrl/⌘+S lưu HTML ngoại tuyến.",
     "helpUpdateTitle": "Cập nhật & ngoại tuyến",
@@ -4999,11 +5071,14 @@ const appCopy = {
     "errorTitle": "Đã xảy ra lỗi không mong muốn.",
     "errorResetBtn": "Đặt lại cài đặt",
     "errorReloadBtn": "Tải lại",
-    "errorDismissBtn": "Đóng"
+    "errorDismissBtn": "Đóng",
+    "helpBackupTitle": "Sao lưu & khôi phục",
+    "confirmDeleteAgainBtn": "Chạm lại để xóa",
+    "toastShareDuplicate": "Đã chuyển sang bộ thẻ có sẵn “{name}”"
   },
   "th": {
     "otherAppsLabel": "ดูแอปอื่น ๆ ของ TaiOne (แท็บใหม่)",
-    "backupBtn": "สำรอง JSON",
+    "backupBtn": "ส่งออกข้อมูลสำรอง",
     "createDeckBtn": "+ วางชุดการ์ด",
     "manageBtn": "แก้ไข",
     "shareBtn": "แชร์",
@@ -5021,7 +5096,7 @@ const appCopy = {
     "speakBtn": "ฟังเสียง",
     "flipHint": "แตะหรือกด",
     "flipHint2": "เพื่อพลิก",
-    "rateHint": "ประเมินความจำด้วย SM-2 ด้านล่าง",
+    "rateHint": "แตะการ์ดเพื่อพลิกกลับ หรือให้คะแนนความจำด้านล่าง",
     "showAnswerBtn": "ดูคำตอบ",
     "gradeAgain": "อีกครั้ง",
     "gradeGood": "พอได้",
@@ -5068,7 +5143,7 @@ const appCopy = {
     "pasteLabel": "บรรทัดละ 1 การ์ด (จุลภาค, Tab, ทวิภาค)",
     "fillSampleBtn": "ใส่ตัวอย่าง",
     "formatTip": "หน้า, หลัง (ไม่บังคับ , ตัวอย่าง)",
-    "importJsonLink": "กู้คืนไฟล์สำรอง JSON",
+    "importJsonLink": "กู้คืนจากข้อมูลสำรอง",
     "cancelBtn": "ยกเลิก",
     "createNowBtn": "สร้างและเรียน",
     "modalManageTitle": "จัดการชุดการ์ด",
@@ -5086,7 +5161,7 @@ const appCopy = {
     "helpQuickTitle": "คู่มือย่อ",
     "helpQuickBody": "FlashDeck ทำงานในเบราว์เซอร์ 100% ไม่มีโฆษณาและไม่เสียค่าใช้จ่าย เริ่มจากชุดการ์ดตัวอย่างหรือวางรายการสร้างใหม่ได้ในไม่กี่วินาที",
     "helpModesBody": "สลับระหว่างการ์ด 3D (SM-2), ควิซ 4 ตัวเลือก และจับคู่ กรองเฉพาะการ์ดใหม่/ทบทวน สลับด้านหน้า-หลัง และแก้การ์ดได้จากปุ่มแก้ไข",
-    "helpDataBody": "ข้อมูลทั้งหมดเก็บอยู่ในอุปกรณ์นี้เท่านั้น แนะนำสำรอง JSON เป็นระยะ (โดยเฉพาะบน iOS Safari) และกดแชร์เพื่อคัดลอกลิงก์แบบไม่ใช้เซิร์ฟเวอร์",
+    "helpDataBody": "ชุดการ์ดและความคืบหน้าทั้งหมดเก็บไว้ในเครื่องของคุณ ใช้ปุ่มส่งออกหรือกู้คืนด้านล่าง (แนะนำบน iOS Safari) และใช้ปุ่มแชร์เพื่อส่งลิงก์ชุดการ์ด",
     "helpKeysTitle": "คีย์ลัด",
     "helpKeysBody": "การ์ด 3D: Space พลิก, 1 / 2 / 3 ประเมิน SM-2, S ออกเสียง ควิซ: 1–4 หรือ A–D ทั่วไป: ? ช่วยเหลือ, Esc ปิด, Ctrl/⌘+S บันทึก HTML ออฟไลน์",
     "helpUpdateTitle": "อัปเดตและออฟไลน์",
@@ -5127,7 +5202,10 @@ const appCopy = {
     "errorTitle": "เกิดข้อผิดพลาดที่ไม่คาดคิด",
     "errorResetBtn": "รีเซ็ตการตั้งค่า",
     "errorReloadBtn": "โหลดใหม่",
-    "errorDismissBtn": "ปิด"
+    "errorDismissBtn": "ปิด",
+    "helpBackupTitle": "สำรองและกู้คืนข้อมูล",
+    "confirmDeleteAgainBtn": "แตะอีกครั้งเพื่อลบ",
+    "toastShareDuplicate": "สลับไปยังชุดการ์ดที่มีอยู่ “{name}” แล้ว"
   }
 };
 
@@ -5183,6 +5261,9 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
     return out;
   }
 
+  const DAY_MS = 86400000;
+  const AGAIN_MS = 60000;
+
   // --- Default curated decks ---
   function getDefaultDecks() {
     return [
@@ -5192,14 +5273,14 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
         nameEn: 'TOEIC / TOEFL High-Freq',
         lang: 'en-US',
         cards: [
-          { id: 't1', term: 'ubiquitous', phonetic: '/juːˈbɪk.wɪ.təs/ · adj.', meaning: '無所不在的、普遍存在的', meaningEn: 'present, appearing, or found everywhere', example: 'Smartphones have become ubiquitous in modern daily life.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
-          { id: 't2', term: 'mitigate', phonetic: '/ˈmɪt.ɪ.ɡeɪt/ · v.', meaning: '減輕、緩和（風險或傷害）', meaningEn: 'make less severe, serious, or painful', example: 'We implemented regular backups to mitigate data loss.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
-          { id: 't3', term: 'pragmatic', phonetic: '/præɡˈmæt.ɪk/ · adj.', meaning: '務實的、講求實效的', meaningEn: 'dealing with things sensibly and practically', example: 'She took a pragmatic approach to solving the budget issue.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
-          { id: 't4', term: 'unprecedented', phonetic: '/ʌnˈpres.ɪ.den.tɪd/ · adj.', meaning: '史無前例的、空前的', meaningEn: 'never done or known before', example: 'The launch achieved unprecedented demand within hours.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
-          { id: 't5', term: 'streamline', phonetic: '/ˈstriːm.laɪn/ · v.', meaning: '精簡、優化流程', meaningEn: 'make a process more efficient and simpler', example: 'The new tool helps teams streamline weekly reporting.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
-          { id: 't6', term: 'resilient', phonetic: '/rɪˈzɪl.jənt/ · adj.', meaning: '有韌性的、能迅速復原的', meaningEn: 'able to recover quickly from difficulties', example: 'A resilient supply chain adapts quickly to disruptions.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
-          { id: 't7', term: 'discrepancy', phonetic: '/dɪˈskrep.ən.si/ · n.', meaning: '差異、出入、不一致', meaningEn: 'a lack of compatibility or similarity', example: 'Accounting flagged a minor discrepancy in the invoice.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
-          { id: 't8', term: 'feasible', phonetic: '/ˈfiː.zə.bəl/ · adj.', meaning: '可行的、切實可行的', meaningEn: 'possible and practical to do easily', example: 'Shipping the first version in two weeks is feasible.', ef: 2.5, interval: 0, reps: 0, status: 'new' }
+          { id: 't1', term: 'ubiquitous', phonetic: '/juːˈbɪk.wɪ.təs/ · adj.', meaning: '無所不在的、普遍存在的', meaningEn: 'present, appearing, or found everywhere', example: 'Smartphones have become ubiquitous in modern daily life.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 },
+          { id: 't2', term: 'mitigate', phonetic: '/ˈmɪt.ɪ.ɡeɪt/ · v.', meaning: '減輕、緩和（風險或傷害）', meaningEn: 'make less severe, serious, or painful', example: 'We implemented regular backups to mitigate data loss.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 },
+          { id: 't3', term: 'pragmatic', phonetic: '/præɡˈmæt.ɪk/ · adj.', meaning: '務實的、講求實效的', meaningEn: 'dealing with things sensibly and practically', example: 'She took a pragmatic approach to solving the budget issue.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 },
+          { id: 't4', term: 'unprecedented', phonetic: '/ʌnˈpres.ɪ.den.tɪd/ · adj.', meaning: '史無前例的、空前的', meaningEn: 'never done or known before', example: 'The launch achieved unprecedented demand within hours.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 },
+          { id: 't5', term: 'streamline', phonetic: '/ˈstriːm.laɪn/ · v.', meaning: '精簡、優化流程', meaningEn: 'make a process more efficient and simpler', example: 'The new tool helps teams streamline weekly reporting.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 },
+          { id: 't6', term: 'resilient', phonetic: '/rɪˈzɪl.jənt/ · adj.', meaning: '有韌性的、能迅速復原的', meaningEn: 'able to recover quickly from difficulties', example: 'A resilient supply chain adapts quickly to disruptions.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 },
+          { id: 't7', term: 'discrepancy', phonetic: '/dɪˈskrep.ən.si/ · n.', meaning: '差異、出入、不一致', meaningEn: 'a lack of compatibility or similarity', example: 'Accounting flagged a minor discrepancy in the invoice.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 },
+          { id: 't8', term: 'feasible', phonetic: '/ˈfiː.zə.bəl/ · adj.', meaning: '可行的、切實可行的', meaningEn: 'possible and practical to do easily', example: 'Shipping the first version in two weeks is feasible.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 }
         ]
       },
       {
@@ -5208,12 +5289,12 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
         nameEn: 'Japan Travel Phrases',
         lang: 'ja-JP',
         cards: [
-          { id: 'j1', term: 'すみません、メニューをください', phonetic: 'Sumimasen, menyū o kudasai', meaning: '不好意思，請給我菜單', meaningEn: 'Excuse me, may I see the menu?', example: 'Useful when seated at a restaurant.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
-          { id: 'j2', term: 'お会計をお願いします', phonetic: 'Okaikei o onegaishimasu', meaning: '麻煩請幫我結帳', meaningEn: 'Check, please.', example: 'Say this when ready to pay after dining.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
-          { id: 'j3', term: 'クレジットカードは使えますか？', phonetic: 'Kurejitto kādo wa tsukaemasu ka?', meaning: '請問可以刷信用卡嗎？', meaningEn: 'Do you accept credit cards?', example: 'Confirm payment method before checkout.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
-          { id: 'j4', term: 'おすすめは何ですか？', phonetic: 'Osusume wa nan desu ka?', meaning: '請問有什麼推薦的嗎？', meaningEn: 'What do you recommend?', example: 'Great for izakayas and ramen shops.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
-          { id: 'j5', term: '免税はできますか？', phonetic: 'Menzei wa dekimasu ka?', meaning: '請問可以辦理退稅嗎？', meaningEn: 'Is tax-free shopping available?', example: 'Handy at drugstores and department stores.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
-          { id: 'j6', term: '駅はどこですか？', phonetic: 'Eki wa doko desu ka?', meaning: '請問車站在哪裡？', meaningEn: 'Where is the station?', example: 'Add “sumimasen” in front when asking directions.', ef: 2.5, interval: 0, reps: 0, status: 'new' }
+          { id: 'j1', term: 'すみません、メニューをください', phonetic: 'Sumimasen, menyū o kudasai', meaning: '不好意思，請給我菜單', meaningEn: 'Excuse me, may I see the menu?', example: 'Useful when seated at a restaurant.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 },
+          { id: 'j2', term: 'お会計をお願いします', phonetic: 'Okaikei o onegaishimasu', meaning: '麻煩請幫我結帳', meaningEn: 'Check, please.', example: 'Say this when ready to pay after dining.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 },
+          { id: 'j3', term: 'クレジットカードは使えますか？', phonetic: 'Kurejitto kādo wa tsukaemasu ka?', meaning: '請問可以刷信用卡嗎？', meaningEn: 'Do you accept credit cards?', example: 'Confirm payment method before checkout.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 },
+          { id: 'j4', term: 'おすすめは何ですか？', phonetic: 'Osusume wa nan desu ka?', meaning: '請問有什麼推薦的嗎？', meaningEn: 'What do you recommend?', example: 'Great for izakayas and ramen shops.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 },
+          { id: 'j5', term: '免税はできますか？', phonetic: 'Menzei wa dekimasu ka?', meaning: '請問可以辦理退稅嗎？', meaningEn: 'Is tax-free shopping available?', example: 'Handy at drugstores and department stores.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 },
+          { id: 'j6', term: '駅はどこですか？', phonetic: 'Eki wa doko desu ka?', meaning: '請問車站在哪裡？', meaningEn: 'Where is the station?', example: 'Add “sumimasen” in front when asking directions.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 }
         ]
       }
     ];
@@ -5230,6 +5311,8 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
 
   let editingCardId = null;
   let resetUndoSnapshot = null;
+  let deleteConfirmTimer = null;
+  let deleteConfirmArmed = false;
   let errorShown = false;
   let flashSession = { queue: [], totalInitial: 0, reviewedCount: 0, easyCount: 0, isFlipped: false };
   let quizSession = { questions: [], index: 0, score: 0, combo: 0, maxCombo: 0, answered: false, nextTimer: null };
@@ -5269,9 +5352,17 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
     const node = el('toast');
     if (!node) return;
     node.textContent = msg;
+    try { node.showPopover?.(); } catch {}
     node.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => node.classList.remove('show'), durationMs);
+    toastTimer = setTimeout(() => {
+      node.classList.remove('show');
+      setTimeout(() => {
+        if (!node.classList.contains('show')) {
+          try { node.hidePopover?.(); } catch {}
+        }
+      }, 240);
+    }, durationMs);
   }
 
   function sanitizeText(val, maxLen) {
@@ -5302,7 +5393,8 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
         ef: typeof c.ef === 'number' && Number.isFinite(c.ef) ? Math.min(3.0, Math.max(1.3, c.ef)) : 2.5,
         interval: typeof c.interval === 'number' && Number.isFinite(c.interval) && c.interval >= 0 ? Math.round(c.interval) : 0,
         reps: typeof c.reps === 'number' && Number.isFinite(c.reps) && c.reps >= 0 ? Math.round(c.reps) : 0,
-        status: ['new', 'again', 'good', 'mastered'].includes(c.status) ? c.status : 'new'
+        status: ['new', 'again', 'good', 'mastered'].includes(c.status) ? c.status : 'new',
+        dueAt: typeof c.dueAt === 'number' && Number.isFinite(c.dueAt) && c.dueAt >= 0 ? Math.round(c.dueAt) : 0
       });
     }
     if (cards.length === 0) return null;
@@ -5354,8 +5446,14 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
     }
   }
 
+  function isCardDue(card, now = Date.now()) {
+    if (card.status === 'new' || card.status === 'again') return true;
+    return typeof card.dueAt === 'number' && card.dueAt > 0 && card.dueAt <= now;
+  }
+
   function getFocusCards(deck) {
-    return deck.cards.filter(c => c.status === 'new' || c.status === 'again');
+    const now = Date.now();
+    return deck.cards.filter(c => isCardDue(c, now));
   }
 
   function getFilteredCards(deck) {
@@ -5470,6 +5568,18 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
       };
       const clean = sanitizeDeck(rawDeck, newId);
       if (!clean) throw Error('empty');
+      const existing = state.decks.find(d =>
+        d.name === clean.name &&
+        d.cards.length === clean.cards.length &&
+        d.cards.every((c, idx) => c.term === clean.cards[idx].term && c.meaning === clean.cards[idx].meaning)
+      );
+      if (existing) {
+        state.activeDeckId = existing.id;
+        saveState();
+        history.replaceState(null, '', location.pathname + location.search);
+        setTimeout(() => showToast(t('toastShareDuplicate', { name: getDeckDisplayName(existing) })), 260);
+        return;
+      }
       state.decks.push(clean);
       state.activeDeckId = clean.id;
       saveState();
@@ -5731,9 +5841,13 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
 
     const tag = el('cardStatusTag');
     tag.className = 'card-tag';
+    const isDueNow = typeof card.dueAt === 'number' && card.dueAt > 0 && card.dueAt <= Date.now();
     if (card.status === 'again') {
       tag.classList.add('status-again');
       tag.textContent = t('statusAgain');
+    } else if (isDueNow && (card.status === 'good' || card.status === 'mastered')) {
+      tag.classList.add('status-due');
+      tag.textContent = t('statusReview');
     } else if (card.status === 'mastered') {
       tag.classList.add('status-mastered');
       tag.textContent = t('statusMastered');
@@ -5786,6 +5900,7 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
     const cardId = flashSession.queue.shift();
     const card = deck.cards.find(c => c.id === cardId);
     if (!card) return;
+    const now = Date.now();
     const next = computeNextInterval(card, grade);
     card.ef = next.ef;
     card.reps = next.reps;
@@ -5794,12 +5909,15 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
 
     if (grade === 'again') {
       card.status = 'again';
+      card.dueAt = now + AGAIN_MS;
       const pos = Math.min(2, flashSession.queue.length);
       flashSession.queue.splice(pos, 0, cardId);
     } else if (grade === 'good') {
       card.status = 'good';
+      card.dueAt = now + next.interval * DAY_MS;
     } else if (grade === 'easy') {
       card.status = 'mastered';
+      card.dueAt = now + next.interval * DAY_MS;
       flashSession.easyCount += 1;
     }
     saveState();
@@ -5975,6 +6093,16 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
       if (quizSession.combo > quizSession.maxCombo) quizSession.maxCombo = quizSession.combo;
     } else {
       quizSession.combo = 0;
+      const deck = getActiveDeck();
+      const targetCard = deck.cards.find(c => c.id === q.card.id);
+      if (targetCard) {
+        targetCard.status = 'again';
+        targetCard.reps = 0;
+        targetCard.interval = 0;
+        targetCard.dueAt = Date.now() + AGAIN_MS;
+        saveState();
+        updateStudyOptionsUI();
+      }
     }
     updateQuizStats();
 
@@ -6185,7 +6313,7 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
       const meaning = sanitizeText(parts[1], 200);
       const example = sanitizeText(parts.slice(2).join(', '), 260);
       if (term && meaning) {
-        cards.push({ id: 'c-' + Date.now() + '-' + i, term, phonetic: '', meaning, meaningEn: '', example, ef: 2.5, interval: 0, reps: 0, status: 'new' });
+        cards.push({ id: 'c-' + Date.now() + '-' + i, term, phonetic: '', meaning, meaningEn: '', example, ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 });
       }
     }
     return cards;
@@ -6214,6 +6342,17 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
     if (btn) {
       btn.classList.remove('undo-active');
       btn.textContent = t('resetProgressBtn');
+    }
+  }
+
+  function clearDeleteConfirm() {
+    if (deleteConfirmTimer) clearTimeout(deleteConfirmTimer);
+    deleteConfirmTimer = null;
+    deleteConfirmArmed = false;
+    const btn = el('btnDeleteDeck');
+    if (btn) {
+      btn.classList.remove('confirm-active');
+      btn.textContent = t('deleteDeckBtn');
     }
   }
 
@@ -6368,6 +6507,7 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
 
   function openManageModal() {
     editingCardId = null;
+    clearDeleteConfirm();
     el('manageModal').hidden = false;
     renderManageModalList();
     setTimeout(() => el('manageDeckName').focus(), 40);
@@ -6375,6 +6515,7 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
 
   function closeManageModal() {
     clearResetUndo();
+    clearDeleteConfirm();
     editingCardId = null;
     el('manageModal').hidden = true;
     el('btnManageDeck')?.focus();
@@ -6413,7 +6554,8 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
         state.decks = cleanDecks;
         state.activeDeckId = cleanDecks[0].id;
         saveState();
-        closeCreateModal();
+        if (!el('createModal').hidden) closeCreateModal();
+        if (helpDialog.open) helpDialog.close();
         renderDeckList();
         initActiveMode();
         showToast(t('toastImported', { n: cleanDecks.length }));
@@ -6578,17 +6720,27 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
     el('manageModal').addEventListener('click', e => {
       if (e.target === el('manageModal')) closeManageModal();
     });
-    el('btnSaveDeckMeta').addEventListener('click', () => {
+    const saveDeckNameInstant = () => {
       const deck = getActiveDeck();
       const nextName = sanitizeText(el('manageDeckName').value, 60);
-      if (nextName) {
-        deck.name = nextName;
-        deck.nameEn = '';
+      if (!nextName) {
+        el('manageDeckName').value = deck.name;
+        return;
       }
-      deck.lang = el('manageDeckLang').value;
+      if (nextName === deck.name) return;
+      deck.name = nextName;
+      deck.nameEn = '';
       saveState();
       renderDeckList();
-      closeManageModal();
+      showToast(t('toastSavedMeta'));
+    };
+    el('manageDeckName').addEventListener('change', saveDeckNameInstant);
+    el('manageDeckName').addEventListener('blur', saveDeckNameInstant);
+    el('manageDeckLang').addEventListener('change', () => {
+      const deck = getActiveDeck();
+      if (deck.lang === el('manageDeckLang').value) return;
+      deck.lang = el('manageDeckLang').value;
+      saveState();
       showToast(t('toastSavedMeta'));
     });
     el('btnAddCard').addEventListener('click', () => {
@@ -6600,7 +6752,7 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
         return;
       }
       const deck = getActiveDeck();
-      deck.cards.push({ id: 'c-' + Date.now(), term, phonetic: '', meaning, meaningEn: '', example, ef: 2.5, interval: 0, reps: 0, status: 'new' });
+      deck.cards.push({ id: 'c-' + Date.now(), term, phonetic: '', meaning, meaningEn: '', example, ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 });
       el('addCardTerm').value = '';
       el('addCardMeaning').value = '';
       el('addCardExample').value = '';
@@ -6621,6 +6773,7 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
             c.interval = prev.interval;
             c.reps = prev.reps;
             c.status = prev.status;
+            c.dueAt = prev.dueAt || 0;
           }
         }
         clearResetUndo();
@@ -6630,12 +6783,13 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
         return;
       }
       clearResetUndo();
-      const snapshotCards = deck.cards.map(c => ({ id: c.id, ef: c.ef, interval: c.interval, reps: c.reps, status: c.status }));
+      const snapshotCards = deck.cards.map(c => ({ id: c.id, ef: c.ef, interval: c.interval, reps: c.reps, status: c.status, dueAt: c.dueAt || 0 }));
       for (const c of deck.cards) {
         c.ef = 2.5;
         c.interval = 0;
         c.reps = 0;
         c.status = 'new';
+        c.dueAt = 0;
       }
       saveState();
       initActiveMode();
@@ -6661,8 +6815,16 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
         showToast(t('toastKeepOneDeck'));
         return;
       }
+      if (!deleteConfirmArmed) {
+        deleteConfirmArmed = true;
+        const btn = el('btnDeleteDeck');
+        btn.classList.add('confirm-active');
+        btn.textContent = t('confirmDeleteAgainBtn');
+        deleteConfirmTimer = setTimeout(clearDeleteConfirm, 5000);
+        return;
+      }
       const deck = getActiveDeck();
-      if (!window.confirm(t('confirmDeleteDeck', { name: getDeckDisplayName(deck) }))) return;
+      clearDeleteConfirm();
       state.decks = state.decks.filter(d => d.id !== deck.id);
       state.activeDeckId = state.decks[0].id;
       saveState();

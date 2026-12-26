@@ -37,19 +37,11 @@
         </div>
         <div class="brand-text">
           <strong class="brand-title" data-text="appName">FlashDeck</strong>
-          <span class="meta-inline" dir="ltr"><span id="version">v003</span><span class="beta-tag"> · Beta</span> <span class="author-tag">by TaiOne</span></span>
+          <span class="meta-inline" dir="ltr"><span id="version">v004</span><span class="beta-tag"> · Beta</span> <span class="author-tag">by TaiOne</span></span>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <button type="button" class="icon-pill" id="btnBackup" aria-label="Export JSON backup" title="Export JSON backup">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          <span class="hide-sm" data-text="backupBtn">JSON Backup</span>
-        </button>
         <select id="language" aria-label="Language"></select>
         <button type="button" id="help" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
@@ -154,7 +146,7 @@
                 <div class="card-meaning" id="cardMeaning" dir="auto">—</div>
                 <div class="card-example" id="cardExample" dir="auto"></div>
               </div>
-              <div class="card-footer-hint" data-text="rateHint">Rate recall below to schedule with SM-2</div>
+              <div class="card-footer-hint" data-text="rateHint">Tap card to flip back, or rate recall below</div>
             </div>
           </div>
         </div>
@@ -244,10 +236,6 @@
         </div>
       </div>
       <div class="modal-footer">
-        <label class="import-label" for="inputImportJson">
-          <span data-text="importJsonLink">Restore from JSON backup</span>
-          <input type="file" id="inputImportJson" accept=".json,application/json" hidden>
-        </label>
         <div class="modal-footer-btns">
           <button type="button" class="btn-outline" id="btnCancelCreate" data-text="cancelBtn">Cancel</button>
           <button type="button" class="btn-primary-sm" id="btnConfirmCreate" data-text="createNowBtn">Create &amp; Study</button>
@@ -307,8 +295,7 @@
       <div class="modal-footer">
         <button type="button" class="btn-danger-outline" id="btnDeleteDeck" data-text="deleteDeckBtn">Delete deck</button>
         <div class="modal-footer-btns">
-          <button type="button" class="btn-outline" id="btnCloseManageFoot" data-text="close">Close</button>
-          <button type="button" class="btn-primary-sm" id="btnSaveDeckMeta" data-text="saveDeckBtn">Save changes</button>
+          <button type="button" class="btn-primary-sm" id="btnCloseManageFoot" data-text="close">Close</button>
         </div>
       </div>
     </div>
@@ -331,6 +318,17 @@
     <div class="help-section">
       <h3 data-text="helpKeysTitle">Keyboard shortcuts</h3>
       <p data-text="helpKeysBody"></p>
+    </div>
+
+    <div class="help-section">
+      <h3 data-text="helpBackupTitle">Backup &amp; restore</h3>
+      <div class="help-backup-actions">
+        <button type="button" class="help-action-btn" id="btnBackup" data-text="backupBtn">Export backup</button>
+        <label class="help-action-btn" for="inputImportJson">
+          <span data-text="importJsonLink">Restore from backup</span>
+          <input type="file" id="inputImportJson" accept=".json,application/json" hidden>
+        </label>
+      </div>
     </div>
 
     <!-- web:install -->
@@ -374,6 +372,6 @@
     </div>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" popover="manual"></div>
 </body>
 </html>

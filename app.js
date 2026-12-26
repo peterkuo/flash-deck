@@ -31,6 +31,9 @@
     return out;
   }
 
+  const DAY_MS = 86400000;
+  const AGAIN_MS = 60000;
+
   // --- Default curated decks ---
   function getDefaultDecks() {
     return [
@@ -40,14 +43,14 @@
         nameEn: 'TOEIC / TOEFL High-Freq',
         lang: 'en-US',
         cards: [
-          { id: 't1', term: 'ubiquitous', phonetic: '/juːˈbɪk.wɪ.təs/ · adj.', meaning: '無所不在的、普遍存在的', meaningEn: 'present, appearing, or found everywhere', example: 'Smartphones have become ubiquitous in modern daily life.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
-          { id: 't2', term: 'mitigate', phonetic: '/ˈmɪt.ɪ.ɡeɪt/ · v.', meaning: '減輕、緩和（風險或傷害）', meaningEn: 'make less severe, serious, or painful', example: 'We implemented regular backups to mitigate data loss.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
-          { id: 't3', term: 'pragmatic', phonetic: '/præɡˈmæt.ɪk/ · adj.', meaning: '務實的、講求實效的', meaningEn: 'dealing with things sensibly and practically', example: 'She took a pragmatic approach to solving the budget issue.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
-          { id: 't4', term: 'unprecedented', phonetic: '/ʌnˈpres.ɪ.den.tɪd/ · adj.', meaning: '史無前例的、空前的', meaningEn: 'never done or known before', example: 'The launch achieved unprecedented demand within hours.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
-          { id: 't5', term: 'streamline', phonetic: '/ˈstriːm.laɪn/ · v.', meaning: '精簡、優化流程', meaningEn: 'make a process more efficient and simpler', example: 'The new tool helps teams streamline weekly reporting.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
-          { id: 't6', term: 'resilient', phonetic: '/rɪˈzɪl.jənt/ · adj.', meaning: '有韌性的、能迅速復原的', meaningEn: 'able to recover quickly from difficulties', example: 'A resilient supply chain adapts quickly to disruptions.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
-          { id: 't7', term: 'discrepancy', phonetic: '/dɪˈskrep.ən.si/ · n.', meaning: '差異、出入、不一致', meaningEn: 'a lack of compatibility or similarity', example: 'Accounting flagged a minor discrepancy in the invoice.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
-          { id: 't8', term: 'feasible', phonetic: '/ˈfiː.zə.bəl/ · adj.', meaning: '可行的、切實可行的', meaningEn: 'possible and practical to do easily', example: 'Shipping the first version in two weeks is feasible.', ef: 2.5, interval: 0, reps: 0, status: 'new' }
+          { id: 't1', term: 'ubiquitous', phonetic: '/juːˈbɪk.wɪ.təs/ · adj.', meaning: '無所不在的、普遍存在的', meaningEn: 'present, appearing, or found everywhere', example: 'Smartphones have become ubiquitous in modern daily life.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 },
+          { id: 't2', term: 'mitigate', phonetic: '/ˈmɪt.ɪ.ɡeɪt/ · v.', meaning: '減輕、緩和（風險或傷害）', meaningEn: 'make less severe, serious, or painful', example: 'We implemented regular backups to mitigate data loss.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 },
+          { id: 't3', term: 'pragmatic', phonetic: '/præɡˈmæt.ɪk/ · adj.', meaning: '務實的、講求實效的', meaningEn: 'dealing with things sensibly and practically', example: 'She took a pragmatic approach to solving the budget issue.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 },
+          { id: 't4', term: 'unprecedented', phonetic: '/ʌnˈpres.ɪ.den.tɪd/ · adj.', meaning: '史無前例的、空前的', meaningEn: 'never done or known before', example: 'The launch achieved unprecedented demand within hours.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 },
+          { id: 't5', term: 'streamline', phonetic: '/ˈstriːm.laɪn/ · v.', meaning: '精簡、優化流程', meaningEn: 'make a process more efficient and simpler', example: 'The new tool helps teams streamline weekly reporting.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 },
+          { id: 't6', term: 'resilient', phonetic: '/rɪˈzɪl.jənt/ · adj.', meaning: '有韌性的、能迅速復原的', meaningEn: 'able to recover quickly from difficulties', example: 'A resilient supply chain adapts quickly to disruptions.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 },
+          { id: 't7', term: 'discrepancy', phonetic: '/dɪˈskrep.ən.si/ · n.', meaning: '差異、出入、不一致', meaningEn: 'a lack of compatibility or similarity', example: 'Accounting flagged a minor discrepancy in the invoice.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 },
+          { id: 't8', term: 'feasible', phonetic: '/ˈfiː.zə.bəl/ · adj.', meaning: '可行的、切實可行的', meaningEn: 'possible and practical to do easily', example: 'Shipping the first version in two weeks is feasible.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 }
         ]
       },
       {
@@ -56,12 +59,12 @@
         nameEn: 'Japan Travel Phrases',
         lang: 'ja-JP',
         cards: [
-          { id: 'j1', term: 'すみません、メニューをください', phonetic: 'Sumimasen, menyū o kudasai', meaning: '不好意思，請給我菜單', meaningEn: 'Excuse me, may I see the menu?', example: 'Useful when seated at a restaurant.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
-          { id: 'j2', term: 'お会計をお願いします', phonetic: 'Okaikei o onegaishimasu', meaning: '麻煩請幫我結帳', meaningEn: 'Check, please.', example: 'Say this when ready to pay after dining.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
-          { id: 'j3', term: 'クレジットカードは使えますか？', phonetic: 'Kurejitto kādo wa tsukaemasu ka?', meaning: '請問可以刷信用卡嗎？', meaningEn: 'Do you accept credit cards?', example: 'Confirm payment method before checkout.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
-          { id: 'j4', term: 'おすすめは何ですか？', phonetic: 'Osusume wa nan desu ka?', meaning: '請問有什麼推薦的嗎？', meaningEn: 'What do you recommend?', example: 'Great for izakayas and ramen shops.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
-          { id: 'j5', term: '免税はできますか？', phonetic: 'Menzei wa dekimasu ka?', meaning: '請問可以辦理退稅嗎？', meaningEn: 'Is tax-free shopping available?', example: 'Handy at drugstores and department stores.', ef: 2.5, interval: 0, reps: 0, status: 'new' },
-          { id: 'j6', term: '駅はどこですか？', phonetic: 'Eki wa doko desu ka?', meaning: '請問車站在哪裡？', meaningEn: 'Where is the station?', example: 'Add “sumimasen” in front when asking directions.', ef: 2.5, interval: 0, reps: 0, status: 'new' }
+          { id: 'j1', term: 'すみません、メニューをください', phonetic: 'Sumimasen, menyū o kudasai', meaning: '不好意思，請給我菜單', meaningEn: 'Excuse me, may I see the menu?', example: 'Useful when seated at a restaurant.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 },
+          { id: 'j2', term: 'お会計をお願いします', phonetic: 'Okaikei o onegaishimasu', meaning: '麻煩請幫我結帳', meaningEn: 'Check, please.', example: 'Say this when ready to pay after dining.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 },
+          { id: 'j3', term: 'クレジットカードは使えますか？', phonetic: 'Kurejitto kādo wa tsukaemasu ka?', meaning: '請問可以刷信用卡嗎？', meaningEn: 'Do you accept credit cards?', example: 'Confirm payment method before checkout.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 },
+          { id: 'j4', term: 'おすすめは何ですか？', phonetic: 'Osusume wa nan desu ka?', meaning: '請問有什麼推薦的嗎？', meaningEn: 'What do you recommend?', example: 'Great for izakayas and ramen shops.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 },
+          { id: 'j5', term: '免税はできますか？', phonetic: 'Menzei wa dekimasu ka?', meaning: '請問可以辦理退稅嗎？', meaningEn: 'Is tax-free shopping available?', example: 'Handy at drugstores and department stores.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 },
+          { id: 'j6', term: '駅はどこですか？', phonetic: 'Eki wa doko desu ka?', meaning: '請問車站在哪裡？', meaningEn: 'Where is the station?', example: 'Add “sumimasen” in front when asking directions.', ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 }
         ]
       }
     ];
@@ -78,6 +81,8 @@
 
   let editingCardId = null;
   let resetUndoSnapshot = null;
+  let deleteConfirmTimer = null;
+  let deleteConfirmArmed = false;
   let errorShown = false;
   let flashSession = { queue: [], totalInitial: 0, reviewedCount: 0, easyCount: 0, isFlipped: false };
   let quizSession = { questions: [], index: 0, score: 0, combo: 0, maxCombo: 0, answered: false, nextTimer: null };
@@ -117,9 +122,17 @@
     const node = el('toast');
     if (!node) return;
     node.textContent = msg;
+    try { node.showPopover?.(); } catch {}
     node.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => node.classList.remove('show'), durationMs);
+    toastTimer = setTimeout(() => {
+      node.classList.remove('show');
+      setTimeout(() => {
+        if (!node.classList.contains('show')) {
+          try { node.hidePopover?.(); } catch {}
+        }
+      }, 240);
+    }, durationMs);
   }
 
   function sanitizeText(val, maxLen) {
@@ -150,7 +163,8 @@
         ef: typeof c.ef === 'number' && Number.isFinite(c.ef) ? Math.min(3.0, Math.max(1.3, c.ef)) : 2.5,
         interval: typeof c.interval === 'number' && Number.isFinite(c.interval) && c.interval >= 0 ? Math.round(c.interval) : 0,
         reps: typeof c.reps === 'number' && Number.isFinite(c.reps) && c.reps >= 0 ? Math.round(c.reps) : 0,
-        status: ['new', 'again', 'good', 'mastered'].includes(c.status) ? c.status : 'new'
+        status: ['new', 'again', 'good', 'mastered'].includes(c.status) ? c.status : 'new',
+        dueAt: typeof c.dueAt === 'number' && Number.isFinite(c.dueAt) && c.dueAt >= 0 ? Math.round(c.dueAt) : 0
       });
     }
     if (cards.length === 0) return null;
@@ -202,8 +216,14 @@
     }
   }
 
+  function isCardDue(card, now = Date.now()) {
+    if (card.status === 'new' || card.status === 'again') return true;
+    return typeof card.dueAt === 'number' && card.dueAt > 0 && card.dueAt <= now;
+  }
+
   function getFocusCards(deck) {
-    return deck.cards.filter(c => c.status === 'new' || c.status === 'again');
+    const now = Date.now();
+    return deck.cards.filter(c => isCardDue(c, now));
   }
 
   function getFilteredCards(deck) {
@@ -318,6 +338,18 @@
       };
       const clean = sanitizeDeck(rawDeck, newId);
       if (!clean) throw Error('empty');
+      const existing = state.decks.find(d =>
+        d.name === clean.name &&
+        d.cards.length === clean.cards.length &&
+        d.cards.every((c, idx) => c.term === clean.cards[idx].term && c.meaning === clean.cards[idx].meaning)
+      );
+      if (existing) {
+        state.activeDeckId = existing.id;
+        saveState();
+        history.replaceState(null, '', location.pathname + location.search);
+        setTimeout(() => showToast(t('toastShareDuplicate', { name: getDeckDisplayName(existing) })), 260);
+        return;
+      }
       state.decks.push(clean);
       state.activeDeckId = clean.id;
       saveState();
@@ -579,9 +611,13 @@
 
     const tag = el('cardStatusTag');
     tag.className = 'card-tag';
+    const isDueNow = typeof card.dueAt === 'number' && card.dueAt > 0 && card.dueAt <= Date.now();
     if (card.status === 'again') {
       tag.classList.add('status-again');
       tag.textContent = t('statusAgain');
+    } else if (isDueNow && (card.status === 'good' || card.status === 'mastered')) {
+      tag.classList.add('status-due');
+      tag.textContent = t('statusReview');
     } else if (card.status === 'mastered') {
       tag.classList.add('status-mastered');
       tag.textContent = t('statusMastered');
@@ -634,6 +670,7 @@
     const cardId = flashSession.queue.shift();
     const card = deck.cards.find(c => c.id === cardId);
     if (!card) return;
+    const now = Date.now();
     const next = computeNextInterval(card, grade);
     card.ef = next.ef;
     card.reps = next.reps;
@@ -642,12 +679,15 @@
 
     if (grade === 'again') {
       card.status = 'again';
+      card.dueAt = now + AGAIN_MS;
       const pos = Math.min(2, flashSession.queue.length);
       flashSession.queue.splice(pos, 0, cardId);
     } else if (grade === 'good') {
       card.status = 'good';
+      card.dueAt = now + next.interval * DAY_MS;
     } else if (grade === 'easy') {
       card.status = 'mastered';
+      card.dueAt = now + next.interval * DAY_MS;
       flashSession.easyCount += 1;
     }
     saveState();
@@ -823,6 +863,16 @@
       if (quizSession.combo > quizSession.maxCombo) quizSession.maxCombo = quizSession.combo;
     } else {
       quizSession.combo = 0;
+      const deck = getActiveDeck();
+      const targetCard = deck.cards.find(c => c.id === q.card.id);
+      if (targetCard) {
+        targetCard.status = 'again';
+        targetCard.reps = 0;
+        targetCard.interval = 0;
+        targetCard.dueAt = Date.now() + AGAIN_MS;
+        saveState();
+        updateStudyOptionsUI();
+      }
     }
     updateQuizStats();
 
@@ -1033,7 +1083,7 @@
       const meaning = sanitizeText(parts[1], 200);
       const example = sanitizeText(parts.slice(2).join(', '), 260);
       if (term && meaning) {
-        cards.push({ id: 'c-' + Date.now() + '-' + i, term, phonetic: '', meaning, meaningEn: '', example, ef: 2.5, interval: 0, reps: 0, status: 'new' });
+        cards.push({ id: 'c-' + Date.now() + '-' + i, term, phonetic: '', meaning, meaningEn: '', example, ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 });
       }
     }
     return cards;
@@ -1062,6 +1112,17 @@
     if (btn) {
       btn.classList.remove('undo-active');
       btn.textContent = t('resetProgressBtn');
+    }
+  }
+
+  function clearDeleteConfirm() {
+    if (deleteConfirmTimer) clearTimeout(deleteConfirmTimer);
+    deleteConfirmTimer = null;
+    deleteConfirmArmed = false;
+    const btn = el('btnDeleteDeck');
+    if (btn) {
+      btn.classList.remove('confirm-active');
+      btn.textContent = t('deleteDeckBtn');
     }
   }
 
@@ -1216,6 +1277,7 @@
 
   function openManageModal() {
     editingCardId = null;
+    clearDeleteConfirm();
     el('manageModal').hidden = false;
     renderManageModalList();
     setTimeout(() => el('manageDeckName').focus(), 40);
@@ -1223,6 +1285,7 @@
 
   function closeManageModal() {
     clearResetUndo();
+    clearDeleteConfirm();
     editingCardId = null;
     el('manageModal').hidden = true;
     el('btnManageDeck')?.focus();
@@ -1261,7 +1324,8 @@
         state.decks = cleanDecks;
         state.activeDeckId = cleanDecks[0].id;
         saveState();
-        closeCreateModal();
+        if (!el('createModal').hidden) closeCreateModal();
+        if (helpDialog.open) helpDialog.close();
         renderDeckList();
         initActiveMode();
         showToast(t('toastImported', { n: cleanDecks.length }));
@@ -1426,17 +1490,27 @@
     el('manageModal').addEventListener('click', e => {
       if (e.target === el('manageModal')) closeManageModal();
     });
-    el('btnSaveDeckMeta').addEventListener('click', () => {
+    const saveDeckNameInstant = () => {
       const deck = getActiveDeck();
       const nextName = sanitizeText(el('manageDeckName').value, 60);
-      if (nextName) {
-        deck.name = nextName;
-        deck.nameEn = '';
+      if (!nextName) {
+        el('manageDeckName').value = deck.name;
+        return;
       }
-      deck.lang = el('manageDeckLang').value;
+      if (nextName === deck.name) return;
+      deck.name = nextName;
+      deck.nameEn = '';
       saveState();
       renderDeckList();
-      closeManageModal();
+      showToast(t('toastSavedMeta'));
+    };
+    el('manageDeckName').addEventListener('change', saveDeckNameInstant);
+    el('manageDeckName').addEventListener('blur', saveDeckNameInstant);
+    el('manageDeckLang').addEventListener('change', () => {
+      const deck = getActiveDeck();
+      if (deck.lang === el('manageDeckLang').value) return;
+      deck.lang = el('manageDeckLang').value;
+      saveState();
       showToast(t('toastSavedMeta'));
     });
     el('btnAddCard').addEventListener('click', () => {
@@ -1448,7 +1522,7 @@
         return;
       }
       const deck = getActiveDeck();
-      deck.cards.push({ id: 'c-' + Date.now(), term, phonetic: '', meaning, meaningEn: '', example, ef: 2.5, interval: 0, reps: 0, status: 'new' });
+      deck.cards.push({ id: 'c-' + Date.now(), term, phonetic: '', meaning, meaningEn: '', example, ef: 2.5, interval: 0, reps: 0, status: 'new', dueAt: 0 });
       el('addCardTerm').value = '';
       el('addCardMeaning').value = '';
       el('addCardExample').value = '';
@@ -1469,6 +1543,7 @@
             c.interval = prev.interval;
             c.reps = prev.reps;
             c.status = prev.status;
+            c.dueAt = prev.dueAt || 0;
           }
         }
         clearResetUndo();
@@ -1478,12 +1553,13 @@
         return;
       }
       clearResetUndo();
-      const snapshotCards = deck.cards.map(c => ({ id: c.id, ef: c.ef, interval: c.interval, reps: c.reps, status: c.status }));
+      const snapshotCards = deck.cards.map(c => ({ id: c.id, ef: c.ef, interval: c.interval, reps: c.reps, status: c.status, dueAt: c.dueAt || 0 }));
       for (const c of deck.cards) {
         c.ef = 2.5;
         c.interval = 0;
         c.reps = 0;
         c.status = 'new';
+        c.dueAt = 0;
       }
       saveState();
       initActiveMode();
@@ -1509,8 +1585,16 @@
         showToast(t('toastKeepOneDeck'));
         return;
       }
+      if (!deleteConfirmArmed) {
+        deleteConfirmArmed = true;
+        const btn = el('btnDeleteDeck');
+        btn.classList.add('confirm-active');
+        btn.textContent = t('confirmDeleteAgainBtn');
+        deleteConfirmTimer = setTimeout(clearDeleteConfirm, 5000);
+        return;
+      }
       const deck = getActiveDeck();
-      if (!window.confirm(t('confirmDeleteDeck', { name: getDeckDisplayName(deck) }))) return;
+      clearDeleteConfirm();
       state.decks = state.decks.filter(d => d.id !== deck.id);
       state.activeDeckId = state.decks[0].id;
       saveState();

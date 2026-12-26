@@ -2,16 +2,16 @@
 
 [Open FlashDeck](https://peterkuo.github.io/flash-deck/) · [More apps by TaiOne](https://peterkuo.github.io/webApps/)
 
-A minimalist, ad-free, paywall-free flashcard box for phones, tablets, and desktops — **currently released as `v003 · Beta`**. Open and start studying immediately with two preloaded decks, or paste any list of terms to create your own deck in seconds.
+A minimalist, ad-free, paywall-free flashcard box for phones, tablets, and desktops — **currently released as `v004 · Beta`**. Open and start studying immediately with two preloaded decks, or paste any list of terms to create your own deck in seconds.
 
 ## Features
 
-- **3D Flashcards + SM-2 Scheduling**: Flip cards smoothly by clicking or pressing `Space`, then grade recall with **Again** (`1`, requeued in 1 min), **Good** (`2`, 1 day+), or **Easy** (`3`, 4 days+). Toggle **To Review** to focus only on *New* and *Relearning* cards, or toggle **Swap** to study back-to-front (hiding front pronunciation/phonetics to prevent spoilers).
-- **4-Choice Quiz**: Unlimited practice with live combo and accuracy tracking (`1`–`4` or `A`–`D` shortcuts). Respects both **To Review** filtering and **Swap** direction; mini decks (1–3 cards) automatically pull safe distractors so quizzes never break.
+- **3D Flashcards + SM-2 Scheduling**: Flip cards smoothly by clicking or pressing `Space`, then grade recall with **Again** (`1`, requeued in 1 min), **Good** (`2`, 1 day+), or **Easy** (`3`, 4 days+) backed by real `dueAt` timestamps. Toggle **To Review** to focus on *New*, *Relearning*, and *Due* cards, or toggle **Swap** to study back-to-front (hiding front pronunciation/phonetics to prevent spoilers).
+- **4-Choice Quiz**: Unlimited practice with live combo and accuracy tracking (`1`–`4` or `A`–`D` shortcuts). Missed answers automatically mark the card for relearning (`again`); respects both **To Review** filtering and **Swap** direction; mini decks (1–3 cards) automatically pull safe distractors so quizzes never break.
 - **Pair Match**: Timed elimination board (3 columns on desktop, 2 columns on mobile) with mistake counting.
 - **Paste to Create & Manage Decks**: Paste multi-line text separated by comma, full-width comma, Tab, or colon (optional 3rd column for an example). Click **Edit** to rename a deck, change speech language, add, **inline-edit**, or remove individual cards (preserving SM-2 intervals), reset progress, restore preloaded sample decks, or delete a deck.
 - **Native Pronunciation**: Uses the browser's built-in Web Speech API (`S` shortcut on desktop), with graceful fallback toast when unavailable.
-- **Zero-Backend Sharing & Backup**: Click **Share** to open the native share sheet (`navigator.share`) or copy a clean UTF-8 Base64 `#deck=` link (1.8s toast, no tracking params or local paths) — recipients import the deck automatically and the hash clears cleanly. Export/restore everything anytime via **JSON Backup** (recommended on iOS Safari).
+- **Zero-Backend Sharing & Backup**: Click **Share** to open the native share sheet (`navigator.share`) or copy a clean UTF-8 Base64 `#deck=` link (1.8s toast, no tracking params or local paths) — recipients import the deck automatically (with duplicate detection) and the hash clears cleanly. Export or restore everything anytime inside **? → Backup & restore** (recommended on iOS Safari).
 - **Resilient & Accessible Baseline**: Versioned `localStorage` (`schemaVersion: 1`) with corrupt-JSON recovery, global `error`/`unhandledrejection` escape hatch, WCAG AA contrast, ≥ 44×44px touch targets, `prefers-reduced-motion` support, one-tap Undo for progress resets, and keyboard shortcuts (`?` Help, `Esc` close, `Ctrl/⌘+S` offline HTML).
 
 ## Privacy & Page Views
