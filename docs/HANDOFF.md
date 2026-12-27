@@ -1,7 +1,7 @@
 # 專案交接（flash-deck）
 
 ## 目標與使用情境
-**FlashDeck（無付費牆極簡記憶閃卡盒）**：免註冊、零廣告、純前端離線運作的輕量閃卡工具，點開 1 秒即可開刷預載牌組（多益高頻 8 張、日旅短句 6 張），貼上多行文字 3 秒建新牌組，並提供 3D 翻卡（SM-2 真實 `dueAt` 到期排程）、四選一測驗（答錯回寫 `again`）、配對消消樂、只刷「加強／新卡／已到期」篩選、正反面互換刷題、管理 Modal 即時儲存與單卡行內編輯、兩段式刪除確認、就地復原重設進度、原生朗讀、免後端 URL Hash 分享（含重複匯入去重）與說明視窗內建備份／還原。目前為 **`v004 · Beta`** 版（因尚未完成 iOS/Android 實機測試，維持 `Beta` 標記不擅自轉正）。
+**FlashDeck（無付費牆極簡記憶閃卡盒）**：免註冊、零廣告、純前端離線運作的輕量閃卡工具，點開 1 秒即可開刷預載牌組（多益高頻 8 張、日旅短句 6 張），貼上多行文字 3 秒建新牌組，並提供 3D 翻卡（SM-2 真實 `dueAt` 到期排程）、四選一測驗（答錯回寫 `again`）、配對消消樂、只刷「加強／新卡／已到期」篩選、正反面互換刷題、管理 Modal 即時儲存與單卡行內編輯、兩段式刪除確認、就地復原重設進度、原生朗讀、免後端 URL Hash 分享（含重複匯入去重）與說明視窗內建備份／還原。目前為 **`v005 · Beta`** 版（`v005` 將分享複製降級的原生 `window.prompt()` 改為內嵌 `#copyShareDialog`；因尚未完成 iOS/Android 實機測試，維持 `Beta` 標記不擅自轉正）。
 
 ## 使用者已確認的偏好、專案例外及原因
 - 2026-12-25 使用者明確授權依最新 `webapp-kit` R2 規範（`d6540e5`）全面升級、打磨 UI/互動、封存舊版、自動 `git commit` & `git push`（GitHub Pages），保留既有 `Beta` 標記且不動公開目錄 `webApps`（由協調者統一批次同步）。
@@ -14,7 +14,7 @@
 - `style.css`：R2 共用 Design Tokens（`--bg`、`--surface`、`--ink`、`--accent`、`--line`、`--radius`、`--tap-min: 44px`）、WCAG AA 語意色與次要文字對比（全數 ≥ 5.2:1）、`@media (prefers-reduced-motion: reduce)`、`.flashcard:focus-visible`、`.flashcard.no-transition` 防閃現、`.card-face` 長文可捲動、無 `url()` 與 `@import`。
 - `app.js`：核心邏輯、`schemaVersion: 1` 安全序列化與舊版無痛遷移／損毀 JSON 安全降級、全域 `error`/`unhandledrejection` 逃生出口（無 `location.reload`、相容離線單檔）、R053 `navigator.share`＋剪貼簿降級與 1.8s Toast、重設進度 8 秒原地「復原重設」、3D 翻卡防閃現背面答案、配對磚 `aria-pressed`、Modal 關閉歸還焦點、`?` 開說明與 `Esc` 關彈窗。嚴格僅用 `localStorage.getItem/setItem/removeItem`。
 - `locales.js`：18 語系共用 `messages`＋18 語系完整 `appCopy`（**129 鍵等鍵**，含分享去重提示、白話備份文案、兩段式刪除確認與 `? / Esc / Ctrl/⌘+S` 快捷鍵說明）。
-- `site.js` / `sw.js` / `download.js` / `versions.js` / `version.js`：雙快取手動更新、GoatCounter `/flash-deck/` 統計、`Ctrl/⌘+S` 下載固定單檔、歷史版本按需查詢（`version.js` = `v004`）。
+- `site.js` / `sw.js` / `download.js` / `versions.js` / `version.js`：雙快取手動更新、GoatCounter `/flash-deck/` 統計、`Ctrl/⌘+S` 下載固定單檔、歷史版本按需查詢（`version.js` = `v005`）。
 - `history/`：已封存 `v001.html` 與 **`v002.html`**（`1d8f33b5fa279ed654a026752b33f264d8de88df`）及 `history/index.json`。
 - `.github/workflows/verify.yml` & `tools/smoke.mjs`：CI 自動跑 `node --test tools/verify.mjs`、Playwright 桌機＋手機煙霧測試與部署後 Pages 健康檢查。
 
@@ -23,6 +23,8 @@
 - 授權明細見 [RIGHTS.md](RIGHTS.md)；MIT License 署名 `TaiOne`。
 
 ## 本次更新的通用偏好與範本同步狀態
+- **2026-12-27（`v005 · Beta`，Wave 3 底線修繕）**：
+  - 將牌組分享連結複製降級的原生 `window.prompt()` 改為內嵌 `#copyShareDialog`（R099/R143，保留 `#helpDialog` 為首位 `<dialog>`），並通過 `verify.mjs` 19/19、`stability-lint` 0 error / 116 warn、`stability-smoke` 8/8 gates。
 - **2026-12-26（`v004 · Beta`，Wave1-PublicFix 依 `docs/REVIEW.md` 修繕）**：
   1. **補齊真實 SM-2 `dueAt` 時間戳與 4-Choice 回寫**：卡片新增 `dueAt`（相容舊版 `schemaVersion: 1`），評分寫入實際到期毫秒時間；`To Review` 改為篩選新卡、`again` 與已到期卡片；4-Choice 答錯自動將卡片標為 `again` 並更新待複習計數；重設與復原進度一併保存 `dueAt`。
   2. **首屏 80/20 減法、美學淨化與備份動線合一**：移除頂部 `#btnBackup` 與建卡彈窗的 `#inputImportJson`，於 `#helpDialog` 內合併成對的「匯出備份檔 / 從備份還原」區塊並改用白話文案；拿掉背景點陣、品牌紫藍漸層與背面橫線，品牌與版本改同列純文字並縮減 `--top-gap`；`#toast` 補上 `popover="manual"`（R098）。

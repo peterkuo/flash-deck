@@ -1532,7 +1532,8 @@ dialog::backdrop {
   font-size: 19px;
 }
 
-#close {
+#close,
+.dialog-close-btn {
   min-width: 44px;
   min-height: 44px;
   border-radius: 12px;
@@ -1540,6 +1541,15 @@ dialog::backdrop {
   font-size: 22px;
   display: grid;
   place-items: center;
+}
+
+.copy-share-text {
+  width: 100%;
+  min-height: 96px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
 }
 
 .help-section {

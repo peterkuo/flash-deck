@@ -400,6 +400,8 @@
     el('language').setAttribute('aria-label', dict.language);
     el('help').setAttribute('aria-label', dict.help);
     el('close').setAttribute('aria-label', dict.close);
+    const copyClose = el('copyShareClose');
+    if (copyClose) copyClose.setAttribute('aria-label', dict.close);
     el('btnCloseCreate').setAttribute('aria-label', dict.close);
     el('btnCloseManage').setAttribute('aria-label', dict.close);
     el('btnBackup').setAttribute('aria-label', t('backupBtn'));
@@ -1427,10 +1429,26 @@
           ta.remove();
           if (ok) { showToast(t('toastShareCopied')); return; }
         } catch {}
-        window.prompt(t('promptShareFallback'), shareUrl);
-        showToast(t('toastShareError'));
+        const copyDlg = el('copyShareDialog');
+        const copyText = el('copyShareText');
+        if (copyDlg && copyText) {
+          copyText.value = shareUrl;
+          if (typeof copyDlg.showModal === 'function' && !copyDlg.open) copyDlg.showModal();
+          else copyDlg.setAttribute('open', '');
+          copyText.focus({ preventScroll: true });
+          copyText.select();
+        } else {
+          showToast(t('toastShareError'));
+        }
       }
     });
+
+    const copyShareDlg = el('copyShareDialog');
+    if (copyShareDlg) {
+      copyShareDlg.addEventListener('click', e => {
+        if (e.target === copyShareDlg && typeof copyShareDlg.close === 'function') copyShareDlg.close();
+      });
+    }
 
     // Create modal events
     el('btnOpenCreate').addEventListener('click', openCreateModal);

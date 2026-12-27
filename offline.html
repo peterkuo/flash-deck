@@ -1548,7 +1548,8 @@ dialog::backdrop {
   font-size: 19px;
 }
 
-#close {
+#close,
+.dialog-close-btn {
   min-width: 44px;
   min-height: 44px;
   border-radius: 12px;
@@ -1556,6 +1557,15 @@ dialog::backdrop {
   font-size: 22px;
   display: grid;
   place-items: center;
+}
+
+.copy-share-text {
+  width: 100%;
+  min-height: 96px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
 }
 
 .help-section {
@@ -2251,6 +2261,14 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 
+  <dialog id="copyShareDialog" class="copy-share-dialog" aria-labelledby="copyShareTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="copyShareTitle" data-text="promptShareFallback">Copy share link</h2>
+      <button id="copyShareClose" class="dialog-close-btn" type="submit" aria-label="Close">×</button>
+    </form>
+    <textarea id="copyShareText" class="textarea-input copy-share-text" readonly rows="4" dir="ltr" aria-labelledby="copyShareTitle"></textarea>
+  </dialog>
+
   <div class="error-banner" id="errorBanner" role="alert" aria-live="assertive" hidden>
     <span class="error-banner-msg" id="errorBannerMsg" data-text="errorTitle">Something unexpected went wrong.</span>
     <div class="error-banner-actions">
@@ -2262,7 +2280,7 @@ SOFTWARE.</pre></details>
 
   <div class="toast" id="toast" role="status" aria-live="polite" popover="manual"></div>
 <script>
-const RELEASE = 'v004';
+const RELEASE = 'v005';
 </script>
 <script>
 'use strict';
@@ -5630,6 +5648,8 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
     el('language').setAttribute('aria-label', dict.language);
     el('help').setAttribute('aria-label', dict.help);
     el('close').setAttribute('aria-label', dict.close);
+    const copyClose = el('copyShareClose');
+    if (copyClose) copyClose.setAttribute('aria-label', dict.close);
     el('btnCloseCreate').setAttribute('aria-label', dict.close);
     el('btnCloseManage').setAttribute('aria-label', dict.close);
     el('btnBackup').setAttribute('aria-label', t('backupBtn'));
@@ -6657,10 +6677,26 @@ if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLa
           ta.remove();
           if (ok) { showToast(t('toastShareCopied')); return; }
         } catch {}
-        window.prompt(t('promptShareFallback'), shareUrl);
-        showToast(t('toastShareError'));
+        const copyDlg = el('copyShareDialog');
+        const copyText = el('copyShareText');
+        if (copyDlg && copyText) {
+          copyText.value = shareUrl;
+          if (typeof copyDlg.showModal === 'function' && !copyDlg.open) copyDlg.showModal();
+          else copyDlg.setAttribute('open', '');
+          copyText.focus({ preventScroll: true });
+          copyText.select();
+        } else {
+          showToast(t('toastShareError'));
+        }
       }
     });
+
+    const copyShareDlg = el('copyShareDialog');
+    if (copyShareDlg) {
+      copyShareDlg.addEventListener('click', e => {
+        if (e.target === copyShareDlg && typeof copyShareDlg.close === 'function') copyShareDlg.close();
+      });
+    }
 
     // Create modal events
     el('btnOpenCreate').addEventListener('click', openCreateModal);

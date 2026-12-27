@@ -363,6 +363,14 @@
     </footer>
   </dialog>
 
+  <dialog id="copyShareDialog" class="copy-share-dialog" aria-labelledby="copyShareTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="copyShareTitle" data-text="promptShareFallback">Copy share link</h2>
+      <button id="copyShareClose" class="dialog-close-btn" type="submit" aria-label="Close">×</button>
+    </form>
+    <textarea id="copyShareText" class="textarea-input copy-share-text" readonly rows="4" dir="ltr" aria-labelledby="copyShareTitle"></textarea>
+  </dialog>
+
   <div class="error-banner" id="errorBanner" role="alert" aria-live="assertive" hidden>
     <span class="error-banner-msg" id="errorBannerMsg" data-text="errorTitle">Something unexpected went wrong.</span>
     <div class="error-banner-actions">
