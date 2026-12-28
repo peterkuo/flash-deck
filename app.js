@@ -119,6 +119,10 @@
 
   // --- Helpers ---
   function showToast(msg, durationMs = 1800) {
+    if (blocked) {
+      msg = t('writeConflict');
+      durationMs = 6000;
+    }
     const node = el('toast');
     if (!node) return;
     node.textContent = msg;
@@ -177,21 +181,104 @@
     };
   }
 
-  function saveState() {
-    try {
-      localStorage.setItem(STATE_KEY, JSON.stringify({
-        schemaVersion: SCHEMA_VERSION,
-        activeDeckId: state.activeDeckId,
-        studyFilter: state.studyFilter,
-        swapSides: state.swapSides,
-        decks: state.decks
-      }));
-    } catch {}
+  // Keep a short-lived revision marker while other tabs receive the storage
+  // event. An out-of-date tab must never overwrite a more recent revision.
+  function serialized(key, action) {
+    if (!navigator.locks?.request) return Promise.resolve().then(action);
+    const marker = key + ':saved:';
+    const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+    return navigator.locks.request(key, async () => {
+      const { held } = await navigator.locks.query();
+      const latest = Math.max(0, ...held.filter(l => l.name.startsWith(marker))
+        .map(l => Number(l.name.slice(marker.length))));
+      if (latest) {
+        for (let i = 0; i < 10; i++) {
+          let current;
+          try { current = JSON.parse(localStorage.getItem(key)); }
+          catch { return null; }
+          if (current?.revision >= latest) break;
+          if (i === 9) return null;
+          await delay(10);
+        }
+      }
+      const result = action();
+      if (result?.revision) {
+        await new Promise(resolve => {
+          navigator.locks.request(marker + result.revision, {mode:'shared'}, () => {
+            resolve();
+            return delay(1000);
+          }).catch(resolve);
+        });
+      }
+      return result;
+    });
   }
+
+
+
+
+  let baseline = null;
+  let writing = 0;
+  let generation = 0;
+  let blocked = false;
+  const uniqueDeckId = prefix => prefix + (globalThis.crypto?.randomUUID?.() ||
+    Date.now() + '-' + Math.random().toString(36).slice(2));
+
+  // Only an independent new deck can rebase. Never overwrite another
+  // tab's edits, deletion, progress or import using an old snapshot.
+  function saveState(added = null) {
+    const payload = {
+      schemaVersion: SCHEMA_VERSION,
+      activeDeckId: state.activeDeckId,
+      studyFilter: state.studyFilter,
+      swapSides: state.swapSides,
+      decks: state.decks
+    };
+    const draft = JSON.stringify(payload);
+    const generationAtStart = generation;
+    writing++;
+    return serialized(STATE_KEY, () => {
+      if (blocked || generation !== generationAtStart) return null;
+      let raw, saved, next;
+      try {
+        raw = localStorage.getItem(STATE_KEY);
+        saved = JSON.parse(raw);
+        next = JSON.parse(draft);
+      } catch { return null; }
+      const stale = raw !== baseline;
+      if (stale) {
+        if (!added || !Array.isArray(saved?.decks) ||
+            saved.decks.some(d => d.id === added.id)) return null;
+        next = {...saved, decks:[...saved.decks, added], activeDeckId:added.id};
+      }
+      if (next.decks.length > MAX_DECKS) return null;
+      const revision = (Number.isSafeInteger(saved?.revision) ? saved.revision : 0) + 1;
+      const text = JSON.stringify({...next, revision});
+      try { localStorage.setItem(STATE_KEY, text); } catch { return null; }
+      baseline = text;
+      if (stale) {
+        generation++;
+        state.decks = next.decks.map((d,i)=>sanitizeDeck(d,'saved-'+i)).filter(Boolean);
+        state.studyFilter = next.studyFilter === 'focus' ? 'focus' : 'all';
+        state.swapSides = !!next.swapSides;
+        renderDeckList();
+      }
+      return { revision };
+    }).catch(() => null).then(result => {
+      writing--;
+      if (!result) {
+        blocked = true;
+        showToast(t('writeConflict'), 6000);
+      }
+      return !!result;
+    });
+  }
+
 
   function loadState() {
     try {
       const raw = localStorage.getItem(STATE_KEY);
+      baseline = raw;
       if (!raw) return;
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.decks)) return;
@@ -321,7 +408,7 @@
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       const payload = JSON.parse(new TextDecoder().decode(bytes));
       if (!payload || !payload.n || !Array.isArray(payload.c)) throw Error('invalid');
-      const newId = 'shared-' + Date.now();
+      const newId = uniqueDeckId('shared-');
       const rawDeck = {
         id: newId,
         name: payload.n,
@@ -352,7 +439,7 @@
       }
       state.decks.push(clean);
       state.activeDeckId = clean.id;
-      saveState();
+      saveState(clean);
       history.replaceState(null, '', location.pathname + location.search);
       setTimeout(() => showToast(t('toastShareImport', { name: clean.name, n: clean.cards.length })), 260);
     } catch {
@@ -1316,7 +1403,7 @@
   function handleImportJson(file) {
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       try {
         const parsed = JSON.parse(String(reader.result));
         const rawList = Array.isArray(parsed?.decks) ? parsed.decks : Array.isArray(parsed) ? parsed : null;
@@ -1325,7 +1412,7 @@
         if (cleanDecks.length === 0) throw Error('empty');
         state.decks = cleanDecks;
         state.activeDeckId = cleanDecks[0].id;
-        saveState();
+        if (!await saveState()) return;
         if (!el('createModal').hidden) closeCreateModal();
         if (helpDialog.open) helpDialog.close();
         renderDeckList();
@@ -1478,17 +1565,23 @@
         ].join('\n');
       updateParsePreview();
     });
-    el('btnConfirmCreate').addEventListener('click', () => {
+    el('btnConfirmCreate').addEventListener('click', async () => {
+      if (writing) return;
       const cards = parseBulkText(el('inputBulkText').value);
       if (cards.length < 2) {
         showToast(t('toastNeedCards'));
         return;
       }
       const name = sanitizeText(el('inputDeckName').value, 60) || t('defaultNewDeck');
-      const newDeck = { id: 'deck-' + Date.now(), name, nameEn: '', lang: el('inputDeckLang').value, cards };
+      const previous = state.activeDeckId;
+      const newDeck = { id: uniqueDeckId('deck-'), name, nameEn: '', lang: el('inputDeckLang').value, cards };
       state.decks.push(newDeck);
       state.activeDeckId = newDeck.id;
-      saveState();
+      if (!await saveState(newDeck)) {
+        state.decks = state.decks.filter(d => d.id !== newDeck.id);
+        state.activeDeckId = previous;
+        return;
+      }
       el('inputDeckName').value = '';
       el('inputBulkText').value = '';
       closeCreateModal();
@@ -1622,11 +1715,19 @@
       showToast(t('toastDeckDeleted'));
     });
 
-    el('btnErrorReset')?.addEventListener('click', () => {
-      try {
-        localStorage.removeItem(STATE_KEY);
-        localStorage.removeItem(LANG_KEY);
-      } catch {}
+    el('btnErrorReset')?.addEventListener('click', async () => {
+      const cleared = await serialized(STATE_KEY, () => {
+        try {
+          if (localStorage.getItem(STATE_KEY) !== baseline) return null;
+          localStorage.removeItem(STATE_KEY);
+          localStorage.removeItem(LANG_KEY);
+          generation++;
+          baseline = null;
+          blocked = false;
+          return true;
+        } catch { return null; }
+      }).catch(() => null);
+      if (!cleared) return showToast(t('writeConflict'),6000);
       clearResetUndo();
       state.decks = getDefaultDecks();
       state.activeDeckId = state.decks[0].id;
