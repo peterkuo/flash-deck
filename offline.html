@@ -2258,6 +2258,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
       <a class="other-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" id="otherAppsLink" data-text="otherApps">Explore more apps by TaiOne ↗</a>
+      <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=flash-deck&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
     </footer>
   </dialog>
 
@@ -2280,7 +2281,7 @@ SOFTWARE.</pre></details>
 
   <div class="toast" id="toast" role="status" aria-live="polite" popover="manual"></div>
 <script>
-const RELEASE = 'v006';
+const RELEASE = 'v007';
 </script>
 <script>
 'use strict';
@@ -2317,7 +2318,8 @@ const messages = {
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
+    "updateFailed": "Update failed. Try again when online.",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -2349,7 +2351,8 @@ const messages = {
     "checking": "檢查中…",
     "latest": "已是最新版。",
     "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -2381,7 +2384,8 @@ const messages = {
     "checking": "正在检查…",
     "latest": "已是最新版。",
     "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "name": "日本語",
@@ -2413,7 +2417,8 @@ const messages = {
     "checking": "確認中…",
     "latest": "最新のバージョンです。",
     "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "name": "한국어",
@@ -2445,7 +2450,8 @@ const messages = {
     "checking": "확인 중…",
     "latest": "최신 버전입니다.",
     "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "name": "Español",
@@ -2477,7 +2483,8 @@ const messages = {
     "checking": "Buscando…",
     "latest": "Ya tienes la última versión.",
     "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "name": "Português",
@@ -2509,7 +2516,8 @@ const messages = {
     "checking": "Verificando…",
     "latest": "Você já tem a versão mais recente.",
     "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "name": "Français",
@@ -2541,7 +2549,8 @@ const messages = {
     "checking": "Vérification…",
     "latest": "La version est à jour.",
     "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "name": "Deutsch",
@@ -2573,7 +2582,8 @@ const messages = {
     "checking": "Suche läuft…",
     "latest": "Die Version ist aktuell.",
     "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "name": "Italiano",
@@ -2605,7 +2615,8 @@ const messages = {
     "checking": "Verifica in corso…",
     "latest": "Hai già la versione più recente.",
     "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "name": "Русский",
@@ -2637,7 +2648,8 @@ const messages = {
     "checking": "Проверка…",
     "latest": "У вас последняя версия.",
     "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "name": "Türkçe",
@@ -2669,7 +2681,8 @@ const messages = {
     "checking": "Kontrol ediliyor…",
     "latest": "Sürüm güncel.",
     "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "name": "العربية",
@@ -2701,7 +2714,8 @@ const messages = {
     "checking": "جارٍ التحقّق…",
     "latest": "لديك أحدث إصدار.",
     "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2733,7 +2747,8 @@ const messages = {
     "checking": "जाँच जारी है…",
     "latest": "आपके पास नवीनतम संस्करण है।",
     "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "name": "বাংলা",
@@ -2765,7 +2780,8 @@ const messages = {
     "checking": "যাচাই চলছে…",
     "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
     "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2797,7 +2813,8 @@ const messages = {
     "checking": "Memeriksa…",
     "latest": "Versi sudah terbaru.",
     "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2829,7 +2846,8 @@ const messages = {
     "checking": "Đang kiểm tra…",
     "latest": "Bạn đang dùng phiên bản mới nhất.",
     "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "name": "ไทย",
@@ -2861,7 +2879,8 @@ const messages = {
     "checking": "กำลังตรวจสอบ…",
     "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
     "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 };
 
@@ -2996,7 +3015,8 @@ const appCopy = {
     "errorDismissBtn": "Dismiss",
     "helpBackupTitle": "Backup & restore",
     "confirmDeleteAgainBtn": "Tap again to delete",
-    "toastShareDuplicate": "Switched to existing deck “{name}”"
+    "toastShareDuplicate": "Switched to existing deck “{name}”",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "otherAppsLabel": "查看 TaiOne 的其他應用程式（另開分頁）",
@@ -3127,7 +3147,8 @@ const appCopy = {
     "errorDismissBtn": "關閉提示",
     "helpBackupTitle": "資料備份與還原",
     "confirmDeleteAgainBtn": "再按一次確認刪除",
-    "toastShareDuplicate": "已切換至現有牌組「{name}」"
+    "toastShareDuplicate": "已切換至現有牌組「{name}」",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "otherAppsLabel": "查看 TaiOne 的其他应用（新标签页打开）",
@@ -3258,7 +3279,8 @@ const appCopy = {
     "errorDismissBtn": "关闭提示",
     "helpBackupTitle": "数据备份与恢复",
     "confirmDeleteAgainBtn": "再按一次确认删除",
-    "toastShareDuplicate": "已切换至现有卡组“{name}”"
+    "toastShareDuplicate": "已切换至现有卡组“{name}”",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "otherAppsLabel": "TaiOne の他のアプリを見る（新しいタブ）",
@@ -3389,7 +3411,8 @@ const appCopy = {
     "errorDismissBtn": "閉じる",
     "helpBackupTitle": "バックアップと復元",
     "confirmDeleteAgainBtn": "もう一度押して削除",
-    "toastShareDuplicate": "既存のデッキ「{name}」に切り替えました"
+    "toastShareDuplicate": "既存のデッキ「{name}」に切り替えました",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "otherAppsLabel": "TaiOne의 다른 앱 보기(새 탭)",
@@ -3520,7 +3543,8 @@ const appCopy = {
     "errorDismissBtn": "닫기",
     "helpBackupTitle": "백업 및 복원",
     "confirmDeleteAgainBtn": "한 번 더 눌러 삭제",
-    "toastShareDuplicate": "기존 덱 “{name}”(으)로 전환했습니다"
+    "toastShareDuplicate": "기존 덱 “{name}”(으)로 전환했습니다",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "otherAppsLabel": "Ver más apps de TaiOne (nueva pestaña)",
@@ -3651,7 +3675,8 @@ const appCopy = {
     "errorDismissBtn": "Cerrar",
     "helpBackupTitle": "Copia de seguridad y restauración",
     "confirmDeleteAgainBtn": "Pulsa otra vez para eliminar",
-    "toastShareDuplicate": "Cambiado al mazo existente «{name}»"
+    "toastShareDuplicate": "Cambiado al mazo existente «{name}»",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "otherAppsLabel": "Ver mais apps de TaiOne (nova aba)",
@@ -3782,7 +3807,8 @@ const appCopy = {
     "errorDismissBtn": "Fechar",
     "helpBackupTitle": "Backup e restauração",
     "confirmDeleteAgainBtn": "Toque novamente para excluir",
-    "toastShareDuplicate": "Alternado para o baralho existente “{name}”"
+    "toastShareDuplicate": "Alternado para o baralho existente “{name}”",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "otherAppsLabel": "Voir d’autres applis de TaiOne (nouvel onglet)",
@@ -3913,7 +3939,8 @@ const appCopy = {
     "errorDismissBtn": "Fermer",
     "helpBackupTitle": "Sauvegarde et restauration",
     "confirmDeleteAgainBtn": "Appuyez encore pour supprimer",
-    "toastShareDuplicate": "Basculé vers le paquet existant « {name} »"
+    "toastShareDuplicate": "Basculé vers le paquet existant « {name} »",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "otherAppsLabel": "Weitere Apps von TaiOne ansehen (neuer Tab)",
@@ -4044,7 +4071,8 @@ const appCopy = {
     "errorDismissBtn": "Schließen",
     "helpBackupTitle": "Sicherung & Wiederherstellung",
     "confirmDeleteAgainBtn": "Zum Löschen erneut tippen",
-    "toastShareDuplicate": "Zum bestehenden Stapel „{name}“ gewechselt"
+    "toastShareDuplicate": "Zum bestehenden Stapel „{name}“ gewechselt",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "otherAppsLabel": "Scopri altre app di TaiOne (nuova scheda)",
@@ -4175,7 +4203,8 @@ const appCopy = {
     "errorDismissBtn": "Chiudi",
     "helpBackupTitle": "Backup e ripristino",
     "confirmDeleteAgainBtn": "Tocca ancora per eliminare",
-    "toastShareDuplicate": "Passato al mazzo esistente «{name}»"
+    "toastShareDuplicate": "Passato al mazzo esistente «{name}»",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "otherAppsLabel": "Другие приложения TaiOne (новая вкладка)",
@@ -4306,7 +4335,8 @@ const appCopy = {
     "errorDismissBtn": "Закрыть",
     "helpBackupTitle": "Резервная копия и восстановление",
     "confirmDeleteAgainBtn": "Нажмите ещё раз для удаления",
-    "toastShareDuplicate": "Открыта существующая колода «{name}»"
+    "toastShareDuplicate": "Открыта существующая колода «{name}»",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "otherAppsLabel": "TaiOne’ın diğer uygulamaları (yeni sekme)",
@@ -4437,7 +4467,8 @@ const appCopy = {
     "errorDismissBtn": "Kapat",
     "helpBackupTitle": "Yedekleme ve geri yükleme",
     "confirmDeleteAgainBtn": "Silmek için tekrar dokunun",
-    "toastShareDuplicate": "Mevcut “{name}” destesine geçildi"
+    "toastShareDuplicate": "Mevcut “{name}” destesine geçildi",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "otherAppsLabel": "استكشف تطبيقات TaiOne الأخرى (تبويب جديد)",
@@ -4568,7 +4599,8 @@ const appCopy = {
     "errorDismissBtn": "إغلاق",
     "helpBackupTitle": "النسخ الاحتياطي والاستعادة",
     "confirmDeleteAgainBtn": "اضغط مجددًا للحذف",
-    "toastShareDuplicate": "تم التبديل إلى المجموعة الموجودة «{name}»"
+    "toastShareDuplicate": "تم التبديل إلى المجموعة الموجودة «{name}»",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "otherAppsLabel": "TaiOne के अन्य ऐप देखें (नया टैब)",
@@ -4699,7 +4731,8 @@ const appCopy = {
     "errorDismissBtn": "बंद करें",
     "helpBackupTitle": "बैकअप और पुनर्स्थापना",
     "confirmDeleteAgainBtn": "हटाने के लिए फिर टैप करें",
-    "toastShareDuplicate": "मौजूदा डेक “{name}” पर स्विच किया गया"
+    "toastShareDuplicate": "मौजूदा डेक “{name}” पर स्विच किया गया",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "otherAppsLabel": "TaiOne-এর অন্যান্য অ্যাপ দেখুন (নতুন ট্যাব)",
@@ -4830,7 +4863,8 @@ const appCopy = {
     "errorDismissBtn": "বন্ধ করুন",
     "helpBackupTitle": "ব্যাকআপ ও পুনরুদ্ধার",
     "confirmDeleteAgainBtn": "মুছতে আবার ট্যাপ করুন",
-    "toastShareDuplicate": "বিদ্যমান ডেক “{name}”-এ যাওয়া হয়েছে"
+    "toastShareDuplicate": "বিদ্যমান ডেক “{name}”-এ যাওয়া হয়েছে",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "otherAppsLabel": "Lihat aplikasi TaiOne lainnya (tab baru)",
@@ -4961,7 +4995,8 @@ const appCopy = {
     "errorDismissBtn": "Tutup",
     "helpBackupTitle": "Cadangan & pemulihan",
     "confirmDeleteAgainBtn": "Ketuk lagi untuk menghapus",
-    "toastShareDuplicate": "Beralih ke dek yang sudah ada “{name}”"
+    "toastShareDuplicate": "Beralih ke dek yang sudah ada “{name}”",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "otherAppsLabel": "Xem thêm ứng dụng của TaiOne (thẻ mới)",
@@ -5092,7 +5127,8 @@ const appCopy = {
     "errorDismissBtn": "Đóng",
     "helpBackupTitle": "Sao lưu & khôi phục",
     "confirmDeleteAgainBtn": "Chạm lại để xóa",
-    "toastShareDuplicate": "Đã chuyển sang bộ thẻ có sẵn “{name}”"
+    "toastShareDuplicate": "Đã chuyển sang bộ thẻ có sẵn “{name}”",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "otherAppsLabel": "ดูแอปอื่น ๆ ของ TaiOne (แท็บใหม่)",
@@ -5223,7 +5259,8 @@ const appCopy = {
     "errorDismissBtn": "ปิด",
     "helpBackupTitle": "สำรองและกู้คืนข้อมูล",
     "confirmDeleteAgainBtn": "แตะอีกครั้งเพื่อลบ",
-    "toastShareDuplicate": "สลับไปยังชุดการ์ดที่มีอยู่ “{name}” แล้ว"
+    "toastShareDuplicate": "สลับไปยังชุดการ์ดที่มีอยู่ “{name}” แล้ว",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 };
 
